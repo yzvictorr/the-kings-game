@@ -1,3 +1,8 @@
+/* não redesenha a tela no meio de um toque/clique (senão o botão some e o clique se perde) */
+const HOLD = { down: false, pend: false, at: 0 };
+function holdRender(fn) { if (HOLD.down && Date.now() - HOLD.at < 1500) { HOLD.pend = fn; return true; } return false; }
+document.addEventListener("pointerdown", () => { HOLD.down = true; HOLD.at = Date.now(); }, true);
+["pointerup", "pointercancel"].forEach(ev => document.addEventListener(ev, () => { HOLD.down = false; if (HOLD.pend) { const f = HOLD.pend; HOLD.pend = false; setTimeout(f, 40); } }, true));
 /* ===== UI + rede (v2) ===== */
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -1295,6 +1300,15 @@ function newsBox() {
 }
 function viewHome() {
   const nm = esc(store("kl_name") || ""), tm = esc(store("kl_team") || "");
+  if (inviteCode() && !UI.noInvite) return `<section style="min-height:70vh;display:grid;place-items:center;padding:24px 0"><div class="card" style="width:min(520px,100%);display:grid;gap:12px">
+    <span class="muted" style="font-size:12px;letter-spacing:.14em;text-transform:uppercase">Você foi convidado</span>
+    <h2 style="font-size:30px;margin:0">Sala <b style="color:var(--gold,#f5c84b);letter-spacing:.08em">${esc(inviteCode())}</b></h2>
+    <input id="j-code" type="hidden" value="${esc(inviteCode())}">
+    <label class="f" for="j-name">Seu nome (presidente)<input id="j-name" type="text" maxlength="18" value="${nm}" enterkeyhint="next"></label>
+    <label class="f" for="j-team">Nome do seu time<input id="j-team" type="text" maxlength="24" value="${tm}" enterkeyhint="go"></label>
+    <button class="btn gold" data-a="join" ${UI.busy ? "disabled" : ""}>Entrar na sala</button>
+    ${UI.homeErr ? `<p style="color:#ff7a7a;margin:0">${esc(UI.homeErr)}</p>` : ""}
+    <button class="btn sm" data-a="noinvite">Ver o jogo ou criar outra sala</button></div></section>`;
   return `<div class="hero"><div class="hero-txt">
     <span class="eyebrow">Kings League Brasil · Fut 7</span>
     <h1>The Kings Game<br><em>Monte, jogue e ganhe</em> a Kings League.</h1>
@@ -2179,6 +2193,7 @@ function applyLocalOverrides() {
   });
 }
 function render(force) {
+  if (holdRender(() => render(force))) return;
   if (document.hidden) { UI.hiddenRender = true; return; } // aba escondida: não desenha (economiza processador)
   if (!force && editing($("#app"))) { UI.pendingRender = true; return; }
   UI.pendingRender = false;
@@ -2232,6 +2247,7 @@ document.addEventListener("click", e => {
   const b = e.target.closest("[data-a]"); if (!b) return;
   const a = b.dataset.a;
   if (a === "create") return createOnline();
+  if (a === "noinvite") { UI.noInvite = true; try { history.replaceState(null, "", location.pathname); } catch (e) { } return render(); }
   if (a === "join") return joinOnline();
   if (a === "login") { UI.loginOpen = true; UI.lg = { mode: "in", msg: "" }; return render(true); }
   if (a === "loginclose") { UI.loginOpen = false; return render(true); }
@@ -2383,6 +2399,7 @@ function boot(saved) {
     if (raw && raw.mode === "local" && raw.v === 2) { S = raw; setPov(S.pov); NET.mode = "local"; NET.code = "LOCL"; startLoop(); }
   } catch (e) { }
   render(); initLive();
+  if (NET.mode !== "local" && inviteCode() && store("kl_name") && store("kl_team")) setTimeout(() => joinOnline(inviteCode(), store("kl_name"), store("kl_team")), 300);
 }
 try { window.claude && window.claude.hot && window.claude.hot.snapshot(() => (NET.mode === "local" ? { S } : {})); } catch (e) { }
 
@@ -2391,3 +2408,5 @@ document.addEventListener("focusout", () => setTimeout(() => {
   if (UI.pendingRender && !editing($("#app"))) render();
   if (typeof LV !== "undefined" && LV.ctrlPending && !editing($("#l-ctrl"))) { LV.ctrlPending = false; renderCtrl(true); }
 }, 40));
+
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target && (e.target.id === "j-team" || e.target.id === "j-name") && inviteCode() && !S) { e.preventDefault(); const b = document.querySelector('[data-a="join"]'); if (b) b.click(); } });
