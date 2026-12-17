@@ -1055,7 +1055,7 @@ const PT_SKIN = ["#f3cfb1", "#e6b48e", "#cf9a6f", "#b07a52", "#8a5a39", "#64402a
 const PT_HAIR = ["#16110d", "#2a1c12", "#3d2a1b", "#5e4128", "#8a6136", "#c9a063", "#1c1c1f", "#4b4b52"];
 const PT_CLUB = ["#f5c542", "#e63946", "#1d3fbf", "#2a9d8f", "#111318", "#7b2cbf", "#f77f00", "#06d6a0", "#ef476f", "#118ab2", "#ffffff", "#8d0801"];
 const PT_POS = { ATA: ["#ff4d61", "#5a0f1a"], MEI: ["#f5c542", "#4a3a0a"], DEF: ["#2fd47e", "#0b3b24"], GOL: ["#4cc9f0", "#0b2a3a"] };
-function clubKit(team) { const h = hashStr(team || "x"); const c1 = PT_CLUB[h % PT_CLUB.length]; let c2 = PT_CLUB[(h >> 5) % PT_CLUB.length]; if (c2 === c1) c2 = c1 === "#111318" ? "#ffffff" : "#111318"; return { c1, c2, pat: ["liso", "listras", "faixa", "metade", "ombros"][(h >> 9) % 5] }; }
+function clubKit(team) { if (typeof TEAM_CORES !== "undefined" && TEAM_CORES[team]) { const c = TEAM_CORES[team]; return { c1: c[0] || "#222", c2: c[1] || "#fff", pat: ["liso", "listras", "faixa", "metade", "ombros"][hashStr(team) % 5] }; } const h = hashStr(team || "x"); const c1 = PT_CLUB[h % PT_CLUB.length]; let c2 = PT_CLUB[(h >> 5) % PT_CLUB.length]; if (c2 === c1) c2 = c1 === "#111318" ? "#ffffff" : "#111318"; return { c1, c2, pat: ["liso", "listras", "faixa", "metade", "ombros"][(h >> 9) % 5] }; }
 function portraitSVG(o, size) {
   // o: { seed, kind: "jogador"|"presidente"|"tecnico", pos, c1, c2, pat, num }
   const h = hashStr(o.seed), r = k => (h >> k) & 0xff, id = "pt" + (h % 100000) + "_" + (CREST_N++);
@@ -1238,21 +1238,22 @@ function pcard(p) {
     <div class="nm">${esc(p.n)}</div>
     <div class="pmeta">${ageOf(p) != null ? `<span>${ageOf(p)} anos</span>` : ""}${bdTxt(p) ? `<span>nasc. ${bdTxt(p)}</span>` : ""}${p.p !== "GOL" ? `<span>carreira: ${p.g} G · ${p.a} A</span><span>${p.pm ? ((p.g + p.a) / p.pm).toFixed(1) : "0"} G+A/jogo</span>` : ""}</div>
     ${pinfo(p)}
-    <div class="club">${esc(p.t)}${owner >= 0 ? ` · <b style="color:${S.managers[owner].color}">${esc(S.managers[owner].team)}</b>` : ""}</div>
+    <div class="club">${esc(p.t)}${S && ligasOf(S).length > 1 ? ` <span class="lgb" title="Kings League ${LIGA_NOMES[p.lg || "br"]}">${LIGA_FLAG[p.lg || "br"]} ${LIGA_NOMES[p.lg || "br"]}</span>` : ""}${owner >= 0 ? ` · <b style="color:${S.managers[owner].color}">${esc(S.managers[owner].team)}</b>` : ""}</div>
     ${p.tags.length ? `<div class="tags">${p.tags.map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>` : ""}
     <div class="st"><div><b>${ageTxt(p)}</b>idade</div><div><b>${hid() ? "?" : p.at}</b>ATQ</div><div><b>${hid() ? "?" : p.df}</b>DEF</div>${S && S.settings && S.settings.career ? `<div><b>${hid() ? "?" : (p.pot || p.o)}</b>POT</div>` : `<div><b>${p.pm}</b>jogos</div>`}</div>
     ${hid() ? `<div class="muted" style="font-size:11px">Modo overall escondido: use as conquistas e o clube como pista.</div>` : ""}
   </div>`;
 }
 // ficha do jogador: altura, pé, nacionalidade e números na Kings League Brasil (dados do Kings League Scout)
-const FLAG = { "Brasil": "🇧🇷", "Espanha": "🇪🇸", "Itália": "🇮🇹", "Portugal": "🇵🇹", "Estados Unidos": "🇺🇸", "Catar": "🇶🇦" };
+const FLAG = { "Brasil": "🇧🇷", "Espanha": "🇪🇸", "Itália": "🇮🇹", "Portugal": "🇵🇹", "Estados Unidos": "🇺🇸", "Catar": "🇶🇦", "México": "🇲🇽", "Alemanha": "🇩🇪", "França": "🇫🇷", "Argentina": "🇦🇷", "Colômbia": "🇨🇴", "Venezuela": "🇻🇪", "Marrocos": "🇲🇦", "Arábia Saudita": "🇸🇦", "Egito": "🇪🇬", "Holanda": "🇳🇱", "Croácia": "🇭🇷", "Paraguai": "🇵🇾", "Uruguai": "🇺🇾", "Chile": "🇨🇱", "Peru": "🇵🇪", "Turquia": "🇹🇷", "Tunísia": "🇹🇳", "Argélia": "🇩🇿", "Emirados Árabes": "🇦🇪", "Senegal": "🇸🇳", "Costa do Marfim": "🇨🇮", "Albânia": "🇦🇱", "Bélgica": "🇧🇪", "Suíça": "🇨🇭", "Áustria": "🇦🇹", "Polônia": "🇵🇱", "Nigéria": "🇳🇬", "Camarões": "🇨🇲", "Equador": "🇪🇨", "Cuba": "🇨🇺", "Jordânia": "🇯🇴", "Líbano": "🇱🇧", "Iraque": "🇮🇶", "Kuwait": "🇰🇼", "Grécia": "🇬🇷", "Sérvia": "🇷🇸" };
+const LIGA_FLAG = { br: "🇧🇷", es: "🇪🇸", mx: "🇲🇽", it: "🇮🇹", de: "🇩🇪", fr: "🇫🇷", mena: "🌍" };
 function pinfo(p) {
   const a = [];
   if (p.nat && p.nat.length) a.push(p.nat.map(n => `${FLAG[n] || ""} ${esc(n)}`).join(" / "));
   if (p.h) a.push((p.h / 100).toFixed(2).replace(".", ",") + " m");
   if (p.ft) a.push(esc(p.ft));
   const k = p.kb;
-  const kb = k && k[0] ? `<div class="pmeta kb"><span title="Números na Kings League Brasil">Kings Brasil: <b>${k[0]}</b> jogos · <b>${k[1]}</b> gols · <b>${k[2]}</b> assist. · <b>${k[3]}</b> MVP${k[3] === 1 ? "" : "s"}</span></div>` : "";
+  const kb = k && k[0] ? `<div class="pmeta kb"><span title="Números na Kings League ${LIGA_NOMES[p.lg || "br"]}">Kings ${LIGA_NOMES[p.lg || "br"]}: <b>${k[0]}</b> jogos · <b>${k[1]}</b> gols · <b>${k[2]}</b> assist. · <b>${k[3]}</b> MVP${k[3] === 1 ? "" : "s"}</span></div>` : "";
   return (a.length ? `<div class="pmeta">${a.map(x => `<span>${x}</span>`).join("")}</div>` : "") + kb;
 }
 // idade: data de nascimento do site oficial (nov/2026); no modo carreira envelhece a cada temporada
@@ -1271,7 +1272,7 @@ function connStatus() {
 function header() {
   const me = S ? S.managers[myMi()] : null;
   return `<div class="top"><div class="wrap">
-    <div class="brand">${CROWN}<div>The Kings Game<small>KINGS LEAGUE BRASIL · FUT 7</small></div></div>
+    <div class="brand">${CROWN}<div>The Kings Game<small>${S && S.settings ? "KINGS LEAGUE " + ligasOf(S).map(l => LIGA_NOMES[l].toUpperCase()).join(" · ") : "KINGS LEAGUE · FUT 7"}</small></div></div>
     <div class="spacer"></div>
     ${S && NET.mode !== "local" ? `<span class="chip">Sala <b>${esc(S.code)}</b></span>` : ""}
     ${S && NET.mode === "local" ? `<span class="chip">Um aparelho só</span>` : ""}
@@ -1300,7 +1301,7 @@ const NEWS = [
   ["🧤", "Goleiro também faz gol", "Principalmente no dado e de longe. E os artilheiros da vida real têm mais chance de marcar."],
   ["🎯", "Pênalti com o aproveitamento de cada um", "Batedores e goleiros usam os números reais de pênalti e shootout."],
   ["🃏", "Coringa rouba depois", "Quando o rival ativa uma carta e você tem o Coringa guardado, aparece um aviso para roubar a carta dele ou guardar o seu Coringa."],
-  ["🪪", "Ficha completa nas cartas", "Nacionalidade, altura, pé e os jogos, gols, assistências e MVPs de cada um na Kings League Brasil."],
+  ["🪪", "Ficha completa nas cartas", "Nacionalidade, altura, pé e os jogos, gols, assistências e MVPs de cada um na liga dele."],
   ["🔗", "Endereço novo", "O site agora é thekingsgame.vercel.app."],
 ];
 function newsBox() {
@@ -1320,9 +1321,9 @@ function viewHome() {
     ${UI.homeErr ? `<p style="color:#ff7a7a;margin:0">${esc(UI.homeErr)}</p>` : ""}
     <button class="btn sm" data-a="noinvite">Ver o jogo ou criar outra sala</button></div></section>`;
   return `<div class="hero"><div class="hero-txt">
-    <span class="eyebrow">Kings League Brasil · Fut 7</span>
+    <span class="eyebrow">Kings League · Brasil, Espanha, México, Itália, Alemanha, França e MENA · Fut 7</span>
     <h1>The Kings Game<br><em>Monte, jogue e ganhe</em> a Kings League.</h1>
-    <p>Leilão ou draft com os jogadores da Kings League Brasil, campeonato com as regras oficiais jogado ao vivo com os amigos, mercado de trocas e modo carreira com evolução de cada jogador. Você escolhe formação, estilo, ordem do escalonado, cobrador e a hora de usar a carta secreta e o pênalti do presidente.</p></div>
+    <p>Leilão ou draft com os jogadores da Kings League Brasil ou de qualquer liga da Kings no mundo, sozinha ou misturada num leilão mundial, campeonato com as regras oficiais jogado ao vivo com os amigos, mercado de trocas e modo carreira com evolução de cada jogador. Você escolhe formação, estilo, ordem do escalonado, cobrador e a hora de usar a carta secreta e o pênalti do presidente.</p></div>
     <div class="hero-stats"><div><b class="num">${PLAYERS.length}</b><span>jogadores reais</span></div><div><b class="num">12</b><span>presidentes por sala</span></div><div><b class="num">10</b><span>cartas secretas</span></div></div>
   </div>
   ${newsBox()}
@@ -1373,7 +1374,8 @@ function howOvr() {
   return `<details class="card" style="margin-top:14px"><summary>Como o overall foi calculado</summary><div class="howto" style="margin-top:10px">
   <p>Base: estatísticas oficiais da Kings League Brasil 2025/26 (Split 2) no kingsleague.pro: jogos, finalizações no alvo, assistências, dribles e, para goleiros, defesas e gols sofridos. Tudo por jogo, com peso menor para quem jogou pouco.</p>
   <p>Bônus pelo Split 1 2025 (artilharia, assistências, MVPs), títulos e campanhas na Kings Cup 2025, Kings World Cup Nations 2025/2026 e Mundial de Clubes 2025/2026. Defensores ganham pontos pela defesa do time e pela regularidade.</p>
-  <p>Resultado espalhado de 62 a 96 (linha) e 64 a 90 (goleiros). Fora do Split 2, os gols dos 3 artilheiros são oficiais; os demais são estimados pelas finalizações no alvo.</p></div></details>`;
+  <p>Resultado espalhado de 62 a 96 (linha) e 64 a 90 (goleiros). Fora do Split 2, os gols dos 3 artilheiros são oficiais; os demais são estimados pelas finalizações no alvo.</p>
+  <p><b>Outras ligas</b> (Espanha, México, Itália, Alemanha, França e MENA): mesma conta do Brasil, com a nota oficial do kingsleague.pro, os números de carreira de cada competição e o ajuste pelo Kings League Scout. Quem não tem nota oficial ganha uma estimada pelo over do Scout. No fim, cada liga é encaixada na escala do Brasil pela posição no ranking: o melhor de cada liga fica no topo, como no Brasil.</p></div></details>`;
 }
 function poolTable(list) {
   return `<table class="tbl"><thead><tr><th>OVR</th><th>Pos</th><th>Jogador</th><th>Idade</th><th>Clube 25/26</th><th>ATQ</th><th>DEF</th><th>Valor</th><th>Dono</th></tr></thead><tbody>
@@ -1385,7 +1387,7 @@ function poolTable(list) {
 function viewLobby() {
   const host = isHost(), mi = myMi(), st = S.settings;
   const total = Math.max(2, st.total), cpus = Math.max(0, total - S.managers.length);
-  const pool = Math.min(PLAYERS.length, Math.ceil(st.squad * 1.5) * Math.max(total, S.managers.length));
+  const pool = Math.min(poolP(S).length, Math.ceil(st.squad * 1.5) * Math.max(total, S.managers.length));
   const crestBox = crestEditor();
   return `<div class="sec-title"><h2>Vestiário</h2><span class="muted">${NET.mode === "local" ? "todos no mesmo aparelho" : "esperando a galera entrar"}</span></div>
   <div class="grid2">
@@ -1404,6 +1406,9 @@ function viewLobby() {
         <button class="btn sm" data-a="editme">Salvar</button></div>` : NET.mode === "client" ? `<div class="flash" style="border-color:var(--gold);background:rgba(245,197,66,.06)"><b>Pedindo para entrar…</b><div class="muted" style="font-size:13px;margin-top:4px">O pedido é reenviado sozinho a cada 4 segundos. A página do anfitrião precisa estar aberta.</div><div class="muted num" style="font-size:12px;margin-top:6px">${connStatus()}</div><button class="btn sm" style="margin-top:8px" data-a="rejoin">Tentar de novo</button></div>` : ""}
     </div>
     <div class="card" style="display:grid;gap:12px;align-content:start">
+      <h3 style="font-size:22px">Ligas</h3>
+      <div class="ligas">${LIGA_ORDEM.map(l => { const on = ligasOf(S).includes(l), n = PLAYERS.filter(p => (p.lg || "br") === l).length; return n ? `<button class="liga ${on ? "on" : ""}" data-a="liga" data-v="${l}" ${host ? "" : "disabled"}><b>${LIGA_FLAG[l]} ${LIGA_NOMES[l]}</b><span>${n} jogadores</span></button>` : ""; }).join("")}</div>
+      <p class="muted" style="font-size:12.5px;margin:-4px 0 0">${ligasOf(S).length > 1 ? `Leilão mundial: ${ligasOf(S).map(l => LIGA_NOMES[l]).join(", ")}. Cada liga tem o over na própria escala, e quem joga em duas ligas aparece uma vez só.` : `Toque para juntar mais ligas num leilão mundial.`}</p>
       <h3 style="font-size:22px">Modo de jogo</h3>
       <div class="modes">
         <button class="mode ${st.mode !== "draft" ? "on" : ""}" data-a="setmode" data-v="leilao" ${host ? "" : "disabled"}><b>Leilão</b><span>Jogadores sorteados um a um. Quem der mais leva.</span></button>
@@ -1632,7 +1637,7 @@ function viewStaff() {
         <div class="bidbtns">${[1, 2, 5].filter(s => lot.bid + s <= mx).map(s => `<button class="btn ${s === 1 ? "gold" : ""}" data-a="bid" data-mi="${bi}" data-amt="${lot.bid + s}" ${lead || ps ? "disabled" : ""}>+${s} <span class="num">(${lot.bid + s})</span></button>`).join("")}<button class="btn ghost" data-a="pass" data-mi="${bi}" ${lead || ps ? "disabled" : ""}>Passar</button></div></div>`; }).join("")}
     </div></div>`;
   } else stage = `<div style="display:grid;place-items:center;min-height:200px;text-align:center">${a.last && a.last.mi >= 0 ? `<div class="sold-anim"><div class="muted">CONTRATADO</div><h2 style="font-size:40px">${esc(STAFF_BY_ID[a.last.sid].n)}</h2><div>${mgrName(a.last.mi)} · <b class="num" style="color:var(--gold)">${a.last.price} K$</b></div></div>` : `<h2 style="font-size:32px">Próximo nome saindo do pote…</h2>`}</div>`;
-  return `<div class="sec-title"><h2>Mercado de staff</h2><span class="muted">técnicos e presidentes da Kings League Brasil</span></div><div class="card">${stage}</div>
+  return `<div class="sec-title"><h2>Mercado de staff</h2><span class="muted">técnicos e presidentes das ligas da sala</span></div><div class="card">${stage}</div>
   ${isHost() ? `<div class="row" style="margin-top:10px"><span class="muted" style="font-size:13px">Anfitrião:</span><button class="btn sm" data-a="autofill">Completar o staff automaticamente</button></div>` : ""}
   <div class="sec-title"><h2>Presidentes</h2></div><div class="mgrs">${S.managers.map((m, i) => `<div class="mgr" style="--c:${m.color}"><div class="t"><span class="row" style="gap:6px;flex-wrap:nowrap">${crestSVG(tcrest(m), 22)}<span>${esc(m.team)}</span></span>${m.cpu ? '<span class="pill cpu">bot</span>' : ""}</div><div class="money num">${m.budget} K$</div><div class="muted" style="font-size:13px">Técnico: <b style="color:var(--ink)">${m.coach ? esc(STAFF_BY_ID[m.coach].n) : "—"}</b><br>Presidente: <b style="color:var(--ink)">${m.pres ? esc(STAFF_BY_ID[m.pres].n) : "—"}</b></div></div>`).join("")}</div>`;
 }
@@ -1757,7 +1762,7 @@ function viewKeep() {
 /* ---------- modo draft: wild cards, sorteio e draft ---------- */
 function marketPool(clickA, selId, mi) {
   const t = taken(S), q = (UI.mq || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), pos = UI.mpos || "ALL";
-  let list = PLAYERS.filter(p => !t.has(p.id) && (pos === "ALL" || p.p === pos) && (!q || (p.n + " " + p.t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes(q)));
+  let list = poolP(S).filter(p => !t.has(p.id) && (pos === "ALL" || p.p === pos) && (!q || (p.n + " " + p.t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes(q)));
   if (hid()) list = list.slice().sort((x, y) => x.n.localeCompare(y.n));
   const h = hid();
   return `<div class="row" style="margin-bottom:10px">
@@ -2294,6 +2299,7 @@ document.addEventListener("click", e => {
   const val = id => { const el = $(id); return el ? +el.value : undefined; };
   const sv = id => { const el = $(id); return el ? el.value : undefined; };
   const settings = () => readSettings();
+  if (a === "liga") { const cur = ligasOf(S), l = b.dataset.v, nx = cur.includes(l) ? cur.filter(x => x !== l) : cur.concat(l); if (!nx.length) return toast("Escolha pelo menos uma liga."); return act({ t: "settings", v: { ligas: nx } }); }
   if (a === "setmode") { act(settings()); return act({ t: "settings", v: { mode: b.dataset.v } }); }
   if (a === "wcadd") { const mi = +b.dataset.mi, id = +b.dataset.id; const d = UI.wcd[mi] = UI.wcd[mi] || {}; const need = wcLeft(S, S.managers[mi]); if (Object.keys(d).length >= need) { toast(`Você só tem ${need} vaga${need > 1 ? "s" : ""} de wild card.`); return; } d[id] = Math.max(1, hid() ? 5 : Math.round(P(id).v)); return render(); }
   if (a === "wcdel") { const d = UI.wcd[+b.dataset.mi] || {}; delete d[+b.dataset.id]; return render(); }

@@ -557,8 +557,16 @@ input:focus,select:focus{border-color:var(--gold);outline:none}
 .portrait.kf{background:radial-gradient(90% 80% at 50% 30%,rgba(255,255,255,.14),rgba(0,0,0,.25))}
 .portrait.kf img.kfi{height:205%;width:auto;max-width:none;object-fit:contain;align-self:flex-start;margin-top:2px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}
 .aditem .portrait.kf img.kfi{height:200%}
-.portrait.kf.crop{position:relative;background:radial-gradient(90% 80% at 50% 30%,rgba(255,255,255,.12),rgba(0,0,0,.3))}
-.portrait.kf.crop .cwin{position:relative;height:100%;overflow:hidden;margin:0 auto;background:#1c1c1c;box-shadow:0 0 0 1px rgba(255,255,255,.06)}
+.portrait.kf.crop{position:relative;background:none}
+.portrait.kf.crop .cwin{position:relative;height:100%;overflow:hidden;margin:0 auto;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 16%,#000 84%,transparent 100%),linear-gradient(180deg,#000 80%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 16%,#000 84%,transparent 100%),linear-gradient(180deg,#000 80%,transparent 100%);mask-composite:intersect}
 .portrait.kf.crop img.kfc{position:absolute;top:0;height:auto;max-width:none;object-fit:initial;filter:none}
 .portrait.kf.sil img{opacity:.95}
 .portrait.kf img.kfs{height:100%;width:auto;max-width:100%;object-fit:cover;object-position:50% 15%}
+
+/* escolha das ligas na sala */
+.ligas{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.liga{display:grid;gap:2px;text-align:left;padding:9px 11px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);color:var(--ink);cursor:pointer}
+.liga b{font-size:14.5px}.liga span{font-size:11.5px;color:var(--muted)}
+.liga.on{border-color:var(--gold,#f5c84b);background:color-mix(in srgb,var(--gold,#f5c84b) 14%,transparent);box-shadow:0 0 0 1px var(--gold,#f5c84b) inset}
+.liga:disabled{cursor:default;opacity:.85}
+.lgb{font-size:11px;padding:1px 6px;border-radius:999px;background:rgba(255,255,255,.07);color:var(--muted);white-space:nowrap}

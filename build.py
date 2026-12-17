@@ -8,6 +8,11 @@ D = os.path.dirname(os.path.abspath(__file__))
 src = lambda f: open(os.path.join(D, 'src', f), encoding='utf-8').read()
 players = json.loads(src('players.json'))
 fotos = json.loads(src('fotos.json'))
+# outras ligas da Kings (gerado por src/ligas.py): jogadores, técnicos, presidentes, fotos e cores dos times
+ligas = json.loads(src('ligas.json')) if os.path.exists(os.path.join(D, 'src', 'ligas.json')) else dict(players=[], staff=[], fotos={}, cores={}, ligas={})
+players = players + ligas['players']
+fotos['f'] = dict(ligas['fotos'], **fotos['f'])
+LIGAS_JS = 'const STAFF_LIGAS = ' + json.dumps(ligas['staff'], ensure_ascii=False) + ';\n'
 eng = src('engine.js').replace('if (typeof module !== "undefined")', 'if (false)')
 body = f'''<style>{src('style.css')}</style></head><body>
 <div id="app"></div><div id="live" class="live" role="dialog" aria-label="Partida ao vivo"></div><div id="viewer" class="viewer" role="dialog" aria-label="Lances"></div><div id="toast" class="toast" role="status"></div>
@@ -15,7 +20,8 @@ body = f'''<style>{src('style.css')}</style></head><body>
 let PLAYERS = {json.dumps(players, ensure_ascii=False)};
 let PLAYER_BY_ID = {{}}; PLAYERS.forEach(p => PLAYER_BY_ID[p.id] = p);
 const FOTOS_BASE = {json.dumps(fotos['base'])}, FOTOS_SIL = {json.dumps(fotos['sil'])}, FOTOS_PADRAO = {json.dumps(fotos['f'], ensure_ascii=False)};
-{eng}
+const TEAM_CORES = {json.dumps(ligas['cores'], ensure_ascii=False)}, LIGAS_INFO = {json.dumps(ligas['ligas'], ensure_ascii=False)};
+{LIGAS_JS}{eng}
 {src('app.js')}
 {src('live.js')}
 </script></body></html>'''
@@ -37,5 +43,5 @@ open(os.path.join(D, 'server', 'worker.js'), 'w', encoding='utf-8').write(
     '// GERADO pelo build.py a partir de src/ (players.json + engine.js + server.js). Não edite aqui.\n'
     f'let PLAYERS = {json.dumps(players, ensure_ascii=False)};\n'
     'let PLAYER_BY_ID = {}; PLAYERS.forEach(p => PLAYER_BY_ID[p.id] = p);\n'
-    + eng + '\n' + src('server.js'))
+    + LIGAS_JS + eng + '\n' + src('server.js'))
 print('ok: dist/kings-leilao-claude.html, docs/index.html e server/worker.js')
