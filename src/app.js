@@ -1145,7 +1145,10 @@ async function savePhoto(key, url) {
 function portraitBox(key, o) {
   const ph = PHOTOS[key]; if (ph) return `<div class="portrait"><img src="${esc(ph)}" alt="" loading="lazy"></div>`;
   const def = typeof FOTOS_PADRAO !== "undefined" && FOTOS_PADRAO[key]; // foto oficial da Kings (via Kings League Scout); se não carregar, volta o desenho
-  return def ? `<div class="portrait kf"><img class="kfi" src="${esc(FOTOS_BASE + def)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span style="display:none">${portraitSVG(o, 128)}</span></div>` : `<div class="portrait">${portraitSVG(o, 128)}</div>`;
+  const cr = def ? String(def).split("|") : null;
+  if (cr && cr.length === 3) { const cx = +cr[1], w = +cr[2], wp = 100 / w; // recorte de uma pessoa numa foto de grupo
+    return `<div class="portrait kf crop"><img class="kfc" src="${esc(FOTOS_BASE + cr[0])}" alt="" loading="lazy" referrerpolicy="no-referrer" style="width:${wp.toFixed(1)}%;left:calc(50% - ${(cx * wp).toFixed(1)}%)" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span style="display:none">${portraitSVG(o, 128)}</span></div>`; }
+  return def ? `<div class="portrait kf"><img class="${key[0] === "s" ? "kfs" : "kfi"}" src="${esc(FOTOS_BASE + def)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span style="display:none">${portraitSVG(o, 128)}</span></div>` : `<div class="portrait">${portraitSVG(o, 128)}</div>`;
 }
 function playerPortrait(p) { const ow = S ? ownerOf(S, p.id) : -1, m = ow >= 0 ? S.managers[ow] : null, k = m && m.kit ? m.kit : clubKit(p.t); return portraitBox("p" + p.id, { seed: p.n, kind: "jogador", pos: p.p, c1: k.c1, c2: k.c2, pat: m && m.kit ? (["listras", "faixa", "metade", "ombros"].includes(m.kit.pat) ? m.kit.pat : "liso") : k.pat, num: (p.id % 30) + 1 }); }
 function staffPortrait(x) { const ow = S && S.managers ? S.managers.findIndex(m => m.coach === x.id || m.pres === x.id) : -1, m = ow >= 0 ? S.managers[ow] : null, k = m && m.kit ? m.kit : clubKit(x.club || x.n); return portraitBox("s" + x.id, { seed: x.n, kind: x.k === "tec" ? "tecnico" : "presidente", c1: k.c1, c2: k.c2 }); }

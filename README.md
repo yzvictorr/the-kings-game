@@ -13,5 +13,5 @@ Jogo de leilão e draft com jogadores da **Kings League Brasil**, pra jogar onli
 - Jogos simultâneos ao vivo, com botão **Pronto** e timer de 1 minuto.
 
 ## Fotos
-- As cartas mostram a foto oficial de cada jogador, e de técnicos e presidentes quando existe foto individual, tiradas do [Kings League Scout](https://klscout.netlify.app/). Quem não tem foto aparece com o retrato desenhado pelo jogo.
+- As cartas mostram a foto oficial de cada jogador, e de técnicos e presidentes tiradas do [Kings League Scout](https://klscout.netlify.app/). Os presidentes que só aparecem em foto de grupo no site oficial ganham um recorte da foto do grupo. Quem não tem foto (como o Paulo Alves) aparece com o retrato desenhado pelo jogo.
 - O administrador ainda pode trocar qualquer foto pela tela ⚙️ Adm.

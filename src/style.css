@@ -557,3 +557,7 @@ input:focus,select:focus{border-color:var(--gold);outline:none}
 .portrait.kf{background:radial-gradient(90% 80% at 50% 30%,rgba(255,255,255,.14),rgba(0,0,0,.25))}
 .portrait.kf img.kfi{height:205%;width:auto;max-width:none;object-fit:contain;align-self:flex-start;margin-top:2px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}
 .aditem .portrait.kf img.kfi{height:200%}
+.portrait.kf.crop{position:relative;background:#2b2b2b}
+.portrait.kf.crop img.kfc{position:absolute;top:-4px;height:auto;max-width:none;object-fit:initial;filter:none}
+.portrait.kf img.kfs{height:100%;width:auto;max-width:100%;object-fit:cover;object-position:50% 15%}
+.portrait.kf.crop::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(11,16,32,.85) 0,transparent 24%,transparent 76%,rgba(11,16,32,.85) 100%)}

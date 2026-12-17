@@ -1,5 +1,5 @@
 {
-"_": "Fotos padrão das cartas (caminhos no CDN da Kings League, tirados do Kings League Scout: klscout.netlify.app). p<id> = jogador, s<id> = técnico/presidente. A foto que o administrador colocar no jogo tem prioridade.",
+"_": "Fotos padrão das cartas (caminhos no CDN da Kings League, tirados do Kings League Scout: klscout.netlify.app). p<id> = jogador, s<id> = técnico/presidente. A foto que o administrador colocar no jogo tem prioridade. Fotos de grupo dos presidentes: 'caminho|centro|largura' recorta uma pessoa (centro e largura em fração da largura da foto).",
 "base": "https://kingsleague-cdn.kama.football/account/production/",
 "f": {
 "p1": "seasonTeamPlayer/9edb66eb-5ca2-4e39-90c4-30e155bdfbf9/611975411.png",
@@ -237,12 +237,32 @@
 "sc2": "staff/2975cb94-a71a-4020-8e6a-055b5a3c5f3b/727643110.png",
 "sc5": "staff/ba9dca2e-0395-4ee9-a860-7afcd95b0a0f/549893281.png",
 "sc6": "staff/4eac4f75-9b5a-4464-bc3c-b4aba27782aa/18939699.png",
-"sc7": "staff/cfc93591-77d7-4435-ad6c-f15ac9636529/372068882.png",
-"sc8": "staff/a7476077-4078-4345-8dc5-e5585f4759bf/264574923.png",
 "sc9": "staff/5d3e378d-d752-431a-898e-7aba88010809/445782519.png",
 "sc11": "staff/77165f9f-c01a-4b7c-9ba2-f978a82c0ab9/611565851.png",
 "sc12": "staff/87edb479-dffe-4a37-bb21-b8c6f3fac0d7/793926004.png",
 "sp3": "staff/f4e2c0e4-f3a1-42c5-833b-12011dcf4c1a/964382092.png",
-"sp18": "staff/d2e9741c-1f95-4ebb-93bf-827af14cb154/12277552.png"
+"sp18": "staff/d2e9741c-1f95-4ebb-93bf-827af14cb154/12277552.png",
+"sp10": "staff/b642f777-614b-4032-982e-58832315152a/973199574.png",
+"sp2": "staff/7629d3ac-4a43-4df5-8b8d-f8b4889d2e62/462048561.png|0.31|0.588",
+"sp1": "staff/7629d3ac-4a43-4df5-8b8d-f8b4889d2e62/462048561.png|0.58|0.588",
+"sp5": "staff/d724013a-a34d-4bdf-aa65-043bc3e9b590/370333954.png|0.26|0.532",
+"sp6": "staff/d724013a-a34d-4bdf-aa65-043bc3e9b590/370333954.png|0.53|0.532",
+"sp7": "staff/d724013a-a34d-4bdf-aa65-043bc3e9b590/370333954.png|0.78|0.532",
+"sp13": "staff/c0eeb2f0-001b-475a-a5cd-e378a3cd6bc0/576715417.png|0.16|0.476",
+"sp15": "staff/c0eeb2f0-001b-475a-a5cd-e378a3cd6bc0/576715417.png|0.4|0.476",
+"sp14": "staff/c0eeb2f0-001b-475a-a5cd-e378a3cd6bc0/576715417.png|0.65|0.476",
+"sp23": "staff/c0eeb2f0-001b-475a-a5cd-e378a3cd6bc0/576715417.png|0.9|0.476",
+"sp22": "staff/e0e8f7ef-aed4-4090-b482-309d26c043a0/903462390.png|0.24|0.532",
+"sp20": "staff/e0e8f7ef-aed4-4090-b482-309d26c043a0/903462390.png|0.5|0.532",
+"sp21": "staff/e0e8f7ef-aed4-4090-b482-309d26c043a0/903462390.png|0.76|0.532",
+"sp8": "staff/a58edda0-d8d5-4feb-b66b-b5dd1205637f/487096824.png|0.39|0.56",
+"sp9": "staff/a58edda0-d8d5-4feb-b66b-b5dd1205637f/487096824.png|0.64|0.56",
+"sp11": "staff/36279f7e-2567-41c2-9384-2436dab612ce/528171430.png|0.33|0.63",
+"sp12": "staff/36279f7e-2567-41c2-9384-2436dab612ce/528171430.png|0.66|0.63",
+"sp16": "staff/c8cf09fc-9e41-4607-82b5-fce702aa7602/202748787.png|0.35|0.56",
+"sp17": "staff/c8cf09fc-9e41-4607-82b5-fce702aa7602/202748787.png|0.61|0.56",
+"sp19": "staff/2c2029d8-0075-40d5-8a52-3254694d7ae3/874386533.png|0.65|0.63",
+"sc1": "staff/3700c582-aa9c-4952-ab9f-1c5f2a3f9c3f/71852110.png",
+"sc3": "staff/e585a04e-c9cb-4573-b91b-272e7441959c/364106225.png"
 }
 }
