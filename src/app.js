@@ -1142,7 +1142,11 @@ async function savePhoto(key, url) {
   await ref.set(map); if (url) PHOTOS[key] = url; else delete PHOTOS[key];
 }
 // retrato da carta: foto (se o administrador colocou) ou o desenho do jogo
-function portraitBox(key, o) { const ph = PHOTOS[key]; return `<div class="portrait">${ph ? `<img src="${esc(ph)}" alt="" loading="lazy">` : portraitSVG(o, 128)}</div>`; }
+function portraitBox(key, o) {
+  const ph = PHOTOS[key]; if (ph) return `<div class="portrait"><img src="${esc(ph)}" alt="" loading="lazy"></div>`;
+  const def = typeof FOTOS_PADRAO !== "undefined" && FOTOS_PADRAO[key]; // foto oficial da Kings (via Kings League Scout); se não carregar, volta o desenho
+  return def ? `<div class="portrait kf"><img class="kfi" src="${esc(FOTOS_BASE + def)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span style="display:none">${portraitSVG(o, 128)}</span></div>` : `<div class="portrait">${portraitSVG(o, 128)}</div>`;
+}
 function playerPortrait(p) { const ow = S ? ownerOf(S, p.id) : -1, m = ow >= 0 ? S.managers[ow] : null, k = m && m.kit ? m.kit : clubKit(p.t); return portraitBox("p" + p.id, { seed: p.n, kind: "jogador", pos: p.p, c1: k.c1, c2: k.c2, pat: m && m.kit ? (["listras", "faixa", "metade", "ombros"].includes(m.kit.pat) ? m.kit.pat : "liso") : k.pat, num: (p.id % 30) + 1 }); }
 function staffPortrait(x) { const ow = S && S.managers ? S.managers.findIndex(m => m.coach === x.id || m.pres === x.id) : -1, m = ow >= 0 ? S.managers[ow] : null, k = m && m.kit ? m.kit : clubKit(x.club || x.n); return portraitBox("s" + x.id, { seed: x.n, kind: x.k === "tec" ? "tecnico" : "presidente", c1: k.c1, c2: k.c2 }); }
 function viewAdmin() {

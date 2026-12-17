@@ -552,3 +552,8 @@ input:focus,select:focus{border-color:var(--gold);outline:none}
 .grid3>.card{padding:20px}
 @media (max-width:820px){.hero{padding:30px 18px 26px!important;border-radius:22px}.hero-stats b{font-size:34px}}
 .newsl .ni{flex:none;width:24px;text-align:center}
+
+/* fotos oficiais da Kings (recortes de corpo inteiro): mostra cabeça e tronco */
+.portrait.kf{background:radial-gradient(90% 80% at 50% 30%,rgba(255,255,255,.14),rgba(0,0,0,.25))}
+.portrait.kf img.kfi{height:205%;width:auto;max-width:none;object-fit:contain;align-self:flex-start;margin-top:2px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}
+.aditem .portrait.kf img.kfi{height:200%}
