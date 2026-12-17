@@ -14,7 +14,7 @@ body = f'''<style>{src('style.css')}</style></head><body>
 <script>
 let PLAYERS = {json.dumps(players, ensure_ascii=False)};
 let PLAYER_BY_ID = {{}}; PLAYERS.forEach(p => PLAYER_BY_ID[p.id] = p);
-const FOTOS_BASE = {json.dumps(fotos['base'])}, FOTOS_PADRAO = {json.dumps(fotos['f'], ensure_ascii=False)};
+const FOTOS_BASE = {json.dumps(fotos['base'])}, FOTOS_SIL = {json.dumps(fotos['sil'])}, FOTOS_PADRAO = {json.dumps(fotos['f'], ensure_ascii=False)};
 {eng}
 {src('app.js')}
 {src('live.js')}
