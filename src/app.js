@@ -1324,7 +1324,20 @@ function viewHome() {
     <span class="eyebrow">Kings League · Brasil, Espanha, México, Itália, Alemanha, França e MENA · Fut 7</span>
     <h1>The Kings Game<br><em>Monte, jogue e ganhe</em> a Kings League.</h1>
     <p>Leilão ou draft com os jogadores da Kings League Brasil ou de qualquer liga da Kings no mundo, sozinha ou misturada num leilão mundial, campeonato com as regras oficiais jogado ao vivo com os amigos, mercado de trocas e modo carreira com evolução de cada jogador. Você escolhe formação, estilo, ordem do escalonado, cobrador e a hora de usar a carta secreta e o pênalti do presidente.</p></div>
-    <div class="hero-stats"><div><b class="num">${PLAYERS.length}</b><span>jogadores reais</span></div><div><b class="num">12</b><span>presidentes por sala</span></div><div><b class="num">10</b><span>cartas secretas</span></div></div>
+    <div class="hero-side"><div class="kart" aria-hidden="true">
+      <svg viewBox="0 0 420 300"><defs><linearGradient id="kg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset=".45" stop-color="#ffd23f"/><stop offset="1" stop-color="#c88a12"/></linearGradient>
+        <linearGradient id="kc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cff"/><stop offset="1" stop-color="#3b1d8f"/></linearGradient>
+        <radialGradient id="kglow" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="#ffd23f" stop-opacity=".55"/><stop offset="1" stop-color="#ffd23f" stop-opacity="0"/></radialGradient></defs>
+        <ellipse cx="210" cy="170" rx="190" ry="120" fill="url(#kglow)"/>
+        <g class="kcard c1"><rect x="40" y="96" width="96" height="136" rx="10" fill="url(#kc)" stroke="#000" stroke-width="3" transform="rotate(-16 88 164)"/><text x="88" y="172" text-anchor="middle" font-family="Anton,Impact" font-size="40" fill="#ffd23f" transform="rotate(-16 88 164)">?</text></g>
+        <g class="kcard c2"><rect x="284" y="96" width="96" height="136" rx="10" fill="url(#kc)" stroke="#000" stroke-width="3" transform="rotate(16 332 164)"/><text x="332" y="172" text-anchor="middle" font-family="Anton,Impact" font-size="40" fill="#ffd23f" transform="rotate(16 332 164)">?</text></g>
+        <g class="kcrown"><path d="M110 210 L96 92 L156 140 L210 62 L264 140 L324 92 L310 210 Z" fill="url(#kg1)" stroke="#000" stroke-width="5" stroke-linejoin="round"/>
+          <rect x="106" y="206" width="208" height="34" rx="6" fill="url(#kg1)" stroke="#000" stroke-width="5"/>
+          <circle cx="96" cy="88" r="11" fill="#ffd23f" stroke="#000" stroke-width="4"/><circle cx="210" cy="56" r="13" fill="#ffd23f" stroke="#000" stroke-width="4"/><circle cx="324" cy="88" r="11" fill="#ffd23f" stroke="#000" stroke-width="4"/>
+          <path d="M196 150 L210 128 L224 150 L210 172Z" fill="#8b5cff" stroke="#000" stroke-width="3"/><circle cx="156" cy="182" r="9" fill="#ff4fd8" stroke="#000" stroke-width="3"/><circle cx="264" cy="182" r="9" fill="#3ef2ff" stroke="#000" stroke-width="3"/>
+          <text x="210" y="231" text-anchor="middle" font-family="Anton,Impact" font-size="22" letter-spacing="4" fill="#1d1504">FUT 7</text></g>
+      </svg></div>
+    <div class="hero-stats"><div><b class="num">${PLAYERS.length}</b><span>jogadores reais</span></div><div><b class="num">12</b><span>presidentes por sala</span></div><div><b class="num">10</b><span>cartas secretas</span></div></div></div>
   </div>
   ${newsBox()}
   ${profileCard()}
