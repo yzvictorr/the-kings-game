@@ -771,6 +771,33 @@ svg.ico{width:1.2em;height:1.2em;vertical-align:-.22em;flex:none;color:var(--acc
 .dica .ld i:nth-child(2){animation-delay:.15s}.dica .ld i:nth-child(3){animation-delay:.3s}
 @keyframes ldp{0%,80%,100%{opacity:.25;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.dica .ld i,.dica .tx.in{animation:none}}
+/* QR da sala */
+.qrbox{display:grid;justify-items:center;gap:10px;text-align:center}
+.qrc{width:240px;height:240px;max-width:70vw;max-height:70vw;background:#fff;border-radius:14px;display:grid;place-items:center;padding:6px}
+.qrc svg{width:100%;height:100%}
+.qrcode{font-size:40px;letter-spacing:.2em;color:var(--acc2,var(--gold))}
+.btn.icb.on{color:var(--acc);border-color:var(--acc)}
+/* abas do celular (barra fixa embaixo, como app) */
+.bnav{display:none}
+@media (max-width:820px){
+ .bnav{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;position:fixed;left:0;right:0;bottom:0;z-index:60;margin:0;gap:2px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg,#07090f) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:0;border-top:1px solid var(--line);border-radius:0;top:auto}
+ .bnav button{position:relative;display:grid;justify-items:center;gap:3px;border:0;background:none;color:var(--muted);padding:6px 2px 4px;border-radius:12px;font:700 11px/1.1 Archivo,sans-serif;letter-spacing:.01em;box-shadow:none;min-height:0}
+ .bnav button svg,.bnav button .ic{width:22px;height:22px;color:inherit}
+ .bnav button.on{color:var(--ink,#fff)}
+ .bnav button.on::before{content:"";position:absolute;top:-6px;left:28%;right:28%;height:3px;border-radius:0 0 3px 3px;background:var(--acc)}
+ .bnav button.on svg{color:var(--acc)}
+ .bnav .nb{position:absolute;top:2px;left:calc(50% + 8px);min-width:16px;height:16px;padding:0 4px;border-radius:9px;background:var(--acc);color:#0b0d12;font:800 10px/16px Archivo,sans-serif}
+ body:has(.bnav){padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+ body:has(.bnav) .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+ /* jogos com coluna lateral: a aba escolhe o que aparece */
+ .mt-jogo>aside,.mt-placar>.gmain,.mt-placar .mt-chat,.mt-chat>.gmain,.mt-chat .mt-placar{display:none!important}
+}
+/* topo compacto no celular (cabem som, streamer, regras e sair) */
+@media (max-width:440px){
+ header.top .btn.sm.icb{min-width:0;width:38px;padding:0;justify-content:center}
+ header.top .btn.sm{padding-left:9px;padding-right:9px}
+ header.top{gap:5px}
+}
 
 :root{--acc:#ffd23f;--acc2:#8b5cff;--tick:"THE KINGS GAME ★ LEILÃO ★ DRAFT ★ CARTAS SECRETAS ★ PÊNALTI DO PRESIDENTE ★ MATCH BALL ★ THE KINGS GAME ★ LEILÃO ★ DRAFT ★ CARTAS SECRETAS ★ PÊNALTI DO PRESIDENTE ★ MATCH BALL ★ THE KINGS GAME ★ LEILÃO ★ DRAFT ★ CARTAS SECRETAS ★ PÊNALTI DO PRESIDENTE ★ MATCH BALL ★ THE KINGS GAME ★ LEILÃO ★ DRAFT ★ CARTAS SECRETAS ★ PÊNALTI DO PRESIDENTE ★ MATCH BALL ★ THE KINGS GAME ★ LEILÃO ★ DRAFT ★ CARTAS SECRETAS ★ PÊNALTI DO PRESIDENTE ★ MATCH BALL ★ THE KINGS GAME ★ LEILÃO ★ DRAFT ★ CARTAS SECRETAS ★ PÊNALTI DO PRESIDENTE ★ MATCH BALL ★ THE KINGS GAME ★ LEILÃO ★ DRAFT ★ CARTAS SECRETAS ★ PÊNALTI DO PRESIDENTE ★ MATCH BALL ★ THE KINGS GAME ★ LEILÃO ★ DRAFT ★ CARTAS SECRETAS ★ PÊNALTI DO PRESIDENTE ★ MATCH BALL ★ ";--wm:"KINGS"}
 
@@ -780,6 +807,63 @@ svg.ico{width:1.2em;height:1.2em;vertical-align:-.22em;flex:none;color:var(--acc
 .kart .kcrown{animation:kcrown 5s ease-in-out infinite;transform-origin:210px 160px}
 .kart .kcard.c1{animation:kc1 6s ease-in-out infinite;transform-origin:88px 164px}.kart .kcard.c2{animation:kc2 6s ease-in-out infinite;transform-origin:332px 164px}
 @keyframes kcrown{50%{transform:translateY(-8px) rotate(-1.5deg)}}@keyframes kc1{50%{transform:translate(-6px,6px) rotate(-3deg)}}@keyframes kc2{50%{transform:translate(6px,6px) rotate(3deg)}}
+
+/* ===== editor de escudo/uniforme em abas + ajustes de layout ===== */
+.sec-title{flex-wrap:wrap;align-items:flex-end;row-gap:2px}
+.sec-title h2{flex:none;line-height:1}
+.sec-title>.muted{flex:1 1 260px;line-height:1.35}
+.edpane{display:grid;gap:12px;align-content:start;min-width:0}
+.edpane>.edsec,.edpane>.presets{display:none}
+.ct-prontos>.s-prontos,.kt-cores>.s-cores,.kt-gola>.s-gola{display:grid}
+.ct-forma>.s-forma,.ct-simbolo>.s-simbolo,.ct-texto>.s-texto,.ct-torcida>.s-torcida{display:grid}
+.edtabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 4px;margin:0 -2px;-webkit-overflow-scrolling:touch}
+.edtabs::-webkit-scrollbar{display:none}
+.edtabs button{flex:none;border:1px solid var(--line);background:var(--surface2);color:var(--muted);border-radius:999px;padding:8px 14px;font:700 13px/1 Archivo,sans-serif;white-space:nowrap}
+.edtabs button.on{background:var(--gold);border-color:var(--gold);color:#16110a}
+.edsec{background:rgba(255,255,255,.02);padding:14px}
+.edsec .grid3{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px 12px}
+.edsec label.f{min-width:0}
+.edsec label.f select,.edsec label.f input[type=text]{width:100%;min-width:0}
+.edsec label.f>.row{display:grid!important;grid-template-columns:1fr auto;gap:6px!important;min-width:0}
+.edsec label.f>.row .btn{min-width:0;padding:0 10px;font-size:12px}
+input[type=color]{height:42px;cursor:pointer;-webkit-appearance:none;appearance:none}
+input[type=color]::-webkit-color-swatch-wrapper{padding:3px}
+input[type=color]::-webkit-color-swatch{border:0;border-radius:7px}
+input[type=color]::-moz-color-swatch{border:0;border-radius:7px}
+.crestgrid{grid-template-columns:200px minmax(0,1fr)}
+.crestprev{position:sticky;top:96px;padding:14px 10px;border-radius:16px;background:radial-gradient(120% 80% at 50% 0%,rgba(139,92,255,.22),transparent 70%),var(--surface2);border:1px solid var(--line)}
+@media (max-width:700px){
+  .crestgrid{grid-template-columns:minmax(0,1fr)}
+  .crestprev{position:sticky;top:64px;z-index:5;grid-template-columns:auto 1fr;justify-items:start;text-align:left;align-items:center;padding:10px 12px;background:rgba(14,12,28,.94);backdrop-filter:blur(10px)}
+  .crestprev>svg:first-child{width:72px;height:auto;grid-row:span 3}
+  .crestprev>.row{justify-content:flex-start!important;margin:0!important}
+  .crestprev>.btn{margin:0!important}
+  .edsec .grid3{grid-template-columns:1fr 1fr}
+  .edsec label.f[style*="span 2"]{grid-column:1/-1!important}
+  .presets{grid-template-columns:repeat(auto-fill,minmax(72px,1fr))}
+}
+.card,.grid2>*,.grid3>*{min-width:0}
+.hero-txt{min-width:0}
+.hero .eyebrow{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:820px){.hero{grid-template-columns:minmax(0,1fr)!important}.hero h1{font-size:clamp(38px,11vw,60px)}.hero .eyebrow{white-space:normal}}
+.hero-txt{grid-template-columns:minmax(0,1fr)}.hero h1{overflow-wrap:break-word}
+@media (max-width:820px){.hero-side .kart svg{max-height:190px;width:auto;margin:0 auto;display:block}.hero-stats span{font-size:9.5px;letter-spacing:.08em}}
+/* vestiário em abas no celular */
+@media (max-width:820px){
+  .lobbyk.lt-sala .lb-regras,.lobbyk.lt-sala .lb-time,.lobbyk.lt-regras .lb-sala,.lobbyk.lt-regras .lb-time,.lobbyk.lt-time .lb-sala,.lobbyk.lt-time .lb-regras{display:none!important}
+  .lobbyk>.grid2{gap:14px}
+  .tabs:has(+ .bnav){display:none}
+  .top .brand small{display:none}
+  .top .wrap{gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .top .wrap::-webkit-scrollbar{display:none}
+  .top .brand{font-size:18px;flex:none}
+  .top .chip,.top .btn{flex:none}
+}
+.qrmodal{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgba(4,6,12,.7);backdrop-filter:blur(6px);padding:18px}
+.qrmodal .mbox{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px;max-width:360px;width:100%}
+.btn .ico{width:16px;height:16px;vertical-align:-3px}
+.btn.on{border-color:var(--gold);color:var(--gold)}
+@media (max-width:820px){.hero h1{font-size:clamp(34px,10vw,52px)!important}.top .chip{font-size:11px}.top .brand>div{white-space:nowrap}}@media (max-width:480px){.top .brand>div{font-size:0}.top .brand>div::first-letter{font-size:0}}
 </style></head><body>
 <div id="app"></div><div id="live" class="live" role="dialog" aria-label="Partida ao vivo"></div><div id="viewer" class="viewer" role="dialog" aria-label="Lances"></div><div id="toast" class="toast" role="status"></div>
 <script>
@@ -2839,6 +2923,53 @@ function applyAction(S, act, actorMi, isHost, now) {
 
 if (false) module.exports = { poolP, staffPool, ligasOf, LIGA_NOMES, isBot, autoStars, titlesOf, hallTitle, nextSeason, setPov, freeAgents, isInj, chemistry, gameOver, resetToLobby, STAFF, startMarket, buildBracket, closeTrade, newGame, applyAction, auctionTick, marketTick, draftPicker, standings, topScorers, simMatchInstant, matchResult, newMatch, stepMatch, attachRosters, matchAction, autoTac, roundFixtures, advanceRound, isHumanFixture, setPlayers: (arr) => { PLAYERS = arr; PLAYER_BY_ID = {}; arr.forEach(p => PLAYER_BY_ID[p.id] = p); } };
 
+
+/* ---------- ícones desenhados (traço único, 24×24) no lugar dos emojis ---------- */
+const ICO = {
+  qr2: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4h-4"/>',
+  camisa: '<path d="M8 3l-5 3 2 5 3-1v11h8V10l3 1 2-5-5-3c-.5 1.5-2 2.5-4 2.5S8.5 4.5 8 3z"/>',
+  olho: '<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  olhox: '<path d="M3 3l18 18M10.6 6.1c.5-.1.9-.1 1.4-.1 6.4 0 10 6 10 6a17 17 0 0 1-3 3.6M6.6 6.7A16.6 16.6 0 0 0 2 12s3.6 6.5 10 6.5c1.8 0 3.3-.5 4.6-1.2M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+  bola: '<circle cx="12" cy="12" r="9"/><path d="M12 7.6l3.5 2.5-1.3 4.1H9.8l-1.3-4.1z"/><path d="M12 7.6V3.2M15.5 10.1l4.2-1.4M14.2 14.2l2.6 3.6M9.8 14.2l-2.6 3.6M8.5 10.1L4.3 8.7"/>',
+  chuteira: '<path d="M3 15.5V9.5h4.5l1.5 2h3.5l2-1.5h1.5c2.5 0 5 1.5 5 4v1.5z"/><path d="M3 15.5v1.5h18v-1.5M6.5 17v2.2M10.5 17v2.2M14.5 17v2.2M18.5 17v2.2M10 9.5l1.2-1.8M13 10l1.2-1.8"/>',
+  celular: '<rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M10.5 18.2h3"/>',
+  dupla: '<circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.6"/><path d="M2.5 20c0-3.3 2.5-5.6 5.5-5.6s5.5 2.3 5.5 5.6M13.2 15c.9-.6 2-.9 3.3-.9 2.8 0 5 2.1 5 5.4"/>',
+  moeda: '<circle cx="12" cy="12" r="8.5"/><path d="M14.6 9.4c-.5-.9-1.5-1.4-2.6-1.4-1.5 0-2.6.8-2.6 2s1 1.6 2.6 2 2.6.8 2.6 2-1.1 2-2.6 2c-1.1 0-2.1-.5-2.6-1.4M12 6.4v1.6M12 16v1.6"/>',
+  taca: '<path d="M7 3.5h10v4.5a5 5 0 0 1-10 0z"/><path d="M7 5.5H4.2a3 3 0 0 0 3.1 4M17 5.5h2.8a3 3 0 0 1-3.1 4M12 13v3.5M8.5 20.5h7M9.5 16.5h5v4h-5z"/>',
+  estrela: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+  quiz: '<circle cx="12" cy="12" r="9"/><path d="M9.4 9.4a2.6 2.6 0 1 1 3.7 2.4c-.7.3-1.1.9-1.1 1.6v.6M12 16.9v.2"/>',
+  contrato: '<path d="M6 2.5h8.5l4 4v15H6z"/><path d="M14.5 2.5v4h4M9 11h7M9 14.5h4.5M13 19.2l4.2-4.2 1.6 1.6-4.2 4.2H13z"/>',
+  lesao: '<path d="M4.4 15.3l10.9-10.9a3.1 3.1 0 0 1 4.3 0l0 0a3.1 3.1 0 0 1 0 4.3L8.7 19.6a3.1 3.1 0 0 1-4.3 0l0 0a3.1 3.1 0 0 1 0-4.3z"/><path d="M9.4 9.4l5.2 5.2M11 12h.01M12.6 10.4h.01M12.6 13.6h.01M14.2 12h.01"/>',
+  cartas: '<rect x="4" y="7" width="11" height="14" rx="1.6"/><path d="M8 7V4.6A1.6 1.6 0 0 1 9.6 3h8.8A1.6 1.6 0 0 1 20 4.6v11.8a1.6 1.6 0 0 1-1.6 1.6H15"/>',
+  bifurca: '<path d="M12 22v-8.5M12 13.5L6.5 8M12 13.5L17.5 8M6.5 8V3.5M6.5 3.5L4 6M6.5 3.5L9 6M17.5 8V3.5M17.5 3.5L15 6M17.5 3.5L20 6"/>',
+  broto: '<path d="M12 21v-9.5"/><path d="M12 11.5c0-4.2-3-6.5-7.5-6.5 0 4.2 3 6.5 7.5 6.5zM12 14c0-3.3 2.6-5.5 6.5-5.5 0 3.3-2.6 5.5-6.5 5.5z"/>',
+  guardasol: '<path d="M12 3a9 9 0 0 1 9 9H3a9 9 0 0 1 9-9zM12 3c-2.5 2.5-3.5 5.5-3.5 9M12 3c2.5 2.5 3.5 5.5 3.5 9M12 12v8.5M8.5 21h7"/>',
+  estadio: '<path d="M2.5 10c3.2-3.4 15.8-3.4 19 0v7.5c-3.2 3.4-15.8 3.4-19 0z"/><path d="M2.5 10c3.2 3.4 15.8 3.4 19 0M6 7.6V3.5M18 7.6V3.5M4.5 3.5h3M16.5 3.5h3M12 12.5v6"/>',
+  escudo: '<path d="M12 2.5l8 3v6c0 5-3.4 8.7-8 10.5-4.6-1.8-8-5.5-8-10.5v-6z"/>',
+  alvo: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
+  espadas: '<path d="M4 4l10 10M4 4h3.5M4 4v3.5M20 4L10 14M20 4h-3.5M20 4v3.5M8 13l-4 4 3 3 4-4M16 13l4 4-3 3-4-4"/>',
+  carrinho: '<path d="M2.5 4h2.6l2.4 11h10.4L20.5 7.5H6.2"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/>',
+  casa: '<path d="M3 11l9-7 9 7v9.5H3z"/><path d="M9.5 20.5V14h5v6.5"/>',
+  coroa: '<path d="M3 8l4.5 4.5L12 5l4.5 7.5L21 8l-2 11H5z"/><path d="M5 19h14"/>',
+  microfone: '<rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5v4M8.5 21.5h7"/>',
+  aviao: '<path d="M21.5 4.5L2.5 11l6.5 2.5L21.5 4.5zM9 13.5l2.5 6.5 3-4.5M21.5 4.5L14.5 16"/>',
+  coracao: '<path d="M12 20s-8.5-5.2-8.5-11.2A4.6 4.6 0 0 1 12 6.5a4.6 4.6 0 0 1 8.5 2.3C20.5 14.8 12 20 12 20z"/>',
+  nota: '<rect x="2.5" y="6" width="19" height="12" rx="1.8"/><circle cx="12" cy="12" r="3"/><path d="M6 9.5v5M18 9.5v5"/>',
+  livro: '<path d="M4 5.2A2.2 2.2 0 0 1 6.2 3H19.5v15.5H6.2A2.2 2.2 0 0 0 4 20.7z"/><path d="M4 20.7A2.2 2.2 0 0 1 6.2 18.5h13.3V21H6.2"/>',
+  dado: '<rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01"/>',
+  raio: '<path d="M13.5 2.5L4.5 13.5h6.5l-1 8 9-11h-6.5z"/>',
+  apito: '<path d="M3 11.5a5.5 5.5 0 1 0 11 0V9h7.5V5.5H8.5A5.5 5.5 0 0 0 3 11z"/><circle cx="8.5" cy="11.5" r="1.6"/>',
+  grupo: '<circle cx="12" cy="7.5" r="3"/><circle cx="5.5" cy="9.5" r="2.2"/><circle cx="18.5" cy="9.5" r="2.2"/><path d="M6.5 20.5c0-3.2 2.4-5.5 5.5-5.5s5.5 2.3 5.5 5.5M1.5 19c0-2.3 1.7-4 4-4M22.5 19c0-2.3-1.7-4-4-4"/>',
+  mapa: '<path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>',
+  balao: '<path d="M4 5.5h16v10.5H10l-4.5 4v-4H4z"/>',
+  relogio: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.2 2"/>',
+  bandeira: '<path d="M5 21V3.5M5 4h12.5l-2.5 4 2.5 4H5"/>',
+  cadeado: '<rect x="5" y="10.5" width="14" height="10.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2.5"/>',
+  setas: '<path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5"/>',
+  predio: '<path d="M4 21V5.5l8-3v18.5M12 21V9l8 2.5V21M7 8.5h2M7 12h2M7 15.5h2M15 14h2M15 17.5h2M2.5 21h19"/>'
+};
+function ico(n, cls) { return `<svg class="ico ${cls || ""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[n] || ICO.bola}</svg>`; }
+
 /* não redesenha a tela no meio de um toque/clique (senão o botão some e o clique se perde) */
 const HOLD = { down: false, pend: false, at: 0 };
 function holdRender(fn) { if (HOLD.down && Date.now() - HOLD.at < 1500) { HOLD.pend = fn; return true; } return false; }
@@ -2975,7 +3106,7 @@ let S = null;      // estado do jogo
 let LIVE = null;   // partida que este aparelho está assistindo
 let LIVES = {};    // todas as partidas ao vivo da rodada (fid -> partida)
 const EVS = {};    // eventos das partidas (modo local / cache)
-const UI = { tab: "time", editMi: null, err: "", homeErr: "", busy: false, gate: null, speed: 1, paused: false };
+const UI = { streamer: !!store("kl_streamer"), tab: "time", editMi: null, err: "", homeErr: "", busy: false, gate: null, speed: 1, paused: false };
 
 function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("on"), 2600); }
 function myMi() { return S ? S.managers.findIndex(m => m.pid === MYPID) : -1; }
@@ -4110,12 +4241,20 @@ function connStatus() {
   const s = NET.lastSync ? `última sincronização há ${Math.round((Date.now() - NET.lastSync) / 1000)}s` : "sem sincronizar";
   return `${w} · ${r} · ${s}${NET.pollErr ? " · leitura: " + NET.pollErr : ""}`;
 }
+// modo streamer: esconde o código da sala na tela
+function codeK(c) { return UI.streamer ? "••••" : esc(c); }
+function qrModalK() { return `<div class="modal qrmodal" data-a="qrclose"><div class="mbox qrbox" data-stop="1"><h2 style="margin:0">Aponte a câmera</h2><div id="qrc" class="qrc"><span class="muted">Gerando…</span></div><b class="qrcode num">${codeK(S.code)}</b><span class="muted" style="font-size:13px">Quem escanear abre o jogo com o código da sala preenchido.</span><button class="btn sm" data-a="qrclose">Fechar</button></div></div>`; }
+function drawQRK() {
+  const go = () => { const el = document.getElementById("qrc"); if (!el || !window.qrcode || !S) return; const q = qrcode(0, "M"); q.addData(location.origin + location.pathname + "?sala=" + S.code); q.make(); el.innerHTML = q.createSvgTag({ cellSize: 8, margin: 2, scalable: true }); };
+  if (window.qrcode) return go();
+  if (!drawQRK.l) { drawQRK.l = 1; const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"; sc.onload = go; document.head.appendChild(sc); }
+}
 function header() {
   const me = S ? S.managers[myMi()] : null;
   return `<div class="top"><div class="wrap">
     <div class="brand">${CROWN}<div>The Kings Game<small>${S && S.settings ? "KINGS LEAGUE " + ligasOf(S).map(l => LIGA_NOMES[l].toUpperCase()).join(" · ") : "KINGS LEAGUE · FUT 7"}</small></div></div>
     <div class="spacer"></div>
-    ${S && NET.mode !== "local" ? `<span class="chip">Sala <b>${esc(S.code)}</b></span>` : ""}
+    ${S && NET.mode !== "local" ? `<span class="chip">Sala <b>${codeK(S.code)}</b></span><button class="btn sm ghost icb ${UI.streamer ? "on" : ""}" data-a="streamer" title="Modo streamer (esconde o código da sala)">${ico(UI.streamer ? "olhox" : "olho")}</button>` : ""}
     ${S && NET.mode === "local" ? `<span class="chip">Um aparelho só</span>` : ""}
     ${me ? `<span class="chip"><span class="dot" style="--c:${me.color}"></span>${esc(me.team)}</span>` : ""}
     ${NET.mode === "host" || (NET.srv && isHost()) ? `<span class="chip">Anfitrião</span>` : ""}${NET.srv ? `<span class="chip" title="A sala roda no servidor: ninguém precisa ficar com o site aberto para o jogo continuar">☁️ na nuvem</span>` : ""}
@@ -4163,8 +4302,8 @@ function viewHome() {
     <button class="btn sm" data-a="noinvite">Ver o jogo ou criar outra sala</button></div></section>`;
   return `<div class="hero"><div class="hero-txt">
     <span class="eyebrow">Kings League · Brasil, Espanha, México, Itália, Alemanha, França e MENA · Fut 7</span>
-    <h1>The Kings Game<br><em>Monte, jogue e ganhe</em> a Kings League.</h1>
-    <p>Leilão ou draft com os jogadores da Kings League Brasil ou de qualquer liga da Kings no mundo, sozinha ou misturada num leilão mundial, campeonato com as regras oficiais jogado ao vivo com os amigos, mercado de trocas e modo carreira com evolução de cada jogador. Você escolhe formação, estilo, ordem do escalonado, cobrador e a hora de usar a carta secreta e o pênalti do presidente.</p></div>
+    <h1>Seja presidente<br>de um time da <em>Kings League.</em></h1>
+    <p>Você monta o elenco no leilão ou no draft, com os jogadores de verdade da Kings Brasil ou de qualquer liga do mundo. Depois escolhe formação e cobrador, guarda a carta secreta pra hora certa e joga o campeonato com as regras oficiais contra os amigos. No modo carreira os jogadores evoluem de uma temporada pra outra.</p></div>
     <div class="hero-side"><div class="kart" aria-hidden="true">
       <svg viewBox="0 0 420 300"><defs><linearGradient id="kg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset=".45" stop-color="#ffd23f"/><stop offset="1" stop-color="#c88a12"/></linearGradient>
         <linearGradient id="kc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cff"/><stop offset="1" stop-color="#3b1d8f"/></linearGradient>
@@ -4212,7 +4351,7 @@ function viewHome() {
   ${howOvr()}`;
 }
 function resumeBox() {
-  let rooms = []; try { rooms = JSON.parse(store("kl_rooms") || "[]"); } catch (e) { }
+  let rooms = []; try { rooms = JSON.parse(store("kl_rooms") || "[]").slice(0, 1); } catch (e) { } // só a sala mais recente
   const sv = savedLocal(), at = +(store("kl_save_at") || 0);
   if (!rooms.length && !sv) return "";
   const when = t => { const d = Math.round((Date.now() - t) / 60000); return d < 60 ? `há ${Math.max(1, d)} min` : d < 1440 ? `há ${Math.round(d / 60)} h` : `há ${Math.round(d / 1440)} dia${d >= 2880 ? "s" : ""}`; };
@@ -4243,11 +4382,12 @@ function viewLobby() {
   const total = Math.max(2, st.total), cpus = Math.max(0, total - S.managers.length);
   const pool = Math.min(poolP(S).length, Math.ceil(st.squad * 1.5) * Math.max(total, S.managers.length));
   const crestBox = crestEditor();
-  return `<div class="sec-title"><h2>Vestiário</h2><span class="muted">${NET.mode === "local" ? "todos no mesmo aparelho" : "esperando a galera entrar"}</span></div>
+  const lt = UI.lt || "sala";
+  return `<div class="lobbyk lt-${lt}"><div class="sec-title"><h2>Vestiário</h2><span class="muted">${NET.mode === "local" ? "todos no mesmo aparelho" : "esperando a galera entrar"}</span></div>
   <div class="grid2">
-    <div class="card" style="display:grid;gap:12px;align-content:start">
-      ${NET.mode !== "local" ? `<div><div class="muted" style="font-size:13px">CÓDIGO DA SALA</div><div class="num" style="font-size:72px;font-weight:900;color:var(--gold);letter-spacing:.12em;line-height:1">${esc(S.code)}</div>
-      ${window.KL_SITE ? `<div class="row" style="margin-top:6px"><button class="btn sm gold" data-a="copyinvite">Copiar link de convite</button></div><p class="muted" style="margin:6px 0 0;font-size:14px">Mande o link pros seus amigos: o código ${esc(S.code)} já vem preenchido, é só pôr o nome e entrar.</p>` : `<p class="muted" style="margin:6px 0 0;font-size:14px">Compartilhe esta página com seus amigos pelo botão Compartilhar do Claude e mande o código. Cada um abre o link, toca em "Entrar numa sala" e digita ${esc(S.code)}.</p>`}</div>` : ""}
+    <div class="card lb-sala" style="display:grid;gap:12px;align-content:start">
+      ${NET.mode !== "local" ? `<div><div class="muted" style="font-size:13px">CÓDIGO DA SALA</div><div class="num" style="font-size:72px;font-weight:900;color:var(--gold);letter-spacing:.12em;line-height:1">${codeK(S.code)}</div>
+      ${window.KL_SITE ? `<div class="row" style="margin-top:6px"><button class="btn sm gold" data-a="copyinvite">Copiar link de convite</button><button class="btn sm" data-a="qr">${ico("qr2")} QR code</button><button class="btn sm ghost ${UI.streamer ? "on" : ""}" data-a="streamer">${ico(UI.streamer ? "olhox" : "olho")} Modo streamer</button></div><p class="muted" style="margin:6px 0 0;font-size:14px">Mande o link pros seus amigos: o código ${codeK(S.code)} já vem preenchido, é só pôr o nome e entrar.</p>` : `<p class="muted" style="margin:6px 0 0;font-size:14px">Compartilhe esta página com seus amigos pelo botão Compartilhar do Claude e mande o código. Cada um abre o link, toca em "Entrar numa sala" e digita ${esc(S.code)}.</p>`}</div>` : ""}
       <div style="display:grid;gap:8px">
         ${S.managers.map((m, i) => `<div class="row" style="justify-content:space-between;border:1px solid var(--line);border-left:4px solid ${m.color};border-radius:10px;padding:8px 10px">
           <div class="row" style="gap:8px">${crestSVG(tcrest(m), 26)}<b>${esc(m.team)}</b> <span class="muted">· ${esc(m.name)}</span> ${m.pid === MYPID ? '<span class="pill you">você</span>' : ""}</div>
@@ -4259,7 +4399,7 @@ function viewLobby() {
         <label class="f" for="me-team" style="flex:1">Nome do seu time<input id="me-team" type="text" maxlength="24" value="${esc(S.managers[mi].team)}"></label>
         <button class="btn sm" data-a="editme">Salvar</button></div>` : NET.mode === "client" ? `<div class="flash" style="border-color:var(--gold);background:rgba(245,197,66,.06)"><b>Pedindo para entrar…</b><div class="muted" style="font-size:13px;margin-top:4px">O pedido é reenviado sozinho a cada 4 segundos. A página do anfitrião precisa estar aberta.</div><div class="muted num" style="font-size:12px;margin-top:6px">${connStatus()}</div><button class="btn sm" style="margin-top:8px" data-a="rejoin">Tentar de novo</button></div>` : ""}
     </div>
-    <div class="card" style="display:grid;gap:12px;align-content:start">
+    <div class="card lb-regras" style="display:grid;gap:12px;align-content:start">
       <h3 style="font-size:22px">Ligas</h3>
       <div class="ligas">${LIGA_ORDEM.map(l => { const on = ligasOf(S).includes(l), n = PLAYERS.filter(p => (p.lg || "br") === l).length; return n ? `<button class="liga ${on ? "on" : ""}" data-a="liga" data-v="${l}" ${host ? "" : "disabled"}><b>${LIGA_FLAG[l]} ${LIGA_NOMES[l]}</b><span>${n} jogadores</span></button>` : ""; }).join("")}</div>
       <p class="muted" style="font-size:12.5px;margin:-4px 0 0">${ligasOf(S).length > 1 ? `Leilão mundial: ${ligasOf(S).map(l => LIGA_NOMES[l]).join(", ")}. Cada liga tem o over na própria escala, e quem joga em duas ligas aparece uma vez só.` : `Toque para juntar mais ligas num leilão mundial.`}</p>
@@ -4292,8 +4432,9 @@ function viewLobby() {
       ${host ? `<div class="row"><span class="spacer"></span><button class="btn gold big" data-a="start">${st.mode === "draft" ? "Começar wild cards" : "Começar leilão"}</button></div>` : `<p class="muted" style="margin:0">Só o anfitrião muda as regras e começa o leilão.</p>`}
     </div>
   </div>
-  ${hallView()}
-  ${crestBox}`;
+  <div class="lb-sala">${hallView()}</div>
+  <div class="lb-time">${crestBox}</div></div>
+  <nav class="bnav">${[["sala", "Sala", "grupo"], ["regras", "Regras", "contrato"], ["time", "Meu time", "escudo"]].map(([k, n, ic]) => `<button class="${lt === k ? "on" : ""}" data-a="lt" data-k="${k}">${ico(ic)}<span>${n}</span></button>`).join("")}</nav>`;
 }
 
 const CREST_LBL = {
@@ -4323,9 +4464,9 @@ function crestEditor(force) {
     ${mis.length > 1 ? `<div class="row" style="margin-bottom:10px"><span class="muted">Editando:</span>${mis.map(i => `<button class="btn sm ${i === mi ? "gold" : ""}" data-a="crestmi" data-mi="${i}">${esc(S.managers[i].team)}</button>`).join("")}</div>` : ""}
     <div class="crestgrid">
       <div class="crestprev">${crestSVG(c, 130)}<b>${esc(m.team)}</b><div class="row" style="gap:6px;justify-content:center;margin-top:6px">${crestSVG(c, 34)}${crestSVG(c, 22)}</div><button class="btn sm" style="margin-top:8px" data-a="crestrand" data-mi="${mi}">🎲 Escudo aleatório</button></div>
-      <div style="display:grid;gap:12px">
-        <div class="presets">${CREST_PRESETS.map((p, k) => `<button class="preset" data-a="crestpre" data-k="${k}" data-mi="${mi}" title="${esc(p.n)}">${crestSVG(Object.assign({}, p, { txt: c.txt }), 40)}<span>${esc(p.n)}</span></button>`).join("")}</div>
-        <div class="edsec"><b>Formato e desenho</b><div class="grid3">
+      <div class="edpane ct-${UI.ctab || "prontos"}"><div class="edtabs" role="tablist">${[["prontos", "Prontos"], ["forma", "Formato"], ["simbolo", "Símbolo"], ["texto", "Sigla e estrelas"], ["torcida", "Mascote e torcida"]].map(([k, n]) => `<button class="${(UI.ctab || "prontos") === k ? "on" : ""}" data-a="edtab" data-g="ctab" data-k="${k}">${n}</button>`).join("")}</div>
+        <div class="presets s-prontos">${CREST_PRESETS.map((p, k) => `<button class="preset" data-a="crestpre" data-k="${k}" data-mi="${mi}" title="${esc(p.n)}">${crestSVG(Object.assign({}, p, { txt: c.txt }), 40)}<span>${esc(p.n)}</span></button>`).join("")}</div>
+        <div class="edsec s-forma"><b>Formato e desenho</b><div class="grid3">
           <label class="f" for="c-shape">Formato${sel("shape", CREST_SHAPES, c.shape, CREST_LBL.shape)}</label>
           <label class="f" for="c-pat">Desenho${sel("pat", CREST_PATS, c.pat, CREST_LBL.pat)}</label>
           <label class="f" for="c-bw">Borda${sel("bw", CREST_BW, c.bw || "normal", CREST_LBL.bw)}</label>
@@ -4335,7 +4476,7 @@ function crestEditor(force) {
           <label class="f" for="c-gr">Gradiente no fundo${sel("gr", CREST_GR, c.gr || "nenhum", CREST_LBL.gr)}</label>
           ${col("g2", "Cor final do gradiente", c.g2 || c.c2 || "#111111")}
         </div></div>
-        <div class="edsec"><b>Símbolo</b><div class="grid3">
+        <div class="edsec s-simbolo"><b>Símbolo</b><div class="grid3">
           <label class="f" for="c-icon">Símbolo${sel("icon", CREST_ICONS, c.icon, CREST_LBL.icon)}</label>
           <label class="f" for="c-isz">Tamanho do símbolo${sel("isz", CREST_ISZ, c.isz || "m", CREST_LBL.isz)}</label>
           ${col("ic", "Cor do símbolo", c.ic || c.c2 || "#111111")}
@@ -4343,7 +4484,7 @@ function crestEditor(force) {
           ${col("mf", "Cor do fundo do símbolo", c.mf || c.c1 || "#f5c542")}
           <label class="f" for="c-hn">Contorno do símbolo<select id="c-hn" data-mi="${mi}"><option value="0" ${!c.hn ? "selected" : ""}>Com contorno</option><option value="1" ${c.hn ? "selected" : ""}>Sem contorno</option></select></label>
         </div></div>
-        <div class="edsec"><b>Texto e estrelas</b><div class="grid3">
+        <div class="edsec s-texto"><b>Texto e estrelas</b><div class="grid3">
           <label class="f" for="c-txt">Sigla (até 3)<input id="c-txt" type="text" maxlength="3" data-mi="${mi}" value="${esc(c.txt || "")}" style="text-transform:uppercase"></label>
           <label class="f" for="c-tpos">Posição da sigla${sel("tpos", CREST_TPOS, c.tpos || "baixo", CREST_LBL.tpos)}</label>
           <label class="f" for="c-fnt">Fonte${sel("fnt", CREST_FONTS, c.fnt || "display", CREST_LBL.fnt)}</label>
@@ -4356,7 +4497,7 @@ function crestEditor(force) {
           ${col("sc", "Cor das estrelas", c.sc || "#f5c542")}
           <label class="f" for="c-nch">Selo de campeão<select id="c-nch" data-mi="${mi}"><option value="0" ${!c.nch ? "selected" : ""}>Mostrar quando for campeão</option><option value="1" ${c.nch ? "selected" : ""}>Não mostrar</option></select></label>
         </div><p class="muted" style="font-size:12px;margin:0">Campeão ganha borda dourada e a fita "CAMPEÃO" no escudo e um selo na manga, só neste save, até outro time vencer a mesma competição.</p></div>
-        <div class="edsec"><b>Mascote e torcida</b><div class="grid3">
+        <div class="edsec s-torcida"><b>Mascote e torcida</b><div class="grid3">
           <label class="f" for="c-masc">Mascote (aparece no gol)${sel("masc", ["nenhum"].concat(CREST_ICONS.filter(x => x !== "letra" && x !== "nenhum")), c.masc || "nenhum", ["Nenhum"].concat(CREST_LBL.icon.filter((x, i) => CREST_ICONS[i] !== "letra" && CREST_ICONS[i] !== "nenhum")))}</label>
           ${col("mc", "Cor do mascote", c.mc || c.c2 || "#111111")}
           <div class="crestprev" style="min-height:0">${mascotSVG(c, 56) || '<span class="muted" style="font-size:12px">sem mascote</span>'}</div>
@@ -4395,8 +4536,8 @@ function kitEditor(mi, m) {
   return `<div class="card crested"><div class="row" style="margin-bottom:10px;gap:6px"><button class="btn sm ${which === 1 ? "gold" : ""}" data-a="kittab" data-v="1">Principal</button><button class="btn sm ${which === 2 ? "gold" : ""}" data-a="kittab" data-v="2">Reserva</button></div>
   <div class="crestgrid">
     <div class="crestprev"><div class="row" style="gap:6px;justify-content:center">${kitSVG(tkit(m, m.kit), which === 1 ? 120 : 70, 10, m.crest)}${kitSVG(tkit(m, m.kit2 || awayKit(m.kit)), which === 2 ? 120 : 70, 10, m.crest)}</div><b>${esc(m.team)}</b><span class="muted" style="font-size:12px">${which === 1 ? "Principal (casa)" : "Reserva (fora, se as cores baterem)"}</span><button class="btn sm" style="margin-top:8px" data-a="kitrand" data-mi="${mi}">🎲 Camisa aleatória</button></div>
-    <div style="display:grid;gap:12px;align-content:start">
-      <div class="edsec"><b>Modelo e cores</b><div class="grid3">
+    <div class="edpane kt-${UI.ktab || "cores"}"><div class="edtabs">${[["cores", "Modelo e cores"], ["gola", "Gola, mangas e número"]].map(([k, n]) => `<button class="${(UI.ktab || "cores") === k ? "on" : ""}" data-a="edtab" data-g="ktab" data-k="${k}">${n}</button>`).join("")}</div>
+      <div class="edsec s-cores"><b>Modelo e cores</b><div class="grid3">
         <label class="f" for="k-pat">Modelo${sel("pat", KIT_PATS, k.pat, KIT_NAMES)}</label>
         <label class="f" for="k-c1">Cor da camisa<input id="k-c1" type="color" data-mi="${mi}" value="${k.c1 || "#f5c542"}"></label>
         <label class="f" for="k-gr">Degradê da camisa${sel("gr", CREST_GR, k.gr || "nenhum", CREST_LBL.gr)}</label>
@@ -4406,7 +4547,7 @@ function kitEditor(mi, m) {
         <label class="f" for="k-pat2">Desenho da cor terciária${sel("pat2", KIT_PATS, k.pat2 || "liso", ["Nenhum"].concat(KIT_NAMES.slice(1)))}</label>
         ${tog("pc", "Punhos e barra (opcional)", "#ffffff", "pu")}
       </div></div>
-      <div class="edsec"><b>Gola, mangas e número</b><div class="grid3">
+      <div class="edsec s-gola"><b>Gola, mangas e número</b><div class="grid3">
         <label class="f" for="k-gl">Gola${sel("gl", KIT_GOLAS, k.gl || "padrao", KIT_GOLA_LBL)}</label>
         ${tog("gc", "Cor da gola (opcional)", "#ffffff")}
         ${tog("cm", "Cor das mangas (opcional)", "#ffffff")}
@@ -4765,6 +4906,7 @@ function viewSeason() {
     <p class="muted" style="margin:0;font-size:13px">Todos os jogos da rodada rolam ao mesmo tempo. Cada técnico ajusta as táticas e toca em <b>Pronto!</b>; quando os dois lados estão prontos, o jogo começa na hora. Se der 1 minuto, o jogo arruma o que faltar e começa sozinho. Jogos só de bots já começam direto.</p>
   </div>` : ""}
   <div class="tabs">${tabs.map(([k, l]) => `<button class="${UI.tab === k ? "on" : ""}" data-a="tab" data-tab="${k}">${l}</button>`).join("")}</div>
+  <nav class="bnav">${tabs.map(([k, l]) => `<button class="${UI.tab === k ? "on" : ""}" data-a="tab" data-tab="${k}">${ico({ time: "camisa", tabela: "taca", jogos: "bola", elencos: "grupo", artilharia: "estrela", carreira: "relogio" }[k] || "bola")}<span>${{ tabela: "Tabela", artilharia: "Números" }[k] || l}</span></button>`).join("")}</nav>
   ${UI.tab === "time" ? teamView() : UI.tab === "tabela" ? (se.fmt === "cup" ? `<div class="grid2">${[0, 1].map(g => `<div><h3 style="font-size:20px;margin-bottom:6px">Grupo ${"AB"[g]}</h3>${tableView(standings(S, g), g)}</div>`).join("")}</div>` : tableView(tb)) + bracketView() : UI.tab === "jogos" ? fixturesView() : UI.tab === "elencos" ? rostersView() : UI.tab === "carreira" ? goalsView() + fichaView() : statsView()}`;
 }
 function hallView() {
@@ -5087,6 +5229,7 @@ function render(force) {
   Object.entries(keepScroll).forEach(([id, top]) => { const x = document.getElementById(id); if (x) x.scrollTop = top; }); if (UI.page === "admin" && Math.abs(window.scrollY - winY) > 2) window.scrollTo(0, winY);
   if (aid) { const el = document.getElementById(aid); if (el) { if (keepVal != null) el.value = keepVal; el.focus(); try { if (ss != null && el.setSelectionRange) el.setSelectionRange(ss, ss); } catch (e) { } } }
   tickClocks(); renderChat(); try { profSync(); } catch (e) { }
+  if (UI.qr && S) { $("#app").insertAdjacentHTML("beforeend", qrModalK()); drawQRK(); }
 }
 /* ---------- chat da sala ---------- */
 const QUICK = ["Boa!", "Que golaço!", "Roubado!", "Bora!", "Sem chance 😂", "GG"];
@@ -5183,7 +5326,12 @@ document.addEventListener("click", e => {
   if (a === "ready") { const mi = +b.dataset.mi, fid = b.dataset.fid; if (NET.mode === "client" && S.season && S.season.rs) { S.season.rs.ready[fid + ":" + mi] = true; UI.optReady = { k: fid + ":" + mi, until: Date.now() + 6000 }; } act({ t: "ready", fid, mi }); b.disabled = true; b.textContent = "Pronto ✓"; return updateRoundBoard(); }
   if (a === "watch2") return setWatch(b.dataset.fid);
   if (a === "react") { const t = Date.now(); if (t - (UI.lastReact || 0) < 900) return; UI.lastReact = t; return act({ t: "m", a: { t: "mreact", e: b.dataset.e }, mi: NET.mode === "local" ? humansIdx()[0] : myMi() }); }
-  if (a === "tab") { UI.tab = b.dataset.tab; return render(); }
+  if (a === "tab") { UI.tab = b.dataset.tab; if (b.closest(".bnav")) window.scrollTo({ top: 0 }); return render(); }
+  if (a === "lt") { UI.lt = b.dataset.k; window.scrollTo({ top: 0 }); return render(true); }
+  if (a === "streamer") { UI.streamer = !UI.streamer; store("kl_streamer", UI.streamer ? "1" : null); toast(UI.streamer ? "Modo streamer ligado: o código da sala fica escondido." : "Modo streamer desligado."); return render(true); }
+  if (a === "qr") { UI.qr = true; return render(true); }
+  if (a === "qrclose") { if (e && e.target && e.target.closest("[data-stop]") && !e.target.closest("button[data-a=qrclose]")) return; UI.qr = false; return render(true); }
+  if (a === "edtab") { UI[b.dataset.g] = b.dataset.k; return render(true); }
   if (a === "editmi") { UI.editMi = +b.dataset.mi; return render(); }
   if (a === "crestmi") { UI.crestMi = +b.dataset.mi; return render(); }
   if (a === "vote") { const mi = +b.dataset.mi, v = b.dataset.v === "1"; if (NET.mode === "client") { S.votes = S.votes || {}; S.votes[mi] = v; render(true); } return act({ t: "vote", v, mi, next: !!S.settings.career }); }
