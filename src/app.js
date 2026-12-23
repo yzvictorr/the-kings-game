@@ -2265,10 +2265,37 @@ function seasonStats() {
   });
   return { P: Object.values(P2).filter(x => P(x.id)), T: Object.values(T2) };
 }
+function allTimeView() {
+  const L = (S.hall && S.hall.pl) || {}, A = Object.entries(L).map(([id, e]) => ({ id: +id, j: e[0], g: e[1], a: e[2], mvp: e[3], sv: e[4], ns: e[5] / 10, nc: e[6], tit: e[7], t: e[8], ss: e[9] })).filter(x => P(x.id) && x.j);
+  if (!A.length) return `<p class="muted">Os números somados aparecem depois dos primeiros jogos.</p>`;
+  const nS = Math.max(...A.map(x => x.ss));
+  const who = x => { const p = P(x.id); return `${typeof faceHTML === "function" ? faceHTML(x.id, "rf") : ""}<span class="rnl">${posb(p.p, p.p2)} <b>${esc(p.n)}</b></span><span class="rnt muted">${esc(x.t)} · ${x.ss} temp. · ${x.j} J</span>`; };
+  const by = (f, filt) => A.filter(filt || (x => f(x) > 0)).sort((a, b) => f(b) - f(a) || b.j - a.j);
+  const box = (title, list, val, unit) => `<div class="card rank"><h4>${title}</h4>${list.length ? list.slice(0, 8).map((x, k) => `<div class="rrow"><span class="num rk">${k + 1}</span><span class="rn">${who(x)}</span><b class="num">${val(x)}</b>${unit ? `<small class="muted">${unit}</small>` : ""}</div>`).join("") : `<p class="muted" style="font-size:13px">Ninguém ainda.</p>`}</div>`;
+  const minJ = Math.max(2, Math.floor(Math.max(...A.map(x => x.j)) / 3));
+  const lead = by(x => x.g + x.a)[0], lp = lead && P(lead.id);
+  return `${lp ? `<div class="card atlead">${typeof faceHTML === "function" ? faceHTML(lead.id, "atf") : ""}<div><small>MAIOR PARTICIPAÇÃO EM GOLS DA SALA</small><b>${esc(lp.n)}</b><span class="muted">${lead.g} gols · ${lead.a} assistências · ${lead.mvp} MVPs · ${lead.j} jogos em ${lead.ss} temporada${lead.ss > 1 ? "s" : ""}</span></div><div class="atn num">${lead.g + lead.a}<small>G+A</small></div></div>` : ""}
+  <p class="muted" style="font-size:13px;margin:6px 2px 10px">Soma de todas as temporadas jogadas nesta sala (${nS} até agora). Continua contando mesmo depois de uma revanche.</p>
+  <div class="ranks">
+    ${box("Artilharia histórica", by(x => x.g), x => x.g, "gols")}
+    ${box("Assistências", by(x => x.a), x => x.a, "assist.")}
+    ${box("Participações em gol", by(x => x.g + x.a), x => x.g + x.a, "G+A")}
+    ${box("Rei dos MVPs", by(x => x.mvp), x => x.mvp, "MVP")}
+    ${box("Melhor média", by(x => x.ns / x.nc, x => x.nc >= minJ), x => (x.ns / x.nc).toFixed(1), "nota")}
+    ${box("Mais jogos", by(x => x.j), x => x.j, "jogos")}
+    ${box("Mais títulos", by(x => x.tit), x => x.tit, "títulos")}
+    ${box("Goleiros: mais defesas", by(x => x.sv, x => P(x.id).p === "GOL" && x.sv > 0), x => x.sv, "defesas")}
+  </div>`;
+}
 function statsView() {
+  const seg2 = `<div class="seg statseg" style="margin-bottom:10px"><button class="${UI.statAll ? "" : "on"}" data-a="statall" data-v="0">Esta temporada</button><button class="${UI.statAll ? "on" : ""}" data-a="statall" data-v="1">Todas as temporadas</button></div>`;
+  if (UI.statAll) return seg2 + allTimeView();
+  return seg2 + statsSeason();
+}
+function statsSeason() {
   const st = seasonStats();
   if (!st.P.length) return `<p class="muted">As estatísticas aparecem depois dos primeiros jogos.</p>`;
-  const who = x => { const p = P(x.id), ow = ownerOf(S, x.id); return `<span class="rnl">${posb(p.p, p.p2)} <b>${esc(p.n)}</b></span><span class="rnt muted">${ow >= 0 ? esc(S.managers[ow].team) : ""}</span>`; };
+  const who = x => { const p = P(x.id), ow = ownerOf(S, x.id); return `${typeof faceHTML === "function" ? faceHTML(x.id, "rf") : ""}<span class="rnl">${posb(p.p, p.p2)} <b>${esc(p.n)}</b></span><span class="rnt muted">${ow >= 0 ? esc(S.managers[ow].team) : ""}</span>`; };
   const box = (title, list, val, unit) => `<div class="card rank"><h4>${title}</h4>${list.length ? list.slice(0, 6).map((x, k) => `<div class="rrow"><span class="num rk">${k + 1}</span><span class="rn">${who(x)}</span><b class="num">${val(x)}</b>${unit ? `<small class="muted">${unit}</small>` : ""}</div>`).join("") : '<p class="muted">—</p>'}</div>`;
   const tbox = (title, list, val, unit) => `<div class="card rank"><h4>${title}</h4>${list.slice(0, 6).map((x, k) => `<div class="rrow"><span class="num rk">${k + 1}</span><span class="rn">${mgrName(x.mi)}</span><b class="num">${val(x)}</b>${unit ? `<small class="muted">${unit}</small>` : ""}</div>`).join("")}</div>`;
   const by = (f, filt) => st.P.filter(filt || (x => f(x) > 0)).sort((a, b) => f(b) - f(a) || P(b.id).o - P(a.id).o);
@@ -2483,6 +2510,7 @@ document.addEventListener("click", e => {
   if (a === "tauto") { UI.lsel = null; const mi2 = +b.dataset.mi; return tacChange(mi2, tac => { const nt = autoTac(S, mi2, tac.form, tac.style); tac.slots = nt.slots; tac.gk = nt.gk; tac.order = nt.order; }); }
   if (a === "chattog") { UI.chatOpen = !UI.chatOpen; renderChat(); if (UI.chatOpen) setTimeout(() => { const i = $("#chat-in"); if (i) i.focus(); }, 50); return; }
   if (a === "chatq") return sendChat(b.dataset.q);
+  if (a === "statall") { UI.statAll = b.dataset.v === "1"; return render(true); }
   if (a === "ficha") { UI.ficha = UI.ficha === +b.dataset.id ? null : +b.dataset.id; return render(true); }
   if (a === "fichaall") { UI.fichaAll = !UI.fichaAll; return render(true); }
   if (a === "fasign" || a === "farel") return act({ t: a, id: +b.dataset.id, mi: +b.dataset.mi });
@@ -2597,3 +2625,41 @@ document.addEventListener("click", e => {
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
 })();
+
+/* ==== TUTO START ==== */
+const TUTO_CFG = {"key": "tuto1_kings", "name": "The Kings Game", "anchor": "[data-a=\"help\"]", "small": ".sm", "steps": [{"i": "👑", "t": "Kings League com os amigos", "d": "Cada amigo é presidente de um time da Kings League Brasil. Joguem pelo celular, cada um no seu."}, {"i": "🔨", "t": "Leilão ou draft", "d": "Monte o elenco no <b>leilão</b> (lances ao vivo) ou no <b>draft</b>. Escolha também o seu técnico."}, {"i": "🃏", "t": "Cartas secretas", "d": "Antes do jogo cada presidente tira uma carta da caixa: pênalti, gol em dobro, expulsão... Use na hora certa."}, {"i": "⚽", "t": "Jogo ao vivo", "d": "Partidas no estilo Kings: escolha a formação, faça trocas e bata o <b>pênalti do presidente</b> com a barra de força."}, {"i": "🏆", "t": "Campeão do Split", "d": "Pontos corridos e mata-mata. Os números de cada jogador somam de uma temporada para a outra."}]};
+/* ==== TUTORIAL RÁPIDO (aparece na primeira visita; botão "Tutorial" para ver de novo) ==== */
+(function () {
+  const C = TUTO_CFG; let i = 0, el = null;
+  const LS = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+  const e2 = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  function draw() {
+    const st = C.steps[i], last = i === C.steps.length - 1;
+    el.innerHTML = `<div class="tuto-card" role="dialog" aria-label="Tutorial">
+      <button class="tuto-x" data-tu="close" aria-label="Fechar">✕</button>
+      <div class="tuto-top"><span class="tuto-kick">${e2(C.name)} · tutorial rápido</span><span class="tuto-n">${i + 1}/${C.steps.length}</span></div>
+      <div class="tuto-ic"><span>${st.i}</span></div>
+      <h3 class="tuto-h">${e2(st.t)}</h3>
+      <p class="tuto-p">${st.d}</p>
+      <div class="tuto-dots">${C.steps.map((_, k) => `<i class="${k === i ? "on" : k < i ? "done" : ""}" data-tu="go" data-k="${k}"></i>`).join("")}</div>
+      <div class="tuto-bt">${i ? `<button class="tuto-b ghost" data-tu="prev">Voltar</button>` : `<button class="tuto-b ghost" data-tu="close">Pular</button>`}<button class="tuto-b main" data-tu="${last ? "close" : "next"}">${last ? "Bora jogar!" : "Próximo"}</button></div>
+    </div>`;
+    el.querySelector(".tuto-card").classList.add("in");
+  }
+  function open() { i = 0; if (!el) { el = document.createElement("div"); el.className = "tuto-bg"; document.body.appendChild(el); } el.style.display = "grid"; draw(); }
+  function close() { if (el) el.style.display = "none"; LS.set(C.key, "1"); }
+  window.openTuto = open;
+  document.addEventListener("click", ev => {
+    const t = ev.target.closest && ev.target.closest("[data-tu]");
+    if (t) { ev.preventDefault(); ev.stopPropagation(); const a = t.dataset.tu;
+      if (a === "open") return open(); if (a === "close") return close(); if (a === "next") i = Math.min(C.steps.length - 1, i + 1); if (a === "prev") i = Math.max(0, i - 1); if (a === "go") i = +t.dataset.k; return draw(); }
+    if (el && el.style.display !== "none" && ev.target === el) close();
+  }, true);
+  document.addEventListener("keydown", ev => { if (!el || el.style.display === "none") return; if (ev.key === "Escape") close(); if (ev.key === "ArrowRight" && i < C.steps.length - 1) { i++; draw(); } if (ev.key === "ArrowLeft" && i) { i--; draw(); } });
+  // botão "Tutorial" ao lado do botão de regras
+  const mark = () => { document.querySelectorAll(C.anchor).forEach(b => { if (b.dataset.tuok) return; b.dataset.tuok = "1"; const n = document.createElement("button"); n.className = b.className + " tuto-open"; n.dataset.tu = "open"; n.type = "button"; n.title = "Tutorial rápido"; n.innerHTML = C.small && b.matches(C.small) ? "🎓" : "🎓 Tutorial"; b.insertAdjacentElement("afterend", n); }); };
+  new MutationObserver(mark).observe(document.documentElement, { childList: true, subtree: true });
+  const home = () => { try { return typeof S === "undefined" || !S || S.phase === "lobby"; } catch (e) { return true; } };
+  window.addEventListener("load", () => { mark(); setTimeout(() => { if (!LS.get(C.key) && home() && !/[?&]embed/.test(location.search)) open(); }, 900); });
+})();
+/* ==== TUTO END ==== */

@@ -916,7 +916,7 @@ function hallSeasonRec(S) {
 }
 function hallMatch(S, f) {
   if (!f.res || f.hall) return; f.hall = true;
-  hallRec(S, f); unhappyTick(S, f);
+  hallRec(S, f); unhappyTick(S, f); hallPl(S, f);
   const A = S.managers[f.h], B = S.managers[f.a]; if (!A || !B || A.cpu || B.cpu) return;
   const H = hall(S), [x, y] = [A.pid, B.pid].sort(), k = x + "|" + y, w = f.res.w === 0 ? A.pid : B.pid;
   const r = H.h2h[k] = H.h2h[k] || { a: x, b: y, wa: 0, wb: 0, na: A.name, nb: B.name };
@@ -931,8 +931,22 @@ function autoStars(S, mi) {
   const st = Math.min(7, w === "split" ? sp : w === "cup" ? cu : sp + cu);
   m.crest.stars = st; m.crest.scup = w === "split" ? 0 : Math.min(st, cu);
 }
+// estatísticas somadas de todas as temporadas da sala: [jogos, gols, assist., MVPs, defesas, soma das notas x10, notas, títulos, time, temporadas]
+function hallPl(S, f) {
+  const H = hall(S), L = H.pl = H.pl || {}, r = f.res, sk = (S.games || 0) + ":" + ((S.career && S.career.year) || 1) + ":" + ((S.history || []).length);
+  const x = (id, mi) => { const e = L[id] = L[id] || [0, 0, 0, 0, 0, 0, 0, 0, "", 0, ""]; if (mi != null && S.managers[mi]) e[8] = S.managers[mi].team; if (mi != null && e[10] !== sk) { e[10] = sk; e[9]++; } return e; };
+  [f.h, f.a].forEach((mi, ti) => {
+    (r.pl ? r.pl[ti] : []).forEach(id => x(id, mi)[0]++);
+    (r.sc ? r.sc[ti] : []).forEach(([id, n]) => x(id, mi)[1] += n);
+    (r.ast ? r.ast[ti] : []).forEach(([id, n]) => x(id, mi)[2] += n);
+    (r.svs ? r.svs[ti] : []).forEach(([id, n]) => x(id, mi)[4] += n);
+  });
+  if (r.mvp) x(r.mvp)[3]++;
+  (r.nt || []).forEach(([id, n]) => { const e = x(id); e[5] += Math.round(n * 10); e[6]++; });
+}
 function hallTitle(S, mi, comp) {
   const m = S.managers[mi]; if (!m) return;
+  if (hall(S).pl) m.roster.forEach(id => { const e = hall(S).pl[id]; if (e) e[7]++; });
   const H = hall(S), R = H.rec = H.rec || {}, key = m.cpu ? "bot:" + m.team : m.pid;
   H.streak = H.streak && H.streak.key === key ? { key, n: H.streak.n + 1 } : { key, n: 1 };
   if (!R.streak || H.streak.n > R.streak.n) R.streak = { n: H.streak.n, txt: m.cpu ? m.team + " (bot)" : `${m.name} (${m.team})` };

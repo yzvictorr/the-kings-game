@@ -1298,6 +1298,43 @@ h1,h2{letter-spacing:.05em!important}
 .stcols{display:flex;gap:10px;flex-wrap:wrap}.stcols label{display:grid;gap:4px;font-size:12px;color:var(--muted)}.stcols input[type=color]{width:58px;height:40px;border-radius:10px;border:1px solid var(--line);background:#0f1219;padding:2px;cursor:pointer}
 @media (max-width:560px){.hlbl{display:none}.hcards{grid-template-columns:1fr}}
 /* ==== /KLV2 ==== */
+/* ==== estatísticas com rosto + histórico ==== */
+.rrow .rn{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center;white-space:normal}
+.rrow .rn .face.rf{grid-row:span 2;--fs:30px;font-size:11px}
+.rrow .rn .rnl,.rrow .rn .rnt{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.rrow .rn .rnt{font-size:11.5px}
+.statseg{display:inline-flex}
+.atlead{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;background:radial-gradient(120% 160% at 0% 0%,rgba(245,197,66,.22),transparent 60%),var(--card,rgba(255,255,255,.04));border:1px solid rgba(245,197,66,.4)}
+.atlead .face.atf{--fs:64px;font-size:20px}
+.atlead small{display:block;font:800 11px Inter,sans-serif;letter-spacing:.14em;color:var(--gold)}
+.atlead b{display:block;font:900 26px "Big Shoulders Display",Inter,sans-serif;text-transform:uppercase;line-height:1.05}
+.atlead span{font-size:12.5px}
+.atn{font-size:44px;color:var(--gold);font-weight:900;line-height:.9;text-align:right}.atn small{display:block;font-size:11px;letter-spacing:.1em;color:var(--muted)}
+@media(max-width:560px){.atlead{grid-template-columns:auto 1fr}.atn{grid-column:1/-1;text-align:left}}
+
+/* ==== TUTO START ==== */
+/* ==== tutorial rápido ==== */
+.tuto-bg{position:fixed;inset:0;z-index:9999;display:none;place-items:center;padding:16px;background:rgba(4,6,12,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.tuto-card{--ta:var(--acc,var(--gold,#f5c542));position:relative;width:min(440px,100%);padding:22px 22px 18px;border-radius:22px;color:#f3f5fa;text-align:center;font-family:inherit;
+  background:radial-gradient(130% 90% at 50% -10%,color-mix(in srgb,var(--ta) 28%,transparent),transparent 60%),linear-gradient(180deg,#171c27,#0d1018);border:1px solid color-mix(in srgb,var(--ta) 40%,rgba(255,255,255,.08));box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.tuto-card.in{animation:tutoIn .28s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes tutoIn{from{transform:translateY(14px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+.tuto-x{position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.07);color:#cfd5e3;font-size:14px;cursor:pointer}
+.tuto-card .tuto-top{gap:8px;text-align:left;display:flex;justify-content:space-between;align-items:center;padding-right:38px;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--ta)}
+.tuto-n{color:#8f98ab;letter-spacing:.06em}
+.tuto-ic{width:92px;height:92px;margin:18px auto 10px;border-radius:28px;display:grid;place-items:center;font-size:46px;background:linear-gradient(150deg,color-mix(in srgb,var(--ta) 55%,#1c2230),#141923);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 12px 30px color-mix(in srgb,var(--ta) 30%,transparent);transform:rotate(-4deg)}
+.tuto-ic span{transform:rotate(4deg)}
+.tuto-card .tuto-h{color:#fff;text-shadow:none;-webkit-text-fill-color:#fff;background:none;margin:6px 0 6px;font-size:24px;line-height:1.1;font-weight:900;letter-spacing:-.01em}
+.tuto-card .tuto-p{text-align:center;margin:0 auto;max-width:36ch;font-size:15px;line-height:1.5;color:#c6cddb;min-height:4.5em}
+.tuto-p b{color:#fff}
+.tuto-dots{display:flex;justify-content:center;gap:7px;margin:16px 0 14px}
+.tuto-dots i{width:8px;height:8px;border-radius:99px;background:rgba(255,255,255,.18);cursor:pointer;transition:all .2s}
+.tuto-dots i.done{background:color-mix(in srgb,var(--ta) 55%,transparent)}.tuto-dots i.on{width:26px;background:var(--ta)}
+.tuto-bt{display:grid;grid-template-columns:1fr 1.6fr;gap:10px}
+.tuto-b{height:46px;border-radius:14px;border:0;font:inherit;font-weight:800;font-size:15px;cursor:pointer}
+.tuto-b.ghost{background:rgba(255,255,255,.07);color:#dfe4ee}
+.tuto-b.main{background:var(--ta);color:#0b0d12;box-shadow:0 8px 22px color-mix(in srgb,var(--ta) 35%,transparent)}
+/* ==== TUTO END ==== */
 </style></head><body>
 <div id="app"></div><div id="live" class="live" role="dialog" aria-label="Partida ao vivo"></div><div id="viewer" class="viewer" role="dialog" aria-label="Lances"></div><div id="toast" class="toast" role="status"></div>
 <script>
@@ -2220,7 +2257,7 @@ function hallSeasonRec(S) {
 }
 function hallMatch(S, f) {
   if (!f.res || f.hall) return; f.hall = true;
-  hallRec(S, f); unhappyTick(S, f);
+  hallRec(S, f); unhappyTick(S, f); hallPl(S, f);
   const A = S.managers[f.h], B = S.managers[f.a]; if (!A || !B || A.cpu || B.cpu) return;
   const H = hall(S), [x, y] = [A.pid, B.pid].sort(), k = x + "|" + y, w = f.res.w === 0 ? A.pid : B.pid;
   const r = H.h2h[k] = H.h2h[k] || { a: x, b: y, wa: 0, wb: 0, na: A.name, nb: B.name };
@@ -2235,8 +2272,22 @@ function autoStars(S, mi) {
   const st = Math.min(7, w === "split" ? sp : w === "cup" ? cu : sp + cu);
   m.crest.stars = st; m.crest.scup = w === "split" ? 0 : Math.min(st, cu);
 }
+// estatísticas somadas de todas as temporadas da sala: [jogos, gols, assist., MVPs, defesas, soma das notas x10, notas, títulos, time, temporadas]
+function hallPl(S, f) {
+  const H = hall(S), L = H.pl = H.pl || {}, r = f.res, sk = (S.games || 0) + ":" + ((S.career && S.career.year) || 1) + ":" + ((S.history || []).length);
+  const x = (id, mi) => { const e = L[id] = L[id] || [0, 0, 0, 0, 0, 0, 0, 0, "", 0, ""]; if (mi != null && S.managers[mi]) e[8] = S.managers[mi].team; if (mi != null && e[10] !== sk) { e[10] = sk; e[9]++; } return e; };
+  [f.h, f.a].forEach((mi, ti) => {
+    (r.pl ? r.pl[ti] : []).forEach(id => x(id, mi)[0]++);
+    (r.sc ? r.sc[ti] : []).forEach(([id, n]) => x(id, mi)[1] += n);
+    (r.ast ? r.ast[ti] : []).forEach(([id, n]) => x(id, mi)[2] += n);
+    (r.svs ? r.svs[ti] : []).forEach(([id, n]) => x(id, mi)[4] += n);
+  });
+  if (r.mvp) x(r.mvp)[3]++;
+  (r.nt || []).forEach(([id, n]) => { const e = x(id); e[5] += Math.round(n * 10); e[6]++; });
+}
 function hallTitle(S, mi, comp) {
   const m = S.managers[mi]; if (!m) return;
+  if (hall(S).pl) m.roster.forEach(id => { const e = hall(S).pl[id]; if (e) e[7]++; });
   const H = hall(S), R = H.rec = H.rec || {}, key = m.cpu ? "bot:" + m.team : m.pid;
   H.streak = H.streak && H.streak.key === key ? { key, n: H.streak.n + 1 } : { key, n: 1 };
   if (!R.streak || H.streak.n > R.streak.n) R.streak = { n: H.streak.n, txt: m.cpu ? m.team + " (bot)" : `${m.name} (${m.team})` };
@@ -5720,10 +5771,37 @@ function seasonStats() {
   });
   return { P: Object.values(P2).filter(x => P(x.id)), T: Object.values(T2) };
 }
+function allTimeView() {
+  const L = (S.hall && S.hall.pl) || {}, A = Object.entries(L).map(([id, e]) => ({ id: +id, j: e[0], g: e[1], a: e[2], mvp: e[3], sv: e[4], ns: e[5] / 10, nc: e[6], tit: e[7], t: e[8], ss: e[9] })).filter(x => P(x.id) && x.j);
+  if (!A.length) return `<p class="muted">Os números somados aparecem depois dos primeiros jogos.</p>`;
+  const nS = Math.max(...A.map(x => x.ss));
+  const who = x => { const p = P(x.id); return `${typeof faceHTML === "function" ? faceHTML(x.id, "rf") : ""}<span class="rnl">${posb(p.p, p.p2)} <b>${esc(p.n)}</b></span><span class="rnt muted">${esc(x.t)} · ${x.ss} temp. · ${x.j} J</span>`; };
+  const by = (f, filt) => A.filter(filt || (x => f(x) > 0)).sort((a, b) => f(b) - f(a) || b.j - a.j);
+  const box = (title, list, val, unit) => `<div class="card rank"><h4>${title}</h4>${list.length ? list.slice(0, 8).map((x, k) => `<div class="rrow"><span class="num rk">${k + 1}</span><span class="rn">${who(x)}</span><b class="num">${val(x)}</b>${unit ? `<small class="muted">${unit}</small>` : ""}</div>`).join("") : `<p class="muted" style="font-size:13px">Ninguém ainda.</p>`}</div>`;
+  const minJ = Math.max(2, Math.floor(Math.max(...A.map(x => x.j)) / 3));
+  const lead = by(x => x.g + x.a)[0], lp = lead && P(lead.id);
+  return `${lp ? `<div class="card atlead">${typeof faceHTML === "function" ? faceHTML(lead.id, "atf") : ""}<div><small>MAIOR PARTICIPAÇÃO EM GOLS DA SALA</small><b>${esc(lp.n)}</b><span class="muted">${lead.g} gols · ${lead.a} assistências · ${lead.mvp} MVPs · ${lead.j} jogos em ${lead.ss} temporada${lead.ss > 1 ? "s" : ""}</span></div><div class="atn num">${lead.g + lead.a}<small>G+A</small></div></div>` : ""}
+  <p class="muted" style="font-size:13px;margin:6px 2px 10px">Soma de todas as temporadas jogadas nesta sala (${nS} até agora). Continua contando mesmo depois de uma revanche.</p>
+  <div class="ranks">
+    ${box("Artilharia histórica", by(x => x.g), x => x.g, "gols")}
+    ${box("Assistências", by(x => x.a), x => x.a, "assist.")}
+    ${box("Participações em gol", by(x => x.g + x.a), x => x.g + x.a, "G+A")}
+    ${box("Rei dos MVPs", by(x => x.mvp), x => x.mvp, "MVP")}
+    ${box("Melhor média", by(x => x.ns / x.nc, x => x.nc >= minJ), x => (x.ns / x.nc).toFixed(1), "nota")}
+    ${box("Mais jogos", by(x => x.j), x => x.j, "jogos")}
+    ${box("Mais títulos", by(x => x.tit), x => x.tit, "títulos")}
+    ${box("Goleiros: mais defesas", by(x => x.sv, x => P(x.id).p === "GOL" && x.sv > 0), x => x.sv, "defesas")}
+  </div>`;
+}
 function statsView() {
+  const seg2 = `<div class="seg statseg" style="margin-bottom:10px"><button class="${UI.statAll ? "" : "on"}" data-a="statall" data-v="0">Esta temporada</button><button class="${UI.statAll ? "on" : ""}" data-a="statall" data-v="1">Todas as temporadas</button></div>`;
+  if (UI.statAll) return seg2 + allTimeView();
+  return seg2 + statsSeason();
+}
+function statsSeason() {
   const st = seasonStats();
   if (!st.P.length) return `<p class="muted">As estatísticas aparecem depois dos primeiros jogos.</p>`;
-  const who = x => { const p = P(x.id), ow = ownerOf(S, x.id); return `<span class="rnl">${posb(p.p, p.p2)} <b>${esc(p.n)}</b></span><span class="rnt muted">${ow >= 0 ? esc(S.managers[ow].team) : ""}</span>`; };
+  const who = x => { const p = P(x.id), ow = ownerOf(S, x.id); return `${typeof faceHTML === "function" ? faceHTML(x.id, "rf") : ""}<span class="rnl">${posb(p.p, p.p2)} <b>${esc(p.n)}</b></span><span class="rnt muted">${ow >= 0 ? esc(S.managers[ow].team) : ""}</span>`; };
   const box = (title, list, val, unit) => `<div class="card rank"><h4>${title}</h4>${list.length ? list.slice(0, 6).map((x, k) => `<div class="rrow"><span class="num rk">${k + 1}</span><span class="rn">${who(x)}</span><b class="num">${val(x)}</b>${unit ? `<small class="muted">${unit}</small>` : ""}</div>`).join("") : '<p class="muted">—</p>'}</div>`;
   const tbox = (title, list, val, unit) => `<div class="card rank"><h4>${title}</h4>${list.slice(0, 6).map((x, k) => `<div class="rrow"><span class="num rk">${k + 1}</span><span class="rn">${mgrName(x.mi)}</span><b class="num">${val(x)}</b>${unit ? `<small class="muted">${unit}</small>` : ""}</div>`).join("")}</div>`;
   const by = (f, filt) => st.P.filter(filt || (x => f(x) > 0)).sort((a, b) => f(b) - f(a) || P(b.id).o - P(a.id).o);
@@ -5938,6 +6016,7 @@ document.addEventListener("click", e => {
   if (a === "tauto") { UI.lsel = null; const mi2 = +b.dataset.mi; return tacChange(mi2, tac => { const nt = autoTac(S, mi2, tac.form, tac.style); tac.slots = nt.slots; tac.gk = nt.gk; tac.order = nt.order; }); }
   if (a === "chattog") { UI.chatOpen = !UI.chatOpen; renderChat(); if (UI.chatOpen) setTimeout(() => { const i = $("#chat-in"); if (i) i.focus(); }, 50); return; }
   if (a === "chatq") return sendChat(b.dataset.q);
+  if (a === "statall") { UI.statAll = b.dataset.v === "1"; return render(true); }
   if (a === "ficha") { UI.ficha = UI.ficha === +b.dataset.id ? null : +b.dataset.id; return render(true); }
   if (a === "fichaall") { UI.fichaAll = !UI.fichaAll; return render(true); }
   if (a === "fasign" || a === "farel") return act({ t: a, id: +b.dataset.id, mi: +b.dataset.mi });
@@ -6052,6 +6131,44 @@ document.addEventListener("click", e => {
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
 })();
+
+/* ==== TUTO START ==== */
+const TUTO_CFG = {"key": "tuto1_kings", "name": "The Kings Game", "anchor": "[data-a=\"help\"]", "small": ".sm", "steps": [{"i": "👑", "t": "Kings League com os amigos", "d": "Cada amigo é presidente de um time da Kings League Brasil. Joguem pelo celular, cada um no seu."}, {"i": "🔨", "t": "Leilão ou draft", "d": "Monte o elenco no <b>leilão</b> (lances ao vivo) ou no <b>draft</b>. Escolha também o seu técnico."}, {"i": "🃏", "t": "Cartas secretas", "d": "Antes do jogo cada presidente tira uma carta da caixa: pênalti, gol em dobro, expulsão... Use na hora certa."}, {"i": "⚽", "t": "Jogo ao vivo", "d": "Partidas no estilo Kings: escolha a formação, faça trocas e bata o <b>pênalti do presidente</b> com a barra de força."}, {"i": "🏆", "t": "Campeão do Split", "d": "Pontos corridos e mata-mata. Os números de cada jogador somam de uma temporada para a outra."}]};
+/* ==== TUTORIAL RÁPIDO (aparece na primeira visita; botão "Tutorial" para ver de novo) ==== */
+(function () {
+  const C = TUTO_CFG; let i = 0, el = null;
+  const LS = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+  const e2 = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  function draw() {
+    const st = C.steps[i], last = i === C.steps.length - 1;
+    el.innerHTML = `<div class="tuto-card" role="dialog" aria-label="Tutorial">
+      <button class="tuto-x" data-tu="close" aria-label="Fechar">✕</button>
+      <div class="tuto-top"><span class="tuto-kick">${e2(C.name)} · tutorial rápido</span><span class="tuto-n">${i + 1}/${C.steps.length}</span></div>
+      <div class="tuto-ic"><span>${st.i}</span></div>
+      <h3 class="tuto-h">${e2(st.t)}</h3>
+      <p class="tuto-p">${st.d}</p>
+      <div class="tuto-dots">${C.steps.map((_, k) => `<i class="${k === i ? "on" : k < i ? "done" : ""}" data-tu="go" data-k="${k}"></i>`).join("")}</div>
+      <div class="tuto-bt">${i ? `<button class="tuto-b ghost" data-tu="prev">Voltar</button>` : `<button class="tuto-b ghost" data-tu="close">Pular</button>`}<button class="tuto-b main" data-tu="${last ? "close" : "next"}">${last ? "Bora jogar!" : "Próximo"}</button></div>
+    </div>`;
+    el.querySelector(".tuto-card").classList.add("in");
+  }
+  function open() { i = 0; if (!el) { el = document.createElement("div"); el.className = "tuto-bg"; document.body.appendChild(el); } el.style.display = "grid"; draw(); }
+  function close() { if (el) el.style.display = "none"; LS.set(C.key, "1"); }
+  window.openTuto = open;
+  document.addEventListener("click", ev => {
+    const t = ev.target.closest && ev.target.closest("[data-tu]");
+    if (t) { ev.preventDefault(); ev.stopPropagation(); const a = t.dataset.tu;
+      if (a === "open") return open(); if (a === "close") return close(); if (a === "next") i = Math.min(C.steps.length - 1, i + 1); if (a === "prev") i = Math.max(0, i - 1); if (a === "go") i = +t.dataset.k; return draw(); }
+    if (el && el.style.display !== "none" && ev.target === el) close();
+  }, true);
+  document.addEventListener("keydown", ev => { if (!el || el.style.display === "none") return; if (ev.key === "Escape") close(); if (ev.key === "ArrowRight" && i < C.steps.length - 1) { i++; draw(); } if (ev.key === "ArrowLeft" && i) { i--; draw(); } });
+  // botão "Tutorial" ao lado do botão de regras
+  const mark = () => { document.querySelectorAll(C.anchor).forEach(b => { if (b.dataset.tuok) return; b.dataset.tuok = "1"; const n = document.createElement("button"); n.className = b.className + " tuto-open"; n.dataset.tu = "open"; n.type = "button"; n.title = "Tutorial rápido"; n.innerHTML = C.small && b.matches(C.small) ? "🎓" : "🎓 Tutorial"; b.insertAdjacentElement("afterend", n); }); };
+  new MutationObserver(mark).observe(document.documentElement, { childList: true, subtree: true });
+  const home = () => { try { return typeof S === "undefined" || !S || S.phase === "lobby"; } catch (e) { return true; } };
+  window.addEventListener("load", () => { mark(); setTimeout(() => { if (!LS.get(C.key) && home() && !/[?&]embed/.test(location.search)) open(); }, 900); });
+})();
+/* ==== TUTO END ==== */
 
 /* ===== PARTIDA AO VIVO: tela, campo animado, animações e escolhas ===== */
 const LV = { fid: null, animSeq: 0, queue: [], playing: false, sigCtrl: "", sigPrompt: "", sigFeed: -1, canvas: null, ctx: null, rp: {}, ball: { x: .5, y: .5 }, parts: [], shake: 0, goalFlash: null };
