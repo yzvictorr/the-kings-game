@@ -119,13 +119,42 @@ function profSync() {
 function accountChip() {
   const P0 = getProf(), me = S && S.managers ? S.managers[myMi()] : null;
   const pbtn = `<button class="btn sm ghost" data-a="profile" title="Seu escudo, uniformes, nome e conta">${ACC.user && ACC.user.photo ? `<img class="avatar" src="${esc(ACC.user.photo)}" alt="" referrerpolicy="no-referrer">` : `<span class="mcrest">${crestSVG(mgrOf(PROF_MI).crest, 16)}</span>`} Perfil</button>`;
+  const hb = `<button class="btn sm ghost" data-a="help" title="Regras de cada modo">📖 <span class="hlbl">Como jogar</span></button>`;
   const adm = isAdmin() ? `<button class="btn sm ghost" data-a="adminpage" title="Tela do administrador: overall, fotos, aviso e padrões">⚙️ Adm</button>` : "";
-  if (!window.klAuth || ACC.user || S) return adm + pbtn;
-  return pbtn + `<button class="btn sm" data-a="login">Entrar</button>`;
+  if (!window.klAuth || ACC.user || S) return hb + adm + pbtn;
+  return hb + pbtn + `<button class="btn sm" data-a="login">Entrar</button>`;
 }
 const AUTH_ERR = { "auth/invalid-email": "E-mail inválido.", "auth/missing-password": "Digite a senha.", "auth/weak-password": "A senha precisa de pelo menos 6 caracteres.", "auth/email-already-in-use": "Já existe uma conta com esse e-mail. Use Entrar.", "auth/invalid-credential": "E-mail ou senha incorretos.", "auth/wrong-password": "E-mail ou senha incorretos.", "auth/user-not-found": "Não achei conta com esse e-mail. Use Criar conta.", "auth/too-many-requests": "Muitas tentativas. Espere um pouco e tente de novo.", "auth/popup-closed-by-user": "A janela do Google foi fechada antes de terminar.", "auth/cancelled-popup-request": "A janela do Google foi fechada antes de terminar.", "auth/unauthorized-domain": "Este endereço do site ainda não está liberado para login.", "auth/network-request-failed": "Sem conexão. Confira a internet.", "auth/operation-not-allowed": "Esse tipo de login ainda não está ativado no Firebase.", "auth/web-storage-unsupported": "Seu navegador está bloqueando o login (modo privado ou navegador de app). Tente pelo Safari/Chrome normal ou use e-mail e senha." };
 function authErr(e) { return AUTH_ERR[e && e.code] || "Não deu certo (" + ((e && e.code) || "erro") + "). Tente de novo ou use e-mail e senha."; }
 function inAppBrowser() { return /Instagram|FBAN|FBAV|WhatsApp|Line\/|Twitter|TikTok|Snapchat/i.test(navigator.userAgent || ""); }
+
+/* ---------- como jogar: uma aba para cada modo ---------- */
+const HELP = [
+  ["leilao", "Leilão", `<p>Os jogadores aparecem <b>um de cada vez</b>, sorteados. Cada técnico tem um orçamento em K$ e dá lances de +1, +2, +5, +10 ou <b>Tudo</b>. Quando o relógio zera, quem deu o maior lance leva.</p>
+    <ul><li><b>Passar</b> tira você da disputa daquele jogador.</li><li>Se ninguém quiser, ele volta na <b>repescagem</b> no fim.</li><li>O lance máximo sempre guarda 1 K$ por vaga que ainda falta, e todo elenco precisa de pelo menos <b>1 goleiro</b>.</li><li>A prancheta mostra como o seu time está ficando na formação do técnico.</li></ul>`],
+  ["draft", "Draft", `<p>O modo do draft oficial da Kings League, em 3 etapas:</p>
+    <ol><li><b>Wild cards:</b> cada um manda propostas secretas pelos jogadores que quer. Se só você pediu, leva pelo valor da proposta. Se dois ou mais pediram o mesmo, vira leilão entre eles.</li><li><b>Sorteio da ordem</b> do draft.</li><li><b>Draft em cobra:</b> 1→último, depois último→1, até completar os elencos. Na sua vez, toque em Escolher e confirme.</li></ol>`],
+  ["staff", "Staff e trocas", `<ul><li><b>Técnicos:</b> dão bônus se o time jogar com a formação e o estilo favoritos deles.</li><li><b>Presidentes:</b> são quem bate o pênalti do presidente; quanto melhor o pênalti dele, mais chance de gol.</li><li><b>Mercado de trocas:</b> antes do campeonato e/ou do mata-mata, os técnicos propõem trocas de jogadores e moedas entre si.</li></ul>`],
+  ["formatos", "Campeonatos", `<ul><li><b>Split:</b> todos contra todos uma vez. O 1º vai direto para a semifinal; do 2º ao 7º jogam as quartas.</li><li><b>Kings Cup:</b> dois grupos. Uma vez, cada time faz o <b>jogo desafio</b> contra alguém do outro grupo: não vale ponto na tabela, mas quem vence ganha uma <b>carta secreta extra</b> no mata-mata e o grupo com mais vitórias leva mais vagas.</li><li><b>Temporada completa:</b> Split e depois Kings Cup.</li><li><b>Modo carreira:</b> várias temporadas com o mesmo time. Jogadores evoluem e envelhecem, há metas da diretoria e quem quase não joga fica insatisfeito.</li></ul>`],
+  ["partida", "A partida", `<p>Jogo de 40 minutos com as fases da Kings:</p>
+    <ul><li><b>0'–5' Escalonado:</b> começa 1x1 e entra um por minuto, na ordem que você define nas Táticas.</li><li><b>5'–17' e 23'–36':</b> janelas para usar as <b>cartas secretas</b>.</li><li><b>17'–20' Gol dobro</b> para os dois times.</li><li><b>20'–23' Dado:</b> o dado define 1x1, 2x2 ou 3x3.</li><li><b>36' Match ball:</b> o primeiro gol decide, e o jogo vai tirando jogadores até 1x1 com goleiro. Empate termina nos <b>shootouts</b>.</li><li><b>Pênalti do presidente:</b> uma vez por jogo, até o 36', fora do gol dobro, do dado e do match ball.</li><li>Amarelo = 2 min fora. Vermelho = 5 min com um a menos.</li></ul>
+    <p>Durante o jogo você troca estilo, formação e jogadores no painel ao lado. Os amigos podem reagir com emojis.</p>`],
+  ["cartas", "Cartas secretas", () => `<p>Antes do apito, cada técnico tira <b>uma carta da caixa às cegas</b>. Só você vê a sua; o rival vê o verso até ela ser usada. Use entre 5' e 17' ou entre 23' e 36'.</p>
+    <div class="hcards">${["DOB", "SUS", "SO", "STAR", "PEN", "REV", "CUR"].map(k => `<div>${typeof kcardHTML === "function" ? kcardHTML(k, { w: 74 }) : ""}<span><b>${CARDS[k].name}</b> <i class="muted">(${CARD_DRAW.filter(x => x === k).length} na caixa)</i><br>${esc(CARDS[k].desc)}</span></div>`).join("")}</div>`],
+  ["penalti", "Pênalti", `<ul><li><b>Batedor:</b> escolhe o canto e depois para a <b>barra de força</b>. O verde é o ponto certo. Forte demais pode ir para fora (principalmente nos cantos de cima); fraca demais o goleiro pega. Quem tem mais pontaria tem a barra mais lenta.</li><li><b>Goleiro:</b> escolhe o lado e o tempo. <b>Pular antes</b> pega até os cantos de cima, mas se errar o lado não tem volta. <b>Esperar a batida</b> pega chute fraco e no meio, mas não chega no canto forte.</li><li>Os dois veem o histórico do outro na partida: dá pra ler para onde o batedor costuma chutar e para onde o goleiro costuma pular.</li><li>No <b>pênalti reverso</b>, você escolhe quem do rival bate: se ele errar, o gol é seu.</li></ul>`],
+  ["shootout", "Shootout", `<p>5 segundos saindo do meio-campo, 1x1 com o goleiro. Os dois jogam ao mesmo tempo sem ver a jogada do outro, e o replay mostra quem acertou o tempo.</p>
+    <ul><li><b>Atacante:</b> ◀ ▶ driblar, chutar num canto ou <b>cavadinha</b>. Chute de longe é fácil de pegar; drible na hora que o goleiro chega deixa ele no chão; cavadinha vence o goleiro que saiu, mas não o que ficou na linha.</li><li><b>Goleiro:</b> <b>sair do gol</b> fecha o ângulo e pode roubar a bola, mas abre o drible e a cavadinha; <b>fechar</b> um lado cobre aquele canto.</li><li>Se o tempo acabar sem chute, a chance foi perdida. Teclado: ← → driblar, A / D chutar, W cavadinha · goleiro: ↑ sair, ← → fechar.</li></ul>`],
+  ["taticas", "Táticas", () => `<ul><li><b>Formação:</b> toque num dos desenhos. Os jogadores vão para a vaga que combina mais com eles; o botão <b>Auto</b> monta a melhor escalação.</li><li><b>Posições:</b> toque ou arraste um jogador até outro (no campo ou no banco) para trocar. Verde = posição dele, amarelo = secundária, vermelho = fora de posição.</li><li>As barras de <b>Ataque, Meio e Defesa</b> mostram a força com aquela escalação e aquele estilo.</li><li><b>Estilos:</b> ${Object.values(STYLES).map(x => x.n).join(", ")}. Contra-ataque castiga Posse e Pressão alta; Bola longa passa por cima da Pressão alta; Pressão alta rouba de quem tem Posse; Retranca defende muito e ataca pouco.</li><li><b>Química:</b> duplas do mesmo clube da vida real rendem um pouco mais.</li></ul>`]
+];
+function helpModal() {
+  if (!UI.helpOpen) return "";
+  const cur = HELP.find(h => h[0] === UI.helpTab) || HELP[0];
+  return `<div class="modal-bg" data-a="helpclose"></div><div class="modal helpm" role="dialog" aria-modal="true" aria-label="Como jogar">
+    <button class="btn sm ghost mclose" data-a="helpclose" aria-label="Fechar">✕</button>
+    <div class="login-hd">${CROWN}<div><h2>Como jogar</h2><span class="muted">Escolha um modo para ver as regras.</span></div></div>
+    <div class="htabs">${HELP.map(h => `<button class="${h === cur ? "on" : ""}" data-a="helptab" data-v="${h[0]}">${h[1]}</button>`).join("")}</div>
+    <div class="hbody">${typeof cur[2] === "function" ? cur[2]() : cur[2]}</div></div>`;
+}
 function loginModal() {
   if (!UI.loginOpen || !window.klAuth || ACC.user) return "";
   const L = UI.lg = UI.lg || { mode: "in", msg: "", busy: false };
@@ -1439,7 +1468,7 @@ function howOvr() {
 function poolTable(list) {
   return `<table class="tbl"><thead><tr><th>OVR</th><th>Pos</th><th>Jogador</th><th>Idade</th><th>Clube 25/26</th><th>ATQ</th><th>DEF</th><th>Valor</th><th>Dono</th></tr></thead><tbody>
   ${list.map(p => { const ow = S ? ownerOf(S, p.id) : -1; return `<tr class="${ow >= 0 ? "gone" : ""}"><td class="o ${p.p === "GOL" ? "g" : ""}">${p.o}</td><td>${posb(p.p, p.p2)}</td>
-      <td><b>${esc(p.n)}</b>${p.tags.length ? `<div class="muted" style="font-size:11.5px">${esc(p.tags.slice(0, 3).join(" · "))}</div>` : ""}</td>
+      <td><span class="pfn">${faceHTML(p.id, "sm")}<span><b>${esc(p.n)}</b>${p.tags.length ? `<div class="muted" style="font-size:11.5px">${esc(p.tags.slice(0, 3).join(" · "))}</div>` : ""}</span></span></td>
       <td class="num">${ageTxt(p)}</td><td class="muted">${esc(p.t)}</td><td class="num">${p.at}</td><td class="num">${p.df}</td><td class="num">${p.v}</td><td>${ow >= 0 ? mgrName(ow) : ""}</td></tr>`; }).join("")}</tbody></table>`;
 }
 
@@ -1525,7 +1554,7 @@ function crestEditor(force) {
   const sel = (f, list, val, labels) => `<select id="c-${f}" data-mi="${mi}">${list.map((k, i) => `<option value="${k}" ${k === val ? "selected" : ""}>${labels ? labels[i] : k}</option>`).join("")}</select>`;
   const col = (f, label, v) => `<label class="f" for="c-${f}">${label}<input id="c-${f}" type="color" data-mi="${mi}" value="${v}"></label>`;
   const tog = (f, label, def, on) => `<label class="f" for="c-${f}">${label}<span class="row" style="gap:6px;flex-wrap:nowrap"><input id="c-${f}" type="color" data-mi="${mi}" value="${c[f] || def}" ${on ? "" : 'style="opacity:.45"'}><button class="btn sm ${on ? "gold" : "ghost"}" data-a="ctog" data-f="${f}" data-def="${def}" data-mi="${mi}">${on ? "Ligada" : "Desligada"}</button></span></label>`;
-  return `${looksBox(mi, m)}<div class="sec-title"><h2>Escudo</h2><span class="muted">escolha um pronto ou monte o seu</span></div>
+  return `${studioBox(mi, m)}${looksBox(mi, m)}<div class="sec-title"><h2>Escudo</h2><span class="muted">escolha um pronto ou monte o seu</span></div>
   <div class="card crested">
     ${mis.length > 1 ? `<div class="row" style="margin-bottom:10px"><span class="muted">Editando:</span>${mis.map(i => `<button class="btn sm ${i === mi ? "gold" : ""}" data-a="crestmi" data-mi="${i}">${esc(S.managers[i].team)}</button>`).join("")}</div>` : ""}
     <div class="crestgrid">
@@ -1578,6 +1607,26 @@ function crestEditor(force) {
   </div>
   <div class="sec-title"><h2>Uniformes</h2><span class="muted">principal no campo e na torcida; o reserva entra quando as cores batem com o do rival</span></div>
   ${kitEditor(mi, m)}`;
+}
+// estúdio do time: prévia grande (escudo, camisa de frente e de costas, no campo e no placar) + atalhos visuais
+const STUDIO_PALS = [["#f5c542", "#111318"], ["#ffffff", "#111318"], ["#c81e3a", "#ffffff"], ["#1d3fbf", "#ffffff"], ["#0f5132", "#ffffff"], ["#111318", "#ff3d8b"], ["#5b2a86", "#f5c542"], ["#ff7b00", "#111318"], ["#00a6a6", "#03045e"], ["#7a0019", "#f5c542"], ["#bde0fe", "#03045e"], ["#2a9d8f", "#e9c46a"]];
+document.addEventListener("change", e => { const el = e.target; if (!el.classList || !el.classList.contains("stcol")) return; const mi = +el.dataset.mi; if (el.dataset.t === "crest") setCrest(mi, { [el.dataset.f]: el.value }); else { const kk = UI.kitTab; UI.kitTab = 1; setKit(mi, { [el.dataset.f]: el.value }); UI.kitTab = kk; } });
+function studioBox(mi, m) {
+  const c = m.crest || {}, k = tkit(m, m.kit) || {}, k2 = tkit(m, m.kit2 || awayKit(m.kit));
+  const tok = (kk, n, x, gk) => `<g transform="translate(${x} 46)"><circle r="17" fill="${gk ? "#15171c" : kk.c1 || "#f5c542"}" stroke="#fffb" stroke-width="2.5"/><circle r="17" fill="none" stroke="${kk.c2 || "#111"}" stroke-width="5" stroke-dasharray="${gk ? "0" : "6 6"}" opacity=".9"/><text y="6" text-anchor="middle" font-family="Big Shoulders Display,sans-serif" font-weight="900" font-size="17" fill="${gk ? kk.c1 || "#f5c542" : kk.num || "#fff"}">${n}</text></g>`;
+  const pitch = `<svg viewBox="0 0 300 92" class="stpitch" aria-hidden="true"><defs><pattern id="stg" width="30" height="92" patternUnits="userSpaceOnUse"><rect width="15" height="92" fill="#17181b"/><rect x="15" width="15" height="92" fill="#101113"/></pattern></defs><rect width="300" height="92" rx="10" fill="url(#stg)"/><path d="M150 0v92M2 2h296v88H2z" stroke="#fffa" stroke-width="2" fill="none"/><circle cx="150" cy="46" r="18" stroke="#fffa" stroke-width="2" fill="none"/>${tok(k, 10, 60)}${tok(k, 7, 110)}${tok(k2, 9, 190)}${tok(k, 1, 250, true)}</svg>`;
+  const bug = `<div class="tvbug stbug"><div class="tb-l">${CROWN}</div><div class="tb-t" style="--c:${m.color}"><span>${crestSVG(tcrest(m), 22)}</span><b>${esc((m.team || "").slice(0, 3).toUpperCase())}</b></div><div class="tb-s num">2<i>-</i>1</div><div class="tb-t r" style="--c:#4cc9f0"><b>RIV</b></div><div class="tb-c num">17:40</div></div>`;
+  const pats = (typeof KIT_PATS !== "undefined" ? KIT_PATS : []).slice(0, 14);
+  const shapes = typeof CREST_SHAPES !== "undefined" ? CREST_SHAPES : [];
+  return `<div class="sec-title"><h2>Estúdio do time</h2><span class="muted">tudo que você muda aqui aparece na hora no escudo, na camisa, no campo e no placar</span></div>
+  <div class="card studio">
+    <div class="ststage"><div class="stcrest">${crestSVG(c, 150)}<b>${esc(m.team)}</b></div>
+      <div class="stkits"><div>${kitSVG(k, 130, 10, m.crest)}<span>Principal</span></div><div>${kitSVG(k2, 104, 10, m.crest)}<span>Reserva</span></div></div>
+      <div class="stctx">${bug}${pitch}<span class="muted" style="font-size:12px">no campo e no placar da transmissão</span></div></div>
+    <div class="stpick"><b>Cores</b><div class="stcols">${[["crest", "c1", "Escudo 1", c.c1 || "#f5c542"], ["crest", "c2", "Escudo 2", c.c2 || "#111111"], ["kit", "c1", "Camisa", k.c1 || "#f5c542"], ["kit", "c2", "Detalhe", k.c2 || "#111111"], ["kit", "num", "Número", k.num || "#ffffff"]].map(([t, f, l, v]) => `<label>${l}<input type="color" class="stcol" data-t="${t}" data-f="${f}" data-mi="${mi}" value="${v}"></label>`).join("")}</div></div>
+    ${pats.length ? `<div class="stpick"><b>Modelo da camisa</b><div class="stthumbs">${pats.map((pt, i) => `<button class="stth ${k.pat === pt ? "on" : ""}" data-a="studiokit" data-v="${pt}" data-mi="${mi}" title="${esc((typeof KIT_NAMES !== "undefined" && KIT_NAMES[i]) || pt)}">${kitSVG(Object.assign({}, k, { pat: pt }), 44, "", null)}</button>`).join("")}</div></div>` : ""}
+    ${shapes.length ? `<div class="stpick"><b>Formato do escudo</b><div class="stthumbs">${shapes.map(sh => `<button class="stth ${c.shape === sh ? "on" : ""}" data-a="studiocrest" data-v="${sh}" data-mi="${mi}">${crestSVG(Object.assign({}, c, { shape: sh }), 40)}</button>`).join("")}</div></div>` : ""}
+  </div>`;
 }
 // visuais salvos: vários conjuntos de escudo + uniformes guardados no perfil
 function looksBox(mi, m) {
@@ -1649,7 +1698,7 @@ function viewAuction() {
     stage = `<div class="stage">${passStamp(lot)}${pcard(pl)}
       <div class="bidbox">
         <div class="row" style="justify-content:space-between"><span class="phase">${a.wc ? `Disputa ${lot.n} de ${a.total}` : `${a.repesc ? "Repescagem · " : ""}Lote ${lot.n} de ${a.total}`}</span>${a.paused ? '<span class="phase mb">Pausado</span>' : ""}</div>
-        <div class="bidnow"><div class="amt num ${bidPop(lot)}">${lot.bid || "–"}</div><div class="who"><div class="muted" style="font-size:12px">${lot.bidder >= 0 ? "LANCE ATUAL" : "SEM LANCES · comece com 1"}</div>${lot.bidder >= 0 ? mgrName(lot.bidder) : ""}${lot.bidder === mi && mi >= 0 ? ' <span class="pill you">você lidera</span>' : ""}</div><div class="spacer"></div><div class="clock num" id="clock">–</div></div>
+        <div class="bidnow ${lot.bidder >= 0 ? "lead" : ""}" style="--lc:${lot.bidder >= 0 ? S.managers[lot.bidder].color : "#3a4252"}">${lot.bidder >= 0 ? `<div class="lcrest">${crestSVG(tcrest(S.managers[lot.bidder]), 64)}</div>` : ""}<div class="amt num ${bidPop(lot)}">${lot.bid || "–"}</div><div class="who"><div class="muted" style="font-size:12px">${lot.bidder >= 0 ? "LANCE ATUAL" : "SEM LANCES · comece com 1"}</div>${lot.bidder >= 0 ? mgrName(lot.bidder) : ""}${lot.bidder === mi && mi >= 0 ? ' <span class="pill you">você lidera</span>' : ""}</div><div class="spacer"></div><div class="clock num" id="clock">–</div></div>
         <div class="bar"><i id="clockbar" style="width:100%"></i></div>
         ${lot.passed.length ? `<div class="muted" style="font-size:13px">Passaram: ${lot.passed.map(i => esc(S.managers[i].team)).join(", ")}</div>` : ""}
         ${bidders.map(bi => bidControls(bi, lot, pl)).join("")}
@@ -1694,7 +1743,7 @@ function viewStaff() {
       <div class="bidnow"><div class="amt num ${bidPop(lot)}">${lot.bid || "–"}</div><div class="who"><div class="muted" style="font-size:12px">${lot.bidder >= 0 ? "LANCE ATUAL" : "SEM LANCES · comece com 1"}</div>${lot.bidder >= 0 ? mgrName(lot.bidder) : ""}</div><div class="spacer"></div><div class="clock num" id="sclock">–</div></div>
       <div class="bar"><i id="sclockbar" style="width:100%"></i></div>
       <p class="muted" style="margin:0;font-size:13px">${x.k === "tec" ? `Bônus quando o time joga no ${x.form} e/ou no estilo ${STYLES[x.style].n}.` : `Ele cobra o pênalti presidente do seu time. ${penHist(x)}${hid() ? "" : ` Nota de pênalti <b>${x.pen}</b>: ${penInfo(x.pen)}`}`}</p>
-      ${bidders.map(bi => { const m = S.managers[bi], mx = staffMax(S, m), lead = lot.bidder === bi, ps = lot.passed.includes(bi); return `<div style="display:grid;gap:6px;border-top:1px solid var(--line);padding-top:10px"><div>${mgrName(bi)} <span class="muted">· saldo ${m.budget} · máx ${mx}</span></div>
+      ${bidders.map(bi => { const m = S.managers[bi], mx = staffMax(S, m), lead = lot.bidder === bi, ps = lot.passed.includes(bi); return `<div class="paddle ${lead ? "lead" : ""} ${ps ? "out" : ""}" style="--c:${m.color}"><div>${mgrName(bi)} <span class="muted">· saldo ${m.budget} · máx ${mx}</span></div>
         <div class="bidbtns">${[1, 2, 5].filter(s => lot.bid + s <= mx).map(s => `<button class="btn ${s === 1 ? "gold" : ""}" data-a="bid" data-mi="${bi}" data-amt="${lot.bid + s}" ${lead || ps ? "disabled" : ""}>+${s} <span class="num">(${lot.bid + s})</span></button>`).join("")}<button class="btn ghost" data-a="pass" data-mi="${bi}" ${lead || ps ? "disabled" : ""}>Passar</button></div></div>`; }).join("")}
     </div></div>`;
   } else stage = `<div style="display:grid;place-items:center;min-height:200px;text-align:center">${a.last && a.last.mi >= 0 ? `<div class="sold-anim"><div class="muted">CONTRATADO</div><h2 style="font-size:40px">${esc(STAFF_BY_ID[a.last.sid].n)}</h2><div>${mgrName(a.last.mi)} · <b class="num" style="color:var(--gold)">${a.last.price} K$</b></div></div>` : `<h2 style="font-size:32px">Próximo nome saindo do pote…</h2>`}</div>`;
@@ -1831,7 +1880,7 @@ function marketPool(clickA, selId, mi) {
     <select id="mpos" style="max-width:150px">${["ALL", "GOL", "DEF", "MEI", "ATA"].map(p => `<option value="${p}" ${pos === p ? "selected" : ""}>${p === "ALL" ? "Todas posições" : p}</option>`).join("")}</select>
     <span class="muted" style="font-size:13px">${list.length} disponíveis</span></div>
   <div class="scroll"><table class="tbl"><thead><tr><th>OVR</th><th>Pos</th><th>Jogador</th><th>Idade</th><th>Clube 25/26</th>${h ? "" : "<th>ATQ</th><th>DEF</th><th>Valor</th>"}<th></th></tr></thead><tbody>
-  ${list.map(p => `<tr class="${selId === p.id ? "sel" : ""}"><td class="o ${p.p === "GOL" ? "g" : ""}">${O(p)}</td><td>${posb(p.p, p.p2)}</td><td><b>${esc(p.n)}</b>${p.tags.length ? `<div class="muted" style="font-size:11.5px">${esc(p.tags.slice(0, 3).join(" · "))}</div>` : ""}</td><td class="num">${ageTxt(p)}</td><td class="muted">${esc(p.t)}</td>${h ? "" : `<td class="num">${p.at}</td><td class="num">${p.df}</td><td class="num">${p.v}</td>`}
+  ${list.map(p => `<tr class="${selId === p.id ? "sel" : ""}"><td class="o ${p.p === "GOL" ? "g" : ""}">${O(p)}</td><td>${posb(p.p, p.p2)}</td><td><span class="pfn">${faceHTML(p.id, "sm")}<span><b>${esc(p.n)}</b>${p.tags.length ? `<div class="muted" style="font-size:11.5px">${esc(p.tags.slice(0, 3).join(" · "))}</div>` : ""}</span></span></td><td class="num">${ageTxt(p)}</td><td class="muted">${esc(p.t)}</td>${h ? "" : `<td class="num">${p.at}</td><td class="num">${p.df}</td><td class="num">${p.v}</td>`}
     <td class="pickcell">${!clickA ? "" : clickA === "dsel" ? (() => { const ok = canBidOn(S, S.managers[mi], p); if (!ok) return `<button class="btn sm" disabled title="Sua última vaga precisa ser um goleiro">Escolher</button>`; return selId === p.id ? `<span class="row" style="gap:4px;flex-wrap:nowrap"><button class="btn sm gold pulse" data-a="dpick" data-id="${p.id}">Confirmar</button><button class="btn sm ghost" data-a="dsel" data-id="-1" title="Cancelar" aria-label="Cancelar">✕</button></span>` : `<button class="btn sm" data-a="dsel" data-id="${p.id}">Escolher</button>`; })() : `<button class="btn sm" data-a="${clickA}" data-id="${p.id}" data-mi="${mi}">${clickA === "wcadd" ? "Quero" : "Escolher"}</button>`}</td></tr>`).join("")}</tbody></table></div>`;
 }
 function viewWC() {
@@ -1890,13 +1939,13 @@ function viewDraft() {
   </tbody></table></div>`;
   return `<div class="sec-title"><h2>Draft</h2><span class="phase">Pick ${pickNo} · rodada ${d.round + 1}</span></div>
   <div class="card stage" style="grid-template-columns:auto 1fr">
-    <div class="pcard" style="align-items:center;justify-content:center;text-align:center">${crestSVG(tcrest(pm), 90)}<div class="nm" style="margin-top:10px">${esc(pm.team)}</div></div>
+    <div class="pcard dclockcard" style="--c:${pm.color}"><div class="dspot"></div>${crestSVG(tcrest(pm), 110)}<div class="nm" style="margin-top:10px">${esc(pm.team)}</div><div class="muted" style="font-size:12px">${pm.cpu ? "bot" : esc(pm.name)}</div></div>
     <div class="bidbox">
       <div class="row" style="justify-content:space-between"><span class="muted">NO RELÓGIO</span><div class="clock num" id="dclock">–</div></div>
       <h2 style="font-size:38px;color:${pm.color}">${esc(pm.team)}</h2>
       <div class="muted">${pm.cpu ? "O bot está escolhendo…" : myTurn ? "É a sua vez! Na lista de disponíveis, toque em Escolher e depois em Confirmar." : `Esperando ${esc(pm.name)} escolher…`} Faltam ${slotsLeft(S, pm)} jogador${slotsLeft(S, pm) === 1 ? "" : "es"} no elenco.</div>
       ${myTurn ? `<a class="btn gold" href="#pool" style="text-decoration:none;width:max-content">Ver jogadores disponíveis ↓</a>` : ""}
-      ${d.last && now() - d.last.at < 6000 ? `<div class="flash">Pick ${d.n}: <b>${esc(P(d.last.pid).n)}</b> para ${mgrName(d.last.mi)}</div>` : ""}
+      ${d.last && now() - d.last.at < 6000 ? `<div class="flash dpick">${faceHTML(d.last.pid, "lg")}<div><small>PICK ${d.n}</small><b>${esc(P(d.last.pid).n)}</b><span>${mgrName(d.last.mi)}</span></div></div>` : ""}
       <div class="muted" style="font-size:13px">Próximos: ${(() => { const out = []; let r = d.round, k = d.idx; for (let g = 0; g < 40 && out.length < 4; g++) { k++; if (k >= d.order.length) { k = 0; r++; } const x = (r % 2 === 0 ? d.order : d.order.slice().reverse())[k]; if (slotsLeft(S, S.managers[x]) > 0 && !(x === pk && out.length === 0 && false)) out.push(esc(S.managers[x].team)); } return out.join(" → "); })()}</div>
     </div>
   </div>
@@ -1919,7 +1968,7 @@ function miniBoard(mi) {
   const fill = slots.map(() => null);
   [2, 5].forEach(lim => slots.forEach((sl, i) => { if (fill[i]) return; const c1 = ros.filter(p => !used.has(p.id) && p.p !== "GOL" && fitPen(p, sl) <= lim).sort((a, b) => b.o - a.o)[0]; if (c1) { used.add(c1.id); fill[i] = c1; } }));
   const bench = ros.filter(p => !used.has(p.id));
-  const chip = (p, sl) => `<div class="mbchip ${p ? "" : "empty"}"><span class="mbpos">${sl}</span>${p ? `<b class="num">${O(p)}</b><span>${esc(shortName(p.n))}</span>` : "<span>vaga</span>"}</div>`;
+  const chip = (p, sl) => `<div class="mbchip ${p ? "" : "empty"}"><span class="mbpos">${sl}</span>${p ? `${faceHTML(p.id, "xs")}<b class="num">${O(p)}</b><span>${esc(shortName(p.n))}</span>` : "<span>vaga</span>"}</div>`;
   const need = slots.filter((sl, i) => !fill[i]); if (!gk) need.unshift("GOL");
   return `<div class="card mboard"><div class="row" style="justify-content:space-between;gap:6px"><span>${mgrName(mi)}</span><span class="muted" style="font-size:12px">${form} · ${m.roster.length}/${S.settings.squad}</span></div>
     <div class="mbpitch">${slots.map((sl, i) => { const [x, y] = xy[i]; return `<div class="mbslot" style="left:${8 + y * 84}%;top:${(1 - x) * 72 + 8}%">${chip(fill[i], sl)}</div>`; }).join("")}<div class="mbslot" style="left:50%;top:86%">${chip(gk, "GOL")}</div></div>
@@ -1935,7 +1984,7 @@ function bidControls(bi, lot, pl) {
   else if (mx <= lot.bid) why = `Seu lance máximo é ${mx}.`;
   const dis = leading || passed || !!why || S.auction.paused;
   const steps = [1, 2, 5, 10].filter(s => lot.bid + s <= mx);
-  return `<div style="display:grid;gap:6px;border-top:1px solid var(--line);padding-top:10px">
+  return `<div class="paddle ${leading ? "lead" : ""} ${passed ? "out" : ""}" style="--c:${m.color}">
     <div class="row" style="justify-content:space-between"><span>${mgrName(bi)} <span class="muted">· saldo ${m.budget} · máx ${Math.max(0, mx)} · ${m.roster.length}/${S.settings.squad}</span></span>${leading ? '<span class="pill you">na frente</span>' : passed ? '<span class="pill">passou</span>' : ""}</div>
     <div class="bidbtns">${steps.map(s => `<button class="btn ${s === 1 ? "gold" : ""}" data-a="bid" data-mi="${bi}" data-amt="${lot.bid + s}" ${dis ? "disabled" : ""}>+${s} <span class="num">(${lot.bid + s})</span></button>`).join("")}
       ${!dis && mx > lot.bid + 10 ? `<button class="btn ghost" data-a="bid" data-mi="${bi}" data-amt="${mx}">Tudo (${mx})</button>` : ""}
@@ -1950,7 +1999,7 @@ function mgrBox(m, i) {
   return `<div class="mgr ${m.pid === MYPID ? "me" : ""}" style="--c:${m.color}">
     <div class="t"><span class="row" style="gap:6px;flex-wrap:nowrap">${crestSVG(tcrest(m), 22)}<span style="overflow:hidden;text-overflow:ellipsis">${esc(m.team)}</span></span>${m.cpu ? '<span class="pill cpu">bot</span>' : m.pid === MYPID ? '<span class="pill you">você</span>' : ""}</div>
     <div class="row" style="justify-content:space-between"><span class="money num">${m.budget} K$</span><span class="muted" style="font-size:13px">${m.roster.length}/${sq} · média ${avg || "–"}</span></div>
-    <div class="mini">${ros.map(p => `<span title="${esc(p.n)}">${p.p} ${O(p)} ${esc(p.n.split(" ")[0].replace(/'/g, ""))}</span>`).join("")}${Array.from({ length: Math.max(0, sq - ros.length) }, () => `<span class="e">vaga</span>`).join("")}</div>
+    <div class="mini">${ros.map(p => `<span class="mf" title="${esc(p.n)} · ${p.p} ${O(p)}">${faceHTML(p.id, "xs")}<b>${O(p)}</b><i>${esc(shortName(p.n))}</i></span>`).join("")}${Array.from({ length: Math.max(0, sq - ros.length) }, () => `<span class="e">vaga</span>`).join("")}</div>
   </div>`;
 }
 
@@ -2043,8 +2092,26 @@ function fitOf(p, slot) { if (!p) return ""; if (slot === "GOL") return p.p === 
 function luChip(mi, key, id, slot, extra) {
   const p = id != null ? P(id) : null, sel = UI.lsel && UI.lsel.mi === mi && UI.lsel.k === key;
   const fit = slot ? fitOf(p, slot) : "";
-  return `<button class="luchip ${fit} ${sel ? "sel" : ""}" data-a="lu" data-mi="${mi}" data-k="${key}" ${extra || ""} aria-label="${p ? esc(p.n) : "vaga"}">
-    ${slot ? `<span class="lupos">${slot}</span>` : ""}<span class="luo num">${p ? O(p) : "–"}</span><span class="lun">${p ? esc(shortName(p.n)) : "vaga"}${p && isInj(S, id) ? " 🩹" : ""}${p && isUnh(id) ? " 😤" : ""}</span>${p ? `<span class="lup">${p.p}${p.p2 ? "/" + p.p2 : ""}</span>` : ""}</button>`;
+  return `<button class="luchip ${fit} ${sel ? "sel" : ""} ${p ? "" : "empty"}" data-a="lu" data-mi="${mi}" data-k="${key}" ${p ? 'draggable="true"' : ""} ${extra || ""} aria-label="${p ? esc(p.n) : "vaga"}">
+    ${p ? faceHTML(id, "lu") : `<span class="face lu"><b>+</b></span>`}<span class="luo num">${p ? O(p) : "–"}</span>
+    <span class="lun">${p ? esc(shortName(p.n)) : "vaga"}${p && isInj(S, id) ? " 🩹" : ""}${p && isUnh(id) ? " 😤" : ""}</span>${slot ? `<span class="lupos">${slot}</span>` : p ? `<span class="lupos b">${p.p}${p.p2 ? "/" + p.p2 : ""}</span>` : ""}</button>`;
+}
+// muda a formação mantendo os mesmos jogadores, cada um na vaga que combina mais com ele
+function remapForm(tac, form) {
+  const pl = tac.slots.filter(x => x != null), nx = FORMS[form].map(() => null), rank = { ok: 0, mid: 1, bad: 2, "": 3 };
+  const order = FORMS[form].map((sl, i) => i).sort((i, j) => (FORMS[form][i] === "ATA" ? 0 : 1) - (FORMS[form][j] === "ATA" ? 0 : 1));
+  order.forEach(i => { const sl = FORMS[form][i]; let best = -1; pl.forEach((id, k) => { if (id == null) return; if (best < 0 || rank[fitOf(P(id), sl)] < rank[fitOf(P(pl[best]), sl)] || (rank[fitOf(P(id), sl)] === rank[fitOf(P(pl[best]), sl)] && P(id).o > P(pl[best]).o)) best = k; }); if (best >= 0) { nx[i] = pl[best]; pl[best] = null; } });
+  tac.form = form; tac.slots = nx;
+}
+function formMini(f, on) { const xy = FORM_XY[f]; return `<svg viewBox="0 0 40 48" aria-hidden="true"><rect x="1" y="1" width="38" height="46" rx="4" fill="${on ? "#1f6e37" : "#1a2a20"}" stroke="${on ? "#f5c542" : "#3a4a40"}"/><line x1="1" y1="24" x2="39" y2="24" stroke="#ffffff40"/>${xy.map(([x, y]) => `<circle cx="${(y * 36 + 2).toFixed(1)}" cy="${((1 - x) * 38 + 2).toFixed(1)}" r="3" fill="${on ? "#f5c542" : "#cfd6e0"}"/>`).join("")}<circle cx="20" cy="44" r="3" fill="#39d98a"/></svg>`; }
+function tacPreview(m, tac) { // força do time com essa escalação (mesma conta da partida, sem o técnico)
+  const ids = tac.slots.filter(x => x != null); if (!ids.length) return null;
+  const pl = ids.map(id => { const p = P(id), s = tac.slots.indexOf(id), pen = fitPen(p, FORMS[tac.form][s]); return { at: p.at - pen, df: p.df - pen, o: p.o - pen }; });
+  const st = STYLES[tac.style] || STYLES.equilibrado, g = P(tac.gk), gk = g ? (g.p === "GOL" ? g.o : g.o - 20) : 50;
+  const atts = pl.map(x => x.at).sort((a, b) => b - a), att = atts.reduce((s2, x, i) => s2 + x * (i < 3 ? 1.2 : 0.7), 0) / atts.reduce((s2, x, i) => s2 + (i < 3 ? 1.2 : 0.7), 0);
+  const df = pl.reduce((s2, x) => s2 + x.df, 0) / pl.length * 0.55 + gk * 0.45, mid = pl.reduce((s2, x) => s2 + x.o, 0) / pl.length;
+  const ch = chemistry({ field: ids.concat(tac.gk != null ? [tac.gk] : []) }).mult;
+  return { att: att * st.att * ch, df: df * st.def * ch, mid: mid * st.poss * ch };
 }
 function isUnh(id) { const u = S.career && S.career.unhappy && S.career.unhappy[id]; return !!(u && u.left > 0); }
 function lineupBoard(mi, m, tac) {
@@ -2056,13 +2123,16 @@ function lineupBoard(mi, m, tac) {
   const chem = chemistry({ field: tac.slots.filter(x => x != null).concat(tac.gk != null ? [tac.gk] : []) });
   const injd = [tac.gk].concat(tac.slots).filter(id => isInj(S, id));
   const unh = m.roster.filter(id => isUnh(id));
+  const pv = tacPreview(m, tac), bar = (l, v, c) => `<div class="lubar"><span>${l}</span><i><b style="width:${Math.max(4, Math.min(100, (v - 55) / 40 * 100)).toFixed(0)}%;background:${c}"></b></i><em class="num">${hid() ? "?" : Math.round(v)}</em></div>`;
   return `<div class="lubox">
+    <div class="luforms">${Object.keys(FORMS).map(f => `<button class="luform ${f === tac.form ? "on" : ""}" data-a="tform" data-mi="${mi}" data-v="${f}" title="Formação ${f}">${formMini(f, f === tac.form)}<b>${f}</b></button>`).join("")}<button class="luform auto" data-a="tauto" data-mi="${mi}" title="O jogo monta a melhor escalação para essa formação">✨<b>Auto</b></button></div>
+    ${pv ? `<div class="lubars">${bar("Ataque", pv.att, "#ff6b6b")}${bar("Meio", pv.mid, "#f5c542")}${bar("Defesa", pv.df, "#4cc9f0")}</div>` : ""}
     <div class="lupitch">
-      <div class="luline mid"></div><div class="luline box"></div><div class="luline box top"></div>
+      <div class="luline mid"></div><div class="luline box"></div><div class="luline box lutop"></div>
       ${slots.map((sl, i) => { const [x, y] = xy[i]; const n = ord.indexOf(tac.slots[i]); return `<div class="luslot" style="left:${y * 100}%;top:${(1 - x) * 82 + 4}%">${luChip(mi, "s" + i, tac.slots[i], sl, "")}${n >= 0 ? `<span class="luord" title="Ordem no escalonado">${n + 1}º</span>` : ""}</div>`; }).join("")}
       <div class="luslot" style="left:50%;top:91%">${luChip(mi, "gk", tac.gk, "GOL", "")}</div>
     </div>
-    <div class="muted" style="font-size:12.5px">${UI.lsel && UI.lsel.mi === mi ? "<b style='color:var(--gold)'>Agora toque em quem vai trocar de lugar com ele.</b>" : "Toque num jogador e depois em outro (no campo ou no banco) para trocar."} Verde: posição dele · amarelo: posição secundária · vermelho: fora de posição.${bad ? ` <b style="color:var(--red)">${bad} fora de posição.</b>` : ""}</div>
+    <div class="muted" style="font-size:12.5px">${UI.lsel && UI.lsel.mi === mi ? "<b style='color:var(--gold)'>Agora toque em quem vai trocar de lugar com ele.</b>" : "Toque (ou arraste) um jogador até outro, no campo ou no banco, para trocar de lugar."} Verde: posição dele · amarelo: posição secundária · vermelho: fora de posição.${bad ? ` <b style="color:var(--red)">${bad} fora de posição.</b>` : ""}</div>
     <div class="row" style="gap:6px"><span class="pill ${chem.pairs ? "you" : ""}">Química: ${chem.pairs} dupla${chem.pairs === 1 ? "" : "s"} do mesmo clube${chem.pairs ? ` (+${Math.round((chem.mult - 1) * 100)}%)` : ""}</span>${injd.length ? `<span class="pill" style="color:var(--red)">🩹 ${injd.map(id => esc(shortName(P(id).n)) + " fora " + S.season.inj[id] + " rod.").join(", ")} — o jogo troca na hora</span>` : ""}</div>
     ${unh.length ? `<div class="unhbox">😤 <b>Insatisfeito${unh.length > 1 ? "s" : ""}:</b> ${unh.map(id => `${esc(P(id).n)} (faltam ${S.career.unhappy[id].left} jogo${S.career.unhappy[id].left > 1 ? "s" : ""})`).join(", ")}. Quase não jogou na temporada passada e rende 3 pontos a menos até entrar em campo de novo. Escale, troque ou dispense.</div>` : ""}
     <div class="lubench"><span class="muted" style="font-size:12px">BANCO</span>${bench.map(id => luChip(mi, "b" + id, id, null, "")).join("") || '<span class="muted">sem reservas</span>'}</div>
@@ -2083,6 +2153,10 @@ function luTap(mi, k) {
     else { set(a, ib); set(b, ia); }
   });
 }
+document.addEventListener("dragstart", e => { const c = e.target.closest && e.target.closest(".luchip[draggable]"); if (!c) return; UI.lsel = { mi: +c.dataset.mi, k: c.dataset.k }; c.classList.add("sel"); try { e.dataTransfer.setData("text/plain", c.dataset.k); e.dataTransfer.effectAllowed = "move"; } catch (_) { } });
+document.addEventListener("dragover", e => { const c = e.target.closest && e.target.closest(".luchip"); if (c && UI.lsel) { e.preventDefault(); c.classList.add("over"); } });
+document.addEventListener("dragleave", e => { const c = e.target.closest && e.target.closest(".luchip"); if (c) c.classList.remove("over"); });
+document.addEventListener("drop", e => { const c = e.target.closest && e.target.closest(".luchip"); if (!c || !UI.lsel) return; e.preventDefault(); luTap(+c.dataset.mi, c.dataset.k); });
 function teamView() {
   const mis = editableMis();
   if (!mis.length) return `<p class="muted">Você está assistindo esta sala.</p>`;
@@ -2100,7 +2174,6 @@ function teamView() {
       ${m.coach ? (() => { const c = STAFF_BY_ID[m.coach]; const f1 = tac.form === c.form, f2 = tac.style === c.style; return `<div class="flash" style="border-color:${f1 && f2 ? "var(--pitch)" : "var(--line)"};background:transparent;font-size:13.5px">Técnico <b>${esc(c.n)}</b> prefere <b>${c.form}</b> ${f1 ? "✓" : "✗"} e <b>${STYLES[c.style].n}</b> ${f2 ? "✓" : "✗"}. ${f1 && f2 ? "Encaixe perfeito: bônus máximo!" : f1 || f2 ? "Encaixe parcial: bônus menor." : "Sem bônus de preleção."}</div>`; })() : ""}
       ${m.pres ? `<div class="muted" style="font-size:13px">Presidente: <b style="color:var(--ink)">${esc(STAFF_BY_ID[m.pres].n)}</b> ${hid() ? "" : `(pênalti ${STAFF_BY_ID[m.pres].pen})`} cobra o pênalti presidente.</div>` : ""}
       <div class="grid2" style="gap:10px">
-        <label class="f" for="t-form">Formação<select id="t-form" data-mi="${mi}">${Object.keys(FORMS).map(f => `<option ${f === tac.form ? "selected" : ""}>${f}</option>`).join("")}</select></label>
         <label class="f" for="t-style">Estilo de jogo<select id="t-style" data-mi="${mi}">${Object.entries(STYLES).map(([k, v]) => `<option value="${k}" ${k === tac.style ? "selected" : ""}>${v.n}</option>`).join("")}</select></label>
       </div>
       ${lineupBoard(mi, m, tac)}
@@ -2291,7 +2364,7 @@ function render(force) {
   if (S && NET.mode === "client" && myMi() < 0 && S.phase !== "lobby") { const bots = S.managers.map((m, i) => [m, i]).filter(([m]) => m.cpu); body = `<div class="card unhbox" style="margin-bottom:12px;display:grid;gap:10px"><div><b>Você entrou com o campeonato em andamento.</b> ${bots.length ? "Escolha um time de bot para assumir: você fica com o elenco, o dinheiro e a posição dele na tabela." : "Não há times de bot para assumir agora; você pode assistir."}</div>${bots.length ? `<div class="row" style="gap:8px">${bots.map(([m, i]) => `<button class="btn sm" data-a="takebot" data-mi="${i}">${crestSVG(tcrest(m), 16)} Assumir o ${esc(m.team)}</button>`).join("")}</div>` : ""}<div class="muted" style="font-size:12.5px">Já é presidente de um time desta sala e voltou por outro aparelho? Entre com o mesmo nome de presidente: assim que o aparelho antigo ficar uns 30 segundos fora, você reassume o seu time sozinho.</div></div>` + body; }
   if (!UI.page) body = adminNotice() + body;
   const keepScroll = {}; document.querySelectorAll("#app .scroll[id]").forEach(x => { keepScroll[x.id] = x.scrollTop; }); const winY = window.scrollY;
-  $("#app").innerHTML = header() + `<main class="wrap">${body}</main><footer class="foot"><div class="wrap">${CROWN}<span><b>The Kings Game</b></span><span class="spacer"></span><span>Dados: kingsleague.pro e <a href="https://klscout.netlify.app/" target="_blank" rel="noopener">Kings League Scout</a></span></div></footer>` + loginModal();
+  $("#app").innerHTML = header() + `<main class="wrap">${body}</main><footer class="foot"><div class="wrap">${CROWN}<span><b>The Kings Game</b></span><span class="spacer"></span><span>Dados: kingsleague.pro e <a href="https://klscout.netlify.app/" target="_blank" rel="noopener">Kings League Scout</a></span></div></footer>` + loginModal() + helpModal();
   Object.entries(keepScroll).forEach(([id, top]) => { const x = document.getElementById(id); if (x) x.scrollTop = top; }); if (UI.page === "admin" && Math.abs(window.scrollY - winY) > 2) window.scrollTo(0, winY);
   if (aid) { const el = document.getElementById(aid); if (el) { if (keepVal != null) el.value = keepVal; el.focus(); try { if (ss != null && el.setSelectionRange) el.setSelectionRange(ss, ss); } catch (e) { } } }
   tickClocks(); renderChat(); try { profSync(); } catch (e) { }
@@ -2328,6 +2401,9 @@ document.addEventListener("click", e => {
   if (a === "noinvite") { UI.noInvite = true; try { history.replaceState(null, "", location.pathname); } catch (e) { } return render(); }
   if (a === "join") return joinOnline();
   if (a === "login") { UI.loginOpen = true; UI.lg = { mode: "in", msg: "" }; return render(true); }
+  if (a === "help") { UI.helpOpen = true; UI.helpTab = UI.helpTab || (LIVE && LIVE.status === "playing" && !UI.hideLive ? "partida" : S && S.phase === "draft" ? "draft" : "leilao"); return render(true); }
+  if (a === "helpclose") { UI.helpOpen = false; return render(true); }
+  if (a === "helptab") { UI.helpTab = b.dataset.v; return render(true); }
   if (a === "loginclose") { UI.loginOpen = false; return render(true); }
   if (a === "logingoogle") { const L = UI.lg = UI.lg || {}; L.msg = ""; window.klAuth.signIn().then(() => { UI.loginOpen = false; render(true); }).catch(e => { L.msg = authErr(e); L.ok = false; render(true); }); return; }
   if (a === "lgmode") { UI.lg = Object.assign(UI.lg || {}, { mode: b.dataset.v, msg: "" }); return render(true); }
@@ -2403,6 +2479,8 @@ document.addEventListener("click", e => {
   if (a === "vote") { const mi = +b.dataset.mi, v = b.dataset.v === "1"; if (NET.mode === "client") { S.votes = S.votes || {}; S.votes[mi] = v; render(true); } return act({ t: "vote", v, mi, next: !!S.settings.career }); }
   if (a === "relobby") return act({ t: "relobby" });
   if (a === "lu") return luTap(+b.dataset.mi, b.dataset.k);
+  if (a === "tform") { UI.lsel = null; return tacChange(+b.dataset.mi, tac => remapForm(tac, b.dataset.v)); }
+  if (a === "tauto") { UI.lsel = null; const mi2 = +b.dataset.mi; return tacChange(mi2, tac => { const nt = autoTac(S, mi2, tac.form, tac.style); tac.slots = nt.slots; tac.gk = nt.gk; tac.order = nt.order; }); }
   if (a === "chattog") { UI.chatOpen = !UI.chatOpen; renderChat(); if (UI.chatOpen) setTimeout(() => { const i = $("#chat-in"); if (i) i.focus(); }, 50); return; }
   if (a === "chatq") return sendChat(b.dataset.q);
   if (a === "ficha") { UI.ficha = UI.ficha === +b.dataset.id ? null : +b.dataset.id; return render(true); }
@@ -2420,6 +2498,9 @@ document.addEventListener("click", e => {
   if (a === "kittab") { UI.kitTab = +b.dataset.v; return render(true); }
   if (a === "kitinvert") { const m = mgrOf(+b.dataset.mi); const k = m.kit || {}; return setKit(+b.dataset.mi, { c1: k.c2 || "#111111", c2: k.c1 || "#f5c542", pat: k.pat || "liso", num: k.c1 || "#ffffff" }); }
   if (a === "kitfromcrest") { const m = mgrOf(+b.dataset.mi); const c = m.crest || {}; return setKit(+b.dataset.mi, { c1: c.c1 || "#f5c542", c2: c.c2 || "#111111" }); }
+  if (a === "studiopalx") { const [x, y] = STUDIO_PALS[+b.dataset.k], mi2 = +b.dataset.mi; setCrest(mi2, { c1: x, c2: y, c3: y }); const kk = UI.kitTab; UI.kitTab = 1; setKit(mi2, { c1: x, c2: y, num: y }); UI.kitTab = kk; return; }
+  if (a === "studiokit") { const kk = UI.kitTab; UI.kitTab = 1; setKit(+b.dataset.mi, { pat: b.dataset.v }); UI.kitTab = kk; return; }
+  if (a === "studiocrest") return setCrest(+b.dataset.mi, { shape: b.dataset.v });
   if (a === "crestpre") { const p = CREST_PRESETS[+b.dataset.k]; return setCrest(+b.dataset.mi, { shape: p.shape, c1: p.c1, c2: p.c2, pat: p.pat, icon: p.icon }); }
   if (a === "ord") { const mi = +b.dataset.mi, k = +b.dataset.k, d = +b.dataset.d; return tacChange(mi, tac => { const o = tac.order.filter(id => tac.slots.includes(id)); const j = k + d; if (j < 0 || j >= o.length) return; [o[k], o[j]] = [o[j], o[k]]; tac.order = o; }); }
   if (a === "watch") return openReplay(b.dataset.id);

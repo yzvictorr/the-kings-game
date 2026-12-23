@@ -4,6 +4,14 @@ Jogo de leilão e draft com jogadores da **Kings League**: Brasil, Espanha, Méx
 
 🌐 **Jogar:** https://thekingsgame.vercel.app
 
+
+## Partida ao vivo (regras da Kings)
+
+- **Caixa de cartas:** antes do apito, cada técnico tira uma carta secreta da caixa às cegas (baralho de 10: Gol Dobro x2, Shootout x2, Star Player x2, Suspensão, Pênalti, Pênalti Reverso e Coringa). Só quem tirou vê a carta; o rival vê o verso até ela ser usada. Janelas: 5' a 17' e 23' a 36'.
+- **Pênalti:** quem bate escolhe o canto e para a barra de força (o ponto bom fica no verde; a barra é mais lenta para quem tem mais pontaria). O goleiro escolhe o lado e se pula antes ou espera a batida. Os dois veem o histórico do outro na partida.
+- **Shootout:** 5 segundos saindo do meio-campo. O atacante dribla, chuta num canto ou dá cavadinha na hora que quiser; o goleiro decide quando sair e que lado fechar. As duas jogadas são feitas ao mesmo tempo e o replay mostra quem acertou o tempo.
+- **Táticas:** antes do jogo dá pra trocar a formação pelos botões (os jogadores vão para as vagas que combinam mais com eles), arrastar ou tocar para trocar de posição com o banco, e ver a força de ataque, meio e defesa mudando na hora.
+
 ## Modos
 - **Leilão** (ordem aleatória, com botão Passar) ou **Draft**: 6 wild cards com propostas fechadas, duelos, sorteio da ordem e draft em cobrinha.
 - **Split**: grupo único. Os 7 primeiros vão ao mata-mata, com o 1º direto na semi.

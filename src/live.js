@@ -42,7 +42,7 @@ function renderLive(force) {
     <button class="btn sm" data-a="lpause">${M.paused ? "Continuar" : "Pausar"}</button><button class="btn sm ghost" data-a="lff">Simular até o fim</button>` : "")
     + (LV.lastGoal ? `<button class="btn sm" data-a="replay" title="Rever o último gol">▶ Replay: ${esc(shortName(LV.lastGoal.who || "gol"))}</button>` : "")
     + (isAdmin() ? `<button class="btn sm ghost" data-a="liveadm" title="Abrir a tela do administrador sem sair da partida">⚙️ Adm</button>` : "")
-    + `<button class="btn sm ghost" data-a="hidelive">${M.status === "done" ? "Fechar" : "Minimizar"}</button>`;
+    + `<button class="btn sm ghost" data-a="help" title="Regras">📖</button><button class="btn sm ghost" data-a="hidelive">${M.status === "done" ? "Fechar" : "Minimizar"}</button>`;
   const ph = phaseLabel(M);
   const mm = Math.floor(M.min), ss = Math.round((M.min - mm) * 60);
   $("#l-board").innerHTML = `<div class="tn" style="color:${H.color}"><span class="bcrest">${crestSVG(S && S.managers[H.mi] ? tcrest(S.managers[H.mi]) : null, 34)}</span>${esc(H.name)}<small>pres. ${esc(H.pres)} · ${M.t[0].tac.form} · ${STYLES[H.tac.style].n}</small></div>
@@ -104,14 +104,14 @@ function choiceUI(p, n) {
   if (n.f === "dive") return `<p class="muted" style="margin:0 0 8px">Você é o goleiro. Para onde pular?</p>
     <div class="row">${["Pular à esquerda", "Ficar no meio", "Pular à direita"].map((t, i) => `<button class="btn big" data-a="lchoice" data-f="dive" data-v="${i}" data-ti="${ti}">${t}</button>`).join("")}</div>`;
   if (n.f === "att") return `<p class="muted" style="margin:0 0 8px">Saindo do meio-campo, 1x1 com o goleiro. O que fazer?</p>
-    <div class="row">${SO_ATT.map((t, i) => `<button class="btn big" data-a="lchoice" data-f="att" data-v="${i}" data-ti="${ti}">${t}</button>`).join("")}</div>
+    <div class="row"></div>
     <p class="muted" style="font-size:12.5px;margin:6px 0 0">Chute de longe vence quem sai no abafa. Drible vence quem fica na linha. Cavadinha vence quem fecha o ângulo.</p>`;
   if (n.f === "gk") return `<p class="muted" style="margin:0 0 8px">Você é o goleiro no shootout. Como defender?</p>
-    <div class="row">${SO_GK.map((t, i) => `<button class="btn big" data-a="lchoice" data-f="gk" data-v="${i}" data-ti="${ti}">${t}</button>`).join("")}</div>`;
+    <div class="row"></div>`;
   if (n.f === "val") {
     if (p.f === "cur") return `<p class="muted" style="margin:0 0 8px">O Coringa vira qualquer carta, ou rouba a do rival.</p><div class="row">${p.opts.map(k => `<button class="btn ${k === "ROUBAR" ? "gold" : ""}" data-a="lchoice" data-f="val" data-v="${k}" data-ti="${ti}" title="${k === "ROUBAR" ? "Pega a carta do rival e usa a seu favor" : esc(CARDS[k].desc)}">${k === "ROUBAR" ? "Roubar a carta do rival" : esc(CARDS[k].name)}</button>`).join("")}</div>`;
     const hint = { star: "O próximo gol dele vale 2.", sus: "Ele fica 2 minutos fora.", rev: "Escolha quem tem mais chance de errar!" }[p.f];
-    return `<p class="muted" style="margin:0 0 8px">${hint}</p><div class="row">${p.opts.map(id => `<button class="btn" data-a="lchoice" data-f="val" data-v="${id}" data-ti="${ti}">${posb(P(id).p)} ${esc(P(id).n)} <span class="muted num">${O(P(id))}</span></button>`).join("")}</div>`;
+    return `<p class="muted" style="margin:0 0 8px">${hint}</p><div class="row">${p.opts.map(id => `<button class="btn pickp" data-a="lchoice" data-f="val" data-v="${id}" data-ti="${ti}">${faceHTML(id, "xs")} ${posb(P(id).p)} ${esc(P(id).n)} <span class="muted num">${O(P(id))}</span></button>`).join("")}</div>`;
   }
   if (n.f === "yes") return `<p class="muted" style="margin:0 0 8px">O rival ativou <b>${esc(CARDS[p.card].name)}</b>: ${esc(CARDS[p.card].desc)} Você tem o CORINGA: quer roubar essa carta e usar a favor do seu time? Se roubar, o seu Coringa é gasto.</p>
     <div class="row"><button class="btn gold big" data-a="lchoice" data-f="yes" data-v="1" data-ti="${ti}">Roubar!</button><button class="btn big" data-a="lchoice" data-f="yes" data-v="0" data-ti="${ti}">Guardar</button></div>`;
@@ -122,7 +122,7 @@ function choiceUI(p, n) {
 function renderCtrl(force) {
   const M = LIVE, el = $("#l-ctrl");
   const mine = myTeams(M);
-  const sig = JSON.stringify([M.status, mine, mine.map(ti => { const T = M.t[ti]; return [T.cards, T.ppUsed, T.star, T.dobLeft > 0, T.out.filter(o => o.until > M.min).length, T.tac, T.field, T.bench, T.autoSub, T.gkMode, T.gkOut, canActCard(M, ti), canActPP(M, ti), (T.tac.slots.concat(T.bench || [])).map(id => Math.round((M.sta[id] || 100) / 5))]; }), Math.floor(M.min) >= 17 && Math.floor(M.min) < 23]);
+  const sig = JSON.stringify([M.status, mine, mine.map(ti => { const T = M.t[ti]; return [T.cards, M.t[1 - ti].cards, T.ppUsed, T.star, T.dobLeft > 0, T.out.filter(o => o.until > M.min).length, T.tac, T.field, T.bench, T.autoSub, T.gkMode, T.gkOut, canActCard(M, ti), canActPP(M, ti), (T.tac.slots.concat(T.bench || [])).map(id => Math.round((M.sta[id] || 100) / 5))]; }), Math.floor(M.min) >= 17 && Math.floor(M.min) < 23]);
   if (sig === LV.sigCtrl && !force) return;
   if (!force && editing(el)) { LV.ctrlPending = true; return; }
   LV.sigCtrl = sig;
@@ -144,8 +144,9 @@ function renderCtrl(force) {
       <div class="row" style="justify-content:space-between"><b>${esc(T.name)}</b><span class="muted" style="font-size:12.5px">${win}</span></div>
       ${T.star || T.dobLeft > 0 || T.out.some(o => o.until > M.min) ? `<div class="row" style="gap:6px">${T.star ? `<span class="pill you">⭐ Star: ${esc(P(T.star.id).n)}</span>` : ""}${T.dobLeft > 0 ? `<span class="pill you">x2 Gol dobro: ${T.dobLeft} min</span>` : ""}${T.out.filter(o => o.until > M.min).map(o => `<span class="pill">${o.why === "red" ? "🟥" : o.why === "yel" ? "🟨" : "⛔"} ${esc(P(o.id).n)} fora</span>`).join("")}</div>` : ""}
       <div class="row" style="align-items:stretch">
-        ${T.cards.map((cd, ci) => `<div class="mycard ${cd.used ? "used" : ""}"><div class="muted" style="font-size:11px">${T.cards.length > 1 ? `CARTA SECRETA ${ci + 1}${ci ? " (bônus do desafio)" : ""}` : "SUA CARTA SECRETA"}</div><b>${CARDS[cd.k].name}</b><span>${CARDS[cd.k].desc}</span>
-          <button class="btn gold sm" data-a="lcard" data-ti="${ti}" data-idx="${ci}" ${cc && !cd.used ? "" : "disabled"}>${cd.used ? "Usada" : "Ativar carta"}</button></div>`).join("")}
+        ${T.cards.length ? T.cards.map((cd, ci) => `<div class="mycard kcw ${cd.used ? "used" : ""}">${kcardHTML(cd.k, { w: 96, used: cd.used, cls: "tilt" })}<div class="kcinfo"><div class="muted" style="font-size:11px">${T.cards.length > 1 ? `CARTA SECRETA ${ci + 1}${ci ? " (bônus do desafio)" : ""}` : "SUA CARTA SECRETA"}</div><b>${CARDS[cd.k].name}</b><span title="${esc(CARDS[cd.k].desc)}">${KC_SHORT[cd.k]}</span>
+          <button class="btn gold sm" data-a="lcard" data-ti="${ti}" data-idx="${ci}" ${cc && !cd.used ? "" : "disabled"}>${cd.used ? "Usada" : "Ativar carta"}</button></div></div>`).join("") : `<div class="mycard kcw">${kcardHTML("CUR", { w: 96, flip: true })}<div class="kcinfo"><b>Carta na caixa</b><span>Tire a sua carta secreta antes do apito.</span></div></div>`}
+        <div class="mycard kcw rival">${(() => { const R = M.t[1 - ti], u = R.cards.filter(x => x.used); return R.cards.map(x => kcardHTML(x.k, { w: 58, flip: !x.used, used: x.used })).join("") || kcardHTML("CUR", { w: 58, flip: true }); })()}<div class="kcinfo"><div class="muted" style="font-size:11px">CARTA DO RIVAL</div><b>${M.t[1 - ti].cards.some(x => x.used) ? "Já foi usada" : "Escondida"}</b><span>${M.t[1 - ti].cards.some(x => x.used) ? esc(M.t[1 - ti].cards.filter(x => x.used).map(x => CARDS[x.k].name).join(", ")) : "Você só descobre quando ele usar."}</span></div></div>
         <div class="mycard pp ${T.ppUsed ? "used" : ""}"><div class="muted" style="font-size:11px">PÊNALTI DO PRESIDENTE</div><b>${esc(T.pres)}</b><span>Você bate e escolhe o canto.</span>
           <button class="btn gold sm" data-a="lpp" data-ti="${ti}" ${cp ? "" : "disabled"}>${T.ppUsed ? "Usado" : "Cobrar agora"}</button></div>
       </div>
@@ -248,7 +249,7 @@ function playNext() {
     setTimeout(() => { const k = $("#kp"), b = $("#pb"); if (k) { k.style.left = dx + "%"; k.classList.add(e.dive === 1 ? "stay" : e.dive === 0 ? "dl" : "dr"); } if (b) { b.style.left = (e.res === "fora" ? zx + (zx < 50 ? -14 : 14) : zx) + "%"; b.style.top = (e.res === "fora" ? -12 : zy) + "%"; b.style.transform = "translate(-50%,-50%) scale(.7)"; } }, 120);
   } else if (e.type === "sores" || e.type === "so") {
     const ok = e.ok;
-    html = `<div class="ov ov-so" style="--c:${col}"><div class="big">${ok ? "GOL!" : "DEFENDEU!"}</div><div class="who">${esc(SO_ATT[e.att])} x ${esc(SO_GK[e.gk])}</div>${e.so ? `<div class="team">shootouts ${e.so[0]}-${e.so[1]}</div>` : ""}</div>`;
+    html = `<div class="ov ov-so" style="--c:${col}"><div class="big">${ok ? "GOL!" : "DEFENDEU!"}</div>${e.so ? `<div class="team">shootouts ${e.so[0]}-${e.so[1]}</div>` : ""}</div>`;
     dur = 1800;
   } else if (e.type === "gkl") {
     html = `<div class="ov ov-phase ph-dob"><div class="big">🧤 GOLEIRO LINHA</div><div class="who">${esc(M.t[e.team].name)}</div></div>`; dur = 1500;
@@ -292,20 +293,38 @@ function frame(ts) {
   const M = LIVE;
   let sx = 0, sy = 0; if (LV.shake > 0) { sx = (Math.random() - .5) * LV.shake; sy = (Math.random() - .5) * LV.shake; LV.shake *= 0.88; if (LV.shake < .5) LV.shake = 0; }
   c.save(); c.translate(sx, sy);
+  // câmera de TV: aproxima e acompanha a bola (no replay, um pouco mais perto)
+  const zt = LV.camOff ? 1 : (LV.replay ? 1.5 : narrow ? 1.12 : 1.28);
+  LV.cam = LV.cam || { x: .5, y: .5, z: 1 };
+  LV.cam.z += (zt - LV.cam.z) * 0.05; LV.cam.x += ((LV.ball.x || .5) - LV.cam.x) * 0.045; LV.cam.y += ((LV.ball.y || .5) - LV.cam.y) * 0.03;
+  { const z = LV.cam.z, cxp = Math.max(W / 2 / z, Math.min(W - W / 2 / z, fx(LV.cam.x))), cyp = Math.max(HT / 2 / z, Math.min(HT - HT / 2 / z, fy(LV.cam.y)));
+    c.translate(W / 2, HT / 2); c.scale(z, z); c.translate(-cxp, -cyp); }
   const t0 = ts / 1000;
   drawStands(c, M, W, HT, SH, t0);
-  // gramado
-  const stripes = 10;
+  // gramado: faixas de corte, luz do estádio e linhas
+  const stripes = 12;
   for (let i = 0; i < stripes; i++) { c.fillStyle = i % 2 ? "#17181b" : "#101113"; c.fillRect(i * W / stripes, SH, W / stripes + 1, H); }
-  c.strokeStyle = "rgba(255,255,255,.75)"; c.lineWidth = 2;
+  if (!LV.grassTx || LV.grassTx.w !== W || LV.grassTx.h !== H) { const g2 = document.createElement("canvas"); g2.width = Math.max(1, Math.round(W)); g2.height = Math.max(1, Math.round(H)); const x2 = g2.getContext("2d"); for (let i = 0; i < W * H / 26; i++) { x2.fillStyle = Math.random() < 0.5 ? "rgba(0,0,0,.18)" : "rgba(255,255,255,.035)"; x2.fillRect(Math.random() * W, Math.random() * H, 1.4, 1.4); } const vg = x2.createRadialGradient(W / 2, H / 2, H * 0.2, W / 2, H / 2, W * 0.7); vg.addColorStop(0, "rgba(255,255,255,.04)"); vg.addColorStop(1, "rgba(0,0,0,.45)"); x2.fillStyle = vg; x2.fillRect(0, 0, W, H); LV.grassTx = { w: W, h: H, cv: g2 }; }
+  c.drawImage(LV.grassTx.cv, 0, SH);
+  c.strokeStyle = "rgba(255,255,255,.85)"; c.lineWidth = 2;
   c.strokeRect(fx(0), fy(0), fx(1) - fx(0), fy(1) - fy(0));
   c.beginPath(); c.moveTo(fx(.5), fy(0)); c.lineTo(fx(.5), fy(1)); c.stroke();
   c.beginPath(); c.arc(fx(.5), fy(.5), (H - 28) * 0.16, 0, Math.PI * 2); c.stroke();
+  c.beginPath(); c.arc(fx(.5), fy(.5), 3, 0, Math.PI * 2); c.fillStyle = "#fff"; c.fill();
   [[0, 1], [1, -1]].forEach(([x0, d]) => {
     c.strokeRect(Math.min(fx(x0), fx(x0 + d * .14)), fy(.25), Math.abs(fx(x0 + d * .14) - fx(x0)), fy(.75) - fy(.25));
-    c.fillStyle = "rgba(255,255,255,.9)"; c.fillRect(d > 0 ? fx(0) - 8 : fx(1), fy(.4), 8, fy(.6) - fy(.4));
+    c.strokeRect(Math.min(fx(x0), fx(x0 + d * .05)), fy(.38), Math.abs(fx(x0 + d * .05) - fx(x0)), fy(.62) - fy(.38));
+    c.beginPath(); c.arc(fx(x0 + d * .1), fy(.5), 2.5, 0, Math.PI * 2); c.fillStyle = "#fff"; c.fill();
+    // gol com rede
+    const gx = d > 0 ? fx(0) - 12 : fx(1), gy0 = fy(.4), gh = fy(.6) - fy(.4);
+    c.fillStyle = "rgba(255,255,255,.18)"; c.fillRect(gx, gy0, 12, gh); c.strokeStyle = "rgba(255,255,255,.35)"; c.lineWidth = 1;
+    for (let k = 0; k <= gh; k += 4) { c.beginPath(); c.moveTo(gx, gy0 + k); c.lineTo(gx + 12, gy0 + k); c.stroke(); }
+    c.fillStyle = "#fff"; c.fillRect(d > 0 ? fx(0) - 2 : fx(1) - 1, gy0 - 2, 3, gh + 4);
+    c.strokeStyle = "rgba(255,255,255,.85)"; c.lineWidth = 2;
   });
-  c.fillStyle = "rgba(245,197,66,.10)"; c.font = `800 ${Math.round(H * 0.09)}px "Big Shoulders Display", sans-serif`; c.textAlign = "center"; c.fillText("KINGS", fx(.5), fy(.5) + H * 0.03);
+  // cantos com o neon roxo/amarelo da arena
+  [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(([a, b2]) => { c.beginPath(); c.arc(fx(a), fy(b2), 7, a ? (b2 ? Math.PI : Math.PI / 2) : (b2 ? -Math.PI / 2 : 0), (a ? (b2 ? Math.PI : Math.PI / 2) : (b2 ? -Math.PI / 2 : 0)) + Math.PI / 2); c.stroke(); });
+  c.fillStyle = "rgba(245,197,66,.09)"; c.font = `900 ${Math.round(H * 0.11)}px "Big Shoulders Display", sans-serif`; c.textAlign = "center"; c.fillText("KINGS LEAGUE", fx(.5), fy(.5) + H * 0.038);
   // alvos
   const t = ts / 1000;
   const bwx = M.ball.t === 0 ? M.ball.x : 1 - M.ball.x, bwy = M.ball.y;
@@ -342,6 +361,7 @@ function frame(ts) {
     const T = M.t[M.ball.t]; let best = null, bd = 9;
     T.field.forEach(id => { const r = LV.rp[id]; if (!r) return; const d = Math.hypot(r.x - bwx, r.y - bwy); if (d < bd) { bd = d; best = r; } });
     if (best) bt = { x: best.x + (M.ball.t === 0 ? 0.012 : -0.012), y: best.y + 0.01 };
+    LV.near = best ? +Object.keys(LV.rp).find(k => LV.rp[k] === best) : null;
   }
   LV.ball.x += (bt.x - LV.ball.x) * 0.09; LV.ball.y += (bt.y - LV.ball.y) * 0.09;
   // replay do gol: grava as últimas posições e, quando pedido, reproduz em câmera lenta
@@ -354,23 +374,20 @@ function frame(ts) {
     if (LV.replay.i >= LV.replay.frames.length + 8) LV.replay = null;
   }
   // jogadores
-  const rad = Math.max(8, Math.min(13, W / 70));
+  const rad = Math.max(10, Math.min(16, W / 58));
   const kits = teamKits(M);
   c.textAlign = "center";
   Object.entries(LV.rp).forEach(([id, r]) => {
     const T = M.t[r.ti]; const p = P(+id); if (!p) return;
     const X = fx(r.x), Y = fy(Math.min(1.1, r.y));
     c.globalAlpha = r.bench ? 0.35 : r.out ? 0.55 : 1;
-    c.beginPath(); c.arc(X, Y + 2, rad, 0, Math.PI * 2); c.fillStyle = "rgba(0,0,0,.35)"; c.fill();
-    drawKit(c, X, Y, rad, kits[r.ti], r.gk);
-    c.fillStyle = r.gk ? kits[r.ti].c1 : kits[r.ti].num; c.font = `800 ${Math.round(rad * 1.05)}px "Big Shoulders Display", sans-serif`;
-    c.strokeStyle = "rgba(0,0,0,.55)"; c.lineWidth = 2.5; c.strokeText(hid() ? (r.gk ? "G" : String(T.field.indexOf(+id) + 1 || "")) : String(p.o), X, Y + rad * 0.38);
-    c.fillText(hid() ? (r.gk ? "G" : String(T.field.indexOf(+id) + 1 || "")) : String(p.o), X, Y + rad * 0.38);
-    if (!r.bench) { c.fillStyle = "rgba(255,255,255,.92)"; c.font = `600 ${Math.max(9, Math.round(rad * 0.85))}px Archivo, sans-serif`; c.fillText(shortName(p.n), X, Y + rad + 11); }
+    c.beginPath(); c.ellipse(X, Y + rad * 0.95, rad * 0.95, rad * 0.35, 0, 0, Math.PI * 2); c.fillStyle = "rgba(0,0,0,.35)"; c.fill();
+    drawToken(c, X, Y, rad, +id, kits[r.ti], r.gk, M.ball.t === r.ti && LV.near === +id);
+    if (!r.bench) { const nm = shortName(p.n), fs = Math.max(9, Math.round(rad * 0.78)); c.font = `700 ${fs}px Archivo, sans-serif`; const tw = c.measureText(nm).width + 8; c.fillStyle = "rgba(0,0,0,.6)"; shRR(c, X - tw / 2, Y + rad + 3, tw, fs + 5, 4); c.fill(); c.fillStyle = "#fff"; c.fillText(nm, X, Y + rad + fs + 3); }
     c.globalAlpha = 1;
   });
   // bola
-  c.beginPath(); c.arc(fx(LV.ball.x), fy(LV.ball.y), rad * 0.45, 0, Math.PI * 2); c.fillStyle = "#fff"; c.fill(); c.strokeStyle = "#222"; c.lineWidth = 1.5; c.stroke();
+  { const bx = fx(LV.ball.x), by = fy(LV.ball.y), br = rad * 0.42; c.beginPath(); c.ellipse(bx + 2, by + br, br, br * 0.4, 0, 0, Math.PI * 2); c.fillStyle = "rgba(0,0,0,.4)"; c.fill(); const bg = c.createRadialGradient(bx - br * .4, by - br * .4, 1, bx, by, br); bg.addColorStop(0, "#fff"); bg.addColorStop(1, "#c9ced6"); c.beginPath(); c.arc(bx, by, br, 0, Math.PI * 2); c.fillStyle = bg; c.fill(); c.strokeStyle = "#222"; c.lineWidth = 1.2; c.stroke(); c.beginPath(); c.arc(bx, by, br * 0.38, 0, Math.PI * 2); c.fillStyle = "#222"; c.fill(); }
   // confete
   LV.parts = LV.parts.filter(q => q.life > 0);
   LV.parts.forEach(q => { q.x += q.vx; q.y += q.vy; q.vy += 0.35; q.vx *= 0.99; q.life--; c.fillStyle = q.c; c.globalAlpha = Math.min(1, q.life / 40); c.fillRect(q.x, q.y, q.s, q.s * 0.6); });
@@ -419,6 +436,26 @@ function drawKit(c, X, Y, r, k, gk) {
   } else { c.fillRect(X - r, Y - r * 0.25, 2 * r, r * 0.5); }
   c.restore();
   c.beginPath(); c.arc(X, Y, r, 0, Math.PI * 2); c.lineWidth = 2.2; c.strokeStyle = gk ? k.c1 : "rgba(255,255,255,.7)"; c.stroke();
+}
+// token do jogador: foto oficial dentro do anel com a camisa do time
+function photoImg(id) {
+  LV.ph = LV.ph || {}; const ex = LV.ph[id]; if (ex) return ex.ok ? ex : null;
+  const f = typeof photoURL === "function" ? photoURL(id) : null; const o = LV.ph[id] = { ok: false };
+  if (!f) return null; const im = new Image(); im.referrerPolicy = "no-referrer"; im.onload = () => { o.ok = true; }; im.src = f.u; o.im = im; o.crop = f.crop; return null;
+}
+function drawToken(c, X, Y, r, id, k, gk, hasBall) {
+  const ph = hid() ? null : photoImg(id);
+  if (!ph) { drawKit(c, X, Y, r, k, gk); const p = P(id); c.fillStyle = gk ? k.c1 : k.num; c.font = `800 ${Math.round(r * 1.05)}px "Big Shoulders Display", sans-serif`; c.textAlign = "center"; c.strokeStyle = "rgba(0,0,0,.55)"; c.lineWidth = 2.5; const tx = hid() ? (gk ? "G" : "") : String(p.o); c.strokeText(tx, X, Y + r * 0.38); c.fillText(tx, X, Y + r * 0.38); }
+  else {
+    drawKit(c, X, Y, r, k, gk);
+    const im = ph.im, nw = im.naturalWidth, nh = im.naturalHeight; let sx = 0, sy = 0, sw = nw, sh = nh;
+    if (ph.crop) { sx = (ph.crop.cx - ph.crop.hw) * nw; sw = 2 * ph.crop.hw * nw; sh = Math.min(nh * ph.crop.yb, sw); }
+    else { sh = Math.min(nh, nw); sw = sh; sx = (nw - sw) / 2; sy = nh * 0.04; if (sy + sh > nh) sy = nh - sh; }
+    const ri = r * 0.8; c.save(); c.beginPath(); c.arc(X, Y, ri, 0, Math.PI * 2); c.clip(); c.fillStyle = "#1b2130"; c.fillRect(X - ri, Y - ri, 2 * ri, 2 * ri);
+    try { c.drawImage(im, sx, sy, sw, sh, X - ri, Y - ri, 2 * ri, 2 * ri); } catch (e) { }
+    c.restore();
+  }
+  if (hasBall) { c.beginPath(); c.arc(X, Y, r + 3.5, 0, Math.PI * 2); c.strokeStyle = "rgba(245,197,66,.9)"; c.lineWidth = 2; c.stroke(); }
 }
 function mosaicFor(M, ti) {
   LV.mos = LV.mos || {};
@@ -488,6 +525,331 @@ function drawStands(c, M, W, HT, SH, t) {
 function shortName(n) { const s = n.replace(/'/g, "").split(" "); const w = s.length > 1 && s[0].length <= 3 ? s[1] : s[0]; return w.length > 9 ? w.slice(0, 8) + "." : w; }
 
 (window.claude && window.claude.hot && window.claude.hot.ready) ? window.claude.hot.ready(boot) : boot((window.claude && window.claude.hot && window.claude.hot.data) || {});
+/* ==== KLV2: caixa de cartas, cartas em relevo, pênalti e shootout de habilidade ==== */
+const KC_SHORT = { DOB: "Seus gols valem 2 por 4 minutos", SUS: "Um rival fica 4 minutos fora", SO: "Um shootout a favor", STAR: "O 1º gol dele vale 2", PEN: "Um pênalti a favor", REV: "Se o rival errar, o gol é seu", CUR: "Vira qualquer carta ou rouba a do rival" };
+let KC_N = 0;
+function kcIcon(k) {
+  const P0 = {
+    DOB: `<text x="50" y="66" text-anchor="middle" font-family="'Big Shoulders Display',Impact,sans-serif" font-weight="900" font-size="54">x2</text>`,
+    SUS: `<path d="M30 16h40v8c0 10-12 18-12 26s12 16 12 26v8H30v-8c0-10 12-18 12-26S30 34 30 24z" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round"/><path d="M38 76c4-8 8-10 12-10s8 2 12 10z"/><path d="M40 30h20c-2 6-6 10-10 12-4-2-8-6-10-12z"/>`,
+    SO: `<path d="M56 8L24 54h20l-8 38 34-50H50z"/>`,
+    STAR: `<path d="M50 8l12 26 28 3-21 19 6 28-25-15-25 15 6-28-21-19 28-3z"/>`,
+    PEN: `<path d="M12 22h76v8H20v40h-8z M80 30h8v40h-8z" /><path d="M20 30h60" stroke="currentColor" stroke-width="2" opacity=".5"/><g opacity=".55" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M28 30v40M40 30v40M52 30v40M64 30v40M20 42h60M20 54h60"/></g><circle cx="50" cy="84" r="9"/>`,
+    REV: `<path d="M18 38h48l-10-12 8-6 22 22-22 22-8-6 10-12H18z"/><path d="M82 66H34l10 12-8 6-22-22 22-22 8 6-10 12h48z" opacity=".85"/>`,
+    CUR: `<path d="M14 40l18 14 18-30 18 30 18-14-8 38H22z"/><circle cx="14" cy="36" r="6"/><circle cx="50" cy="18" r="6"/><circle cx="86" cy="36" r="6"/><rect x="22" y="82" width="56" height="8" rx="2"/>`
+  };
+  return P0[k] || P0.CUR;
+}
+function kcardHTML(k, o) {
+  o = o || {}; const id = "kc" + (++KC_N), cd = CARDS[k] || { name: "?" };
+  const gold = `<defs><linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2b8"/><stop offset=".35" stop-color="#e6b94a"/><stop offset=".6" stop-color="#9c6b14"/><stop offset="1" stop-color="#f7d777"/></linearGradient>
+    <filter id="${id}e" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur in="SourceAlpha" stdDeviation="1.6" result="b"/><feSpecularLighting in="b" surfaceScale="4" specularConstant=".9" specularExponent="18" lighting-color="#fff6d0" result="s"><feDistantLight azimuth="225" elevation="42"/></feSpecularLighting><feComposite in="s" in2="SourceAlpha" operator="in" result="s2"/><feOffset in="SourceAlpha" dx="1.2" dy="1.6" result="o"/><feFlood flood-color="#000" flood-opacity=".75"/><feComposite in2="o" operator="in" result="sh"/><feMerge><feMergeNode in="sh"/><feMergeNode in="SourceGraphic"/><feMergeNode in="s2"/></feMerge></filter></defs>`;
+  const front = `<div class="kc-face kc-front"><div class="kc-frame"></div><div class="kc-brand">${CROWN}<span>KINGS LEAGUE</span></div>
+    <svg class="kc-ico" viewBox="0 0 100 100" aria-hidden="true">${gold}<g fill="url(#${id}g)" color="url(#${id}g)" stroke="none" filter="url(#${id}e)" style="color:#e6b94a">${kcIcon(k)}</g></svg>
+    <div class="kc-name">${esc(cd.name)}</div><div class="kc-desc">${esc(KC_SHORT[k] || "")}</div><i class="kc-foil"></i></div>`;
+  const back = `<div class="kc-face kc-back"><div class="kc-pat"></div><div class="kc-medal">${CROWN}</div><div class="kc-bt">CARTA<br>SECRETA</div><i class="kc-foil"></i></div>`;
+  return `<div class="kc ${o.cls || ""} ${o.flip ? "flipped" : ""} ${o.used ? "used" : ""}" style="${o.w ? `--kw:${o.w}px;` : ""}${o.c ? `--tc:${o.c};` : ""}" ${o.attr || ""}><div class="kc-in">${front}${back}</div>${o.tag ? `<span class="kc-tag">${o.tag}</span>` : ""}</div>`;
+}
+// a carta reage à inclinação do mouse (brilho do foil)
+document.addEventListener("pointermove", e => { const c = e.target.closest && e.target.closest(".kc.tilt"); if (!c) return; const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; c.style.setProperty("--rx", (-y * 14) + "deg"); c.style.setProperty("--ry", (x * 18) + "deg"); c.style.setProperty("--fx", (x * 100 + 50) + "%"); });
+document.addEventListener("pointerleave", e => { const c = e.target.closest && e.target.closest(".kc.tilt"); if (c) { c.style.setProperty("--rx", "0deg"); c.style.setProperty("--ry", "0deg"); } }, true);
+
+/* ---------- modal das escolhas grandes (caixa, pênalti, shootout) ---------- */
+function kmod() { let m = document.getElementById("kmod"); if (!m) { m = document.createElement("div"); m.id = "kmod"; m.className = "kmod"; const lb = document.querySelector("#live"); (lb || document.body).appendChild(m); } return m; }
+function kmodClose() { const m = document.getElementById("kmod"); if (m) { m.classList.remove("on"); m.innerHTML = ""; m.dataset.k = ""; } }
+function photoURL(id) {
+  const key = "p" + id; if (typeof PHOTOS !== "undefined" && PHOTOS[key]) return { u: PHOTOS[key] };
+  const def = typeof FOTOS_PADRAO !== "undefined" ? FOTOS_PADRAO[key] : null; if (!def) return null;
+  const cr = String(def).split("|"); if (cr.length === 4) return { u: FOTOS_BASE + cr[0], crop: { cx: +cr[1], hw: +cr[2], yb: +cr[3] } };
+  return { u: FOTOS_BASE + def };
+}
+function faceHTML(id, cls) { // rosto redondo do jogador (foto oficial; sem foto: iniciais)
+  const p = P(id); if (!p) return "";
+  const f = photoURL(id), ini = esc(shortName(p.n).slice(0, 2).toUpperCase());
+  if (!f) return `<span class="face ${cls || ""}"><b>${ini}</b></span>`;
+  if (f.crop) { const ar = (2 * f.crop.hw * 472) / (f.crop.yb * 300); return `<span class="face ${cls || ""}"><b>${ini}</b><span class="fcw" style="aspect-ratio:${ar.toFixed(3)}"><img src="${esc(f.u)}" referrerpolicy="no-referrer" loading="lazy" alt="" onerror="this.remove()" style="width:${(100 / (2 * f.crop.hw)).toFixed(1)}%;left:${(-(f.crop.cx - f.crop.hw) / (2 * f.crop.hw) * 100).toFixed(1)}%"></span></span>`; }
+  return `<span class="face ${cls || ""}"><b>${ini}</b><img src="${esc(f.u)}" referrerpolicy="no-referrer" loading="lazy" alt="" onerror="this.remove()"></span>`;
+}
+
+/* ---------- CAIXA: cada técnico tira uma carta às cegas antes do apito ---------- */
+function boxUI(M) {
+  const p = M.pending, mine = myTeams(M), need = chooser(M), mod = kmod();
+  const myNeed = need.filter(n => mine.includes(n.team));
+  const localTwo = NET.mode === "local" && mine.length > 1;
+  const cur = myNeed[0];
+  const gate = cur && localTwo && UI.gate !== "box" + cur.team;
+  const owner = {}; [0, 1].forEach(ti => p.picks[ti].forEach(i => owner[i] = ti));
+  const revealTi = mine.filter(ti => p.picks[ti].length && !(localTwo && UI.kboxHide && UI.kboxHide[ti]));
+  const sig = JSON.stringify([M.fid, p.picks, need, UI.gate, revealTi, UI.kboxHide]);
+  if (mod.dataset.k === "box" && mod.dataset.sig === sig) return;
+  mod.dataset.k = "box"; mod.dataset.sig = sig; mod.classList.add("on");
+  const teamTag = ti => { const T = M.t[ti], done = p.picks[ti].length >= p.need[ti]; return `<div class="kbt ${done ? "done" : ""}" style="--c:${T.color}"><span class="bcrest">${crestSVG(S && S.managers[T.mi] ? tcrest(S.managers[T.mi]) : null, 30)}</span><b>${esc(T.name)}</b><small>${done ? "já tirou a carta" : T.cpu ? "o robô vai tirar" : "escolhendo…"}</small></div>`; };
+  const showRev = !gate && revealTi.length ? revealTi[revealTi.length - 1] : -1;
+  if (showRev >= 0) { LV.revSeen = LV.revSeen && LV.revSeen.fid === M.fid ? LV.revSeen : { fid: M.fid, t: {} }; LV.revSeen.t[showRev] = 1; }
+  const cards = p.box.map((k, i) => {
+    const ow = owner[i], can = cur && !gate && ow == null;
+    return `<button class="kslot ${ow != null ? "taken" : ""}" style="--i:${i};--c:${ow != null ? M.t[ow].color : "transparent"}" data-a="kdraw" data-v="${i}" data-ti="${cur ? cur.team : -1}" ${can ? "" : "disabled"} aria-label="Carta ${i + 1}">${kcardHTML(k, { w: 84, flip: true, cls: "mini" })}${ow != null ? `<span class="kown">${esc(shortName(M.t[ow].name))}</span>` : ""}</button>`;
+  }).join("");
+  let foot = "";
+  if (gate) foot = `<div class="kgate"><b>Vez de ${esc(M.t[cur.team].name)} tirar a carta.</b> <span class="muted">Só o técnico dele olha!</span><button class="btn gold" data-a="lgate" data-k="box${cur.team}">Sou eu, mostrar a caixa</button></div>`;
+  else if (cur) foot = `<div class="khint">Toque numa carta para tirar da caixa. <b>Você só vê qual é depois de escolher</b>, e o rival nunca vê a sua.</div>`;
+  else if (!mine.length) foot = `<div class="khint">Os técnicos estão tirando as cartas secretas da caixa…</div>`;
+  else foot = `<div class="khint">Esperando o rival tirar a carta dele… <span id="pcount" class="num"></span></div>`;
+  let rev = "";
+  if (showRev >= 0) {
+    const T = M.t[showRev], ks = p.picks[showRev].map(i => p.box[i]);
+    rev = `<div class="krev"><div class="krl">SUA CARTA SECRETA${ks.length > 1 ? "S" : ""} · ${esc(T.name)}</div><div class="krc">${ks.map((k, j) => kcardHTML(k, { w: 170, cls: "tilt reveal", attr: `style="--d:${j * 0.25}s"` })).join("")}</div>
+      <div class="muted" style="font-size:13px">${esc(CARDS[ks[0]].desc)}</div><div class="muted" style="font-size:12px">Pode usar entre 5' e 17' ou entre 23' e 36'. O rival só vê o verso.</div>
+      ${localTwo ? `<button class="btn sm" data-a="kboxhide" data-ti="${showRev}">Esconder e passar o aparelho</button>` : ""}</div>`;
+  }
+  mod.innerHTML = `<div class="kbox-wrap"><div class="kbox-h"><div class="kcrown">${CROWN}</div><div><h2>A caixa das cartas secretas</h2><p>Antes do apito, cada técnico tira uma carta às cegas, como na Kings League.</p></div><span class="kclock num" id="pcount"></span></div>
+    <div class="kbts">${teamTag(0)}<span class="kvs">VS</span>${teamTag(1)}</div>
+    ${rev || `<div class="kcase"><div class="kcase-lid"></div><div class="kcase-in">${cards}</div><div class="kcase-front"><span>${CROWN} KINGS LEAGUE</span></div></div>`}
+    ${rev ? "" : foot}</div>`;
+  tickClocks();
+}
+
+/* ---------- PÊNALTI: canto + força (batedor) contra lado + tempo do pulo (goleiro) ---------- */
+const ZN = ["↖", "↑", "↗", "↙", "↓", "↘"], DV = ["⟵", "•", "⟶"];
+function penHist(M, p, side) { // o que já se viu nesta partida (para "ler" o adversário)
+  const L = M.penLog || [];
+  if (side === "shooter") return L.filter(x => x.pid === (p.shooter || "pres:" + p.team));
+  return L.filter(x => x.gk === M.t[1 - p.team].tac.gk);
+}
+function penSkill(M, p) { const T = M.t[p.team], sh = p.shooter ? P(p.shooter) : null; return p.pres ? (T.presPen || 55) : sh ? (sh.pk != null ? sh.pk : sh.at) : 60; }
+function penUI(M, n) {
+  const p = M.pending, mod = kmod(), ti = n.team, T = M.t[p.team], O = M.t[1 - p.team];
+  const key = `${M.fid}|${M.seq}|pen|${n.f}|${ti}`;
+  if (!LV.pk || LV.pk.key !== key) LV.pk = { key, zone: null, dive: null, step: 0 };
+  const st = LV.pk;
+  const sig = key + "|" + st.zone + "|" + st.dive + "|" + st.step;
+  if (mod.dataset.k === "pen" && mod.dataset.sig === sig) return;
+  mod.dataset.k = "pen"; mod.dataset.sig = sig; mod.classList.add("on");
+  const shN = p.pres ? T.pres : P(p.shooter).n, gkId = O.tac.gk, gkN = P(gkId) ? P(gkId).n : "goleiro";
+  const head = `<div class="kpen-h" style="--c:${T.color}"><div class="kpl">${p.shooter ? faceHTML(p.shooter, "lg") : `<span class="face lg"><b>👔</b></span>`}<div><small>${p.pres ? "PÊNALTI DO PRESIDENTE" : p.rev != null ? "PÊNALTI REVERSO" : "PÊNALTI"}</small><b>${esc(shN)}</b><span>${esc(T.name)}</span></div></div><span class="kvs">x</span><div class="kpl r">${gkId != null ? faceHTML(gkId, "lg") : ""}<div><small>GOLEIRO</small><b>${esc(gkN)}</b><span>${esc(O.name)}</span></div></div></div>`;
+  let body = "";
+  if (n.f === "shot") {
+    const H = penHist(M, p, "gk"), sk = penSkill(M, p);
+    const read = H.length ? `<div class="kread"><b>Leitura do goleiro</b> ${H.slice(-5).map(x => `<span class="rd ${x.res}">${x.wait ? "esperou" : "pulou " + DV[x.dive]}</span>`).join("")}</div>` : `<div class="kread"><b>Leitura do goleiro</b> <span class="muted">ainda não pegou pênalti nesta partida</span></div>`;
+    if (st.step === 0) body = `${read}<p class="kstep"><b>1.</b> Escolha o canto</p><div class="kgoal">${[0, 1, 2, 3, 4, 5].map(z => `<button class="kz ${st.zone === z ? "on" : ""}" data-a="kpz" data-v="${z}">${ZN[z]}</button>`).join("")}<i class="kgk"></i></div>
+      <p class="muted kfine">Cantos de cima: o goleiro quase não alcança, mas com força demais a bola vai por cima.</p>`;
+    else body = `${read}<p class="kstep"><b>2.</b> Pare a barra de força <span class="muted">(toque em qualquer lugar ou espaço)</span></p>
+      <div class="kpow" id="kpow" data-a="kpstop"><i class="zw" style="left:0;width:40%"></i><i class="zg" style="left:62%;width:26%"></i><i class="zr" style="left:94%;width:6%"></i><b id="kpowc" style="left:0%"></b><span style="left:20%">fraca</span><span style="left:75%">no ponto</span><span style="left:97%">fora</span></div>
+      <div class="row" style="justify-content:space-between"><span class="muted kfine">Canto: <b>${ZN[st.zone]}</b> · pontaria do batedor ${sk} (quanto maior, mais devagar a barra)</span><button class="btn sm ghost" data-a="kpback">Trocar canto</button></div>`;
+  } else {
+    const H = penHist(M, p, "shooter");
+    const read = H.length ? `<div class="kread"><b>Histórico do batedor</b> ${H.slice(-5).map(x => `<span class="rd ${x.res}">${ZN[x.zone]} ${x.pow > 88 ? "forte" : x.pow < 40 ? "fraca" : ""}</span>`).join("")}</div>` : `<div class="kread"><b>Histórico do batedor</b> <span class="muted">primeira cobrança dele no jogo</span></div>`;
+    body = `${read}<p class="kstep"><b>1.</b> Para que lado?</p><div class="kgoal dive">${[0, 1, 2].map(d => `<button class="kd ${st.dive === d ? "on" : ""}" data-a="kdv" data-v="${d}">${["Esquerda", "Meio", "Direita"][d]}</button>`).join("")}</div>
+      <p class="kstep"><b>2.</b> Quando pular?</p><div class="row kwait"><button class="btn big gold" data-a="kdgo" data-v="0" ${st.dive == null ? "disabled" : ""}>Pular antes<small>adivinha o canto: pega até os altos, mas se errar o lado não tem volta</small></button><button class="btn big" data-a="kdgo" data-v="1" ${st.dive == null ? "disabled" : ""}>Esperar a batida<small>lê o chute: pega os fracos e o do meio, mas não chega nos cantos fortes</small></button></div>`;
+  }
+  mod.innerHTML = `<div class="kpen">${head}${body}<div class="kfoot">Tempo <span id="pcount" class="num"></span> · se acabar, o jogo escolhe por você.</div></div>`;
+  tickClocks();
+  if (n.f === "shot" && st.step === 1) penBar(M, p, sk => sk);
+}
+function penBar(M, p) {
+  const sk = penSkill(M, p), per = Math.max(0.55, Math.min(1.6, 0.75 + (sk - 70) * 0.025)); // segundos para ir e voltar... maior pontaria = mais lento
+  const t0 = performance.now(); LV.pk.t0 = t0; LV.pk.per = per;
+  const loop = ts => { const c = document.getElementById("kpowc"); if (!c || !LV.pk || LV.pk.sent) return; const ph = ((ts - t0) / 1000 / per) % 2, v = ph < 1 ? ph : 2 - ph; LV.pk.v = Math.round(v * 100); c.style.left = (v * 100) + "%"; requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+function penSend(ti, f, v) { LV.pk.sent = true; act({ t: "m", a: { t: "mchoice", f, v, ti }, mi: liveMi(ti) }); kmodClose(); }
+
+/* ---------- SHOOTOUT: 5 segundos ao vivo ---------- */
+function soUI(M, n) {
+  const p = M.pending, mod = kmod(), ti = n.team, T = M.t[p.team], O = M.t[1 - p.team];
+  const key = `${M.fid}|${M.seq}|so|${n.f}|${ti}`;
+  if (!LV.so || LV.so.key !== key) LV.so = { key, f: n.f, ti, acts: [], run: false, t0: 0, done: false };
+  if (mod.dataset.k === "so" && mod.dataset.sig === key) return;
+  mod.dataset.k = "so"; mod.dataset.sig = key; mod.classList.add("on");
+  const att = n.f === "att", gkId = O.tac.gk;
+  const btns = att ? `<div class="sob"><button class="sbt" data-a="soact" data-v="dl">◀ Driblar</button><button class="sbt" data-a="soact" data-v="dr">Driblar ▶</button></div>
+      <div class="sob"><button class="sbt sh" data-a="soact" data-v="sl">Chutar ◀</button><button class="sbt cav" data-a="soact" data-v="cav">Cavadinha</button><button class="sbt sh" data-a="soact" data-v="sr">Chutar ▶</button></div>`
+    : `<div class="sob"><button class="sbt" data-a="soact" data-v="l">◀ Fechar</button><button class="sbt sh" data-a="soact" data-v="out">Sair do gol</button><button class="sbt" data-a="soact" data-v="r">Fechar ▶</button></div>`;
+  mod.innerHTML = `<div class="kso"><div class="kpen-h" style="--c:${T.color}"><div class="kpl">${faceHTML(p.shooter, "lg")}<div><small>SHOOTOUT${p.tb ? ` · ${M.so[0]}-${M.so[1]}` : ""}</small><b>${esc(P(p.shooter).n)}</b><span>${esc(T.name)}</span></div></div><span class="kvs">x</span><div class="kpl r">${gkId != null ? faceHTML(gkId, "lg") : ""}<div><small>GOLEIRO</small><b>${esc(P(gkId) ? P(gkId).n : "goleiro")}</b><span>${esc(O.name)}</span></div></div></div>
+    <p class="kstep">${att ? "Você sai do meio-campo com a bola. <b>Drible</b> quando o goleiro chegar perto, <b>chute</b> no canto quando estiver na cara do gol, ou dê uma <b>cavadinha</b> se ele sair." : "Você é o goleiro. <b>Sair do gol</b> fecha o ângulo e pode roubar a bola, mas abre a cavadinha e o drible. <b>Fechar</b> um lado cobre aquele canto."} O rival faz a jogada dele ao mesmo tempo, sem ver a sua.</p>
+    <div class="socv"><canvas id="socv" width="420" height="300"></canvas><div class="sotime"><i id="sobar"></i></div><div class="sogo" id="sogo"><button class="btn gold big" data-a="sostart">COMEÇAR · 5 segundos</button></div></div>
+    ${btns}<div class="kfoot">Teclado: ${att ? "← → driblar · A / D chutar · W cavadinha" : "↑ sair · ← → fechar"} · Tempo pra começar <span id="pcount" class="num"></span></div></div>`;
+  tickClocks(); soDraw(0);
+}
+function soDraw(t, merged) {
+  const cv = document.getElementById("socv"); if (!cv) return; const c = cv.getContext("2d"), W = cv.width, H = cv.height;
+  const st = LV.so, M = LIVE;
+  let tr;
+  if (merged) tr = merged;
+  else {
+    const mine = st.acts, ghost = st.f === "att" ? [] : [];
+    tr = st.f === "att" ? soTrack(mine, ghost, t) : soTrack([], mine, t);
+  }
+  const fr = tr.fr[tr.fr.length - 1] || { ax: 0, ay: 1, kx: 0, ky: 0.03 };
+  // gramado em perspectiva de cima
+  for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? "#17181b" : "#101113"; c.fillRect(0, i * H / 8, W, H / 8 + 1); }
+  const X = x => W / 2 + x * W * 0.62, Y = y => 26 + y * (H - 40);
+  c.strokeStyle = "rgba(255,255,255,.8)"; c.lineWidth = 2;
+  c.strokeRect(X(-0.75), Y(0), X(0.75) - X(-0.75), H); c.strokeRect(X(-0.45), Y(0), X(0.45) - X(-0.45), Y(0.26) - Y(0));
+  c.beginPath(); c.arc(W / 2, Y(1) + 14, 46, Math.PI, 0); c.stroke();
+  // gol
+  c.fillStyle = "rgba(255,255,255,.15)"; c.fillRect(X(-0.3), 4, X(0.3) - X(-0.3), Y(0) - 4); c.strokeStyle = "#fff"; c.lineWidth = 4; c.beginPath(); c.moveTo(X(-0.3), Y(0)); c.lineTo(X(-0.3), 6); c.lineTo(X(0.3), 6); c.lineTo(X(0.3), Y(0)); c.stroke();
+  const kits = teamKits(M), p = M.pending || {}, at = p.team != null ? p.team : (LV.soRes ? LV.soRes.team : 0);
+  // rastro
+  c.strokeStyle = "rgba(255,255,255,.25)"; c.setLineDash([4, 5]); c.beginPath(); tr.fr.forEach((q, i) => i ? c.lineTo(X(q.ax), Y(q.ay)) : c.moveTo(X(q.ax), Y(q.ay))); c.stroke(); c.setLineDash([]);
+  // goleiro
+  const gkGhost = !merged && st && st.f === "att";
+  const gkId = M.t[1 - at].tac.gk, atId = merged && LV.soRes ? LV.soRes.pid : p.shooter;
+  c.globalAlpha = gkGhost ? 0.45 : 1; if (gkId != null && !gkGhost) drawToken(c, X(fr.kx), Y(fr.ky) + 8, 15, gkId, kits[1 - at], true); else drawKit(c, X(fr.kx), Y(fr.ky) + 8, 15, kits[1 - at], true); c.globalAlpha = 1;
+  if (gkGhost) { c.fillStyle = "#fff"; c.font = "800 13px Archivo"; c.textAlign = "center"; c.fillText("?", X(fr.kx), Y(fr.ky) + 13); }
+  // atacante
+  const atGhost = !merged && st && st.f === "gk";
+  c.globalAlpha = atGhost ? 0.5 : 1; if (atId != null) drawToken(c, X(fr.ax), Y(fr.ay), 15, atId, kits[at], false); else drawKit(c, X(fr.ax), Y(fr.ay), 15, kits[at], false); c.globalAlpha = 1;
+  // bola
+  let bx = fr.ax + 0.02, by = fr.ay - 0.035;
+  if (tr.shot && merged && t >= tr.shot.t) { const k = Math.min(1, Math.max(0, (t - tr.shot.t) / 0.45)); const tx = tr.shot.a === "sl" ? -0.24 : tr.shot.a === "sr" ? 0.24 : 0, ty = LV.soRes && !LV.soRes.ok ? (tr.shot.a === "cav" ? fr.ky : Math.max(fr.ky, 0.02)) : -0.03; bx = tr.shot.ax + (tx - tr.shot.ax) * k; by = tr.shot.ay + (ty - tr.shot.ay) * k; if (tr.shot.a === "cav") by -= Math.sin(k * Math.PI) * 0.0; }
+  const lift = tr.shot && tr.shot.a === "cav" && merged ? Math.sin(Math.min(1, Math.max(0, (t - tr.shot.t) / 0.45)) * Math.PI) * 10 : 0;
+  c.beginPath(); c.arc(X(bx), Y(by) - lift, 5 + lift * 0.25, 0, Math.PI * 2); c.fillStyle = "#fff"; c.fill(); c.strokeStyle = "#111"; c.lineWidth = 1.5; c.stroke();
+  // relógio
+  c.fillStyle = "rgba(0,0,0,.55)"; c.fillRect(W - 70, H - 34, 62, 26); c.fillStyle = t > 4 ? "#ff4d61" : "#fff"; c.font = "900 20px 'Big Shoulders Display',sans-serif"; c.textAlign = "center"; c.fillText((Math.max(0, 5 - t)).toFixed(1), W - 39, H - 14);
+}
+function soStart() {
+  const st = LV.so; if (!st || st.run || st.done) return;
+  st.run = true; st.t0 = performance.now(); const g = document.getElementById("sogo"); if (g) g.style.display = "none";
+  const loop = ts => {
+    if (!LV.so || LV.so !== st || st.done) return;
+    const t = (ts - st.t0) / 1000; soDraw(Math.min(5, t)); const b = document.getElementById("sobar"); if (b) b.style.width = Math.max(0, 100 - t * 20) + "%";
+    const shot = st.f === "att" && st.acts.some(e => ["sl", "sr", "cav"].includes(e.a));
+    if (t >= 5 || (shot && t > st.acts[st.acts.length - 1].t + 0.6)) { st.done = true; soDraw(Math.min(5, t)); setTimeout(() => { act({ t: "m", a: { t: "mchoice", f: st.f, v: st.acts, ti: st.ti }, mi: liveMi(st.ti) }); kmodClose(); }, 350); return; }
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}
+function soAct(a) {
+  const st = LV.so; if (!st || st.done) return; if (!st.run) soStart();
+  const t = Math.round(Math.max(0.05, (performance.now() - st.t0) / 1000) * 100) / 100;
+  if (st.f === "att" && st.acts.some(e => ["sl", "sr", "cav"].includes(e.a))) return;
+  st.acts.push({ t, a }); try { if (navigator.vibrate) navigator.vibrate(25); } catch (_) { }
+  document.querySelectorAll(`.sbt[data-v="${a}"]`).forEach(b => { b.classList.remove("hit"); void b.offsetWidth; b.classList.add("hit"); });
+}
+document.addEventListener("keydown", e => {
+  const m = document.getElementById("kmod"); if (!m || !m.classList.contains("on")) return;
+  if (m.dataset.k === "so" && LV.so) {
+    const map = LV.so.f === "att" ? { ArrowLeft: "dl", ArrowRight: "dr", a: "sl", A: "sl", d: "sr", D: "sr", w: "cav", W: "cav", ArrowUp: "cav" } : { ArrowUp: "out", ArrowLeft: "l", ArrowRight: "r" };
+    if (map[e.key]) { e.preventDefault(); soAct(map[e.key]); } else if (e.key === " " || e.key === "Enter") { e.preventDefault(); soStart(); }
+  }
+  if (m.dataset.k === "pen" && LV.pk && (e.key === " " || e.key === "Enter") && document.getElementById("kpowc")) { e.preventDefault(); kpStop(); }
+});
+function kpStop() { const M = LIVE, p = M && M.pending; if (!p || !LV.pk || LV.pk.sent || LV.pk.zone == null) return; const ti = p.team; const v = LV.pk.v == null ? 50 : LV.pk.v; const c = document.getElementById("kpowc"); if (c) c.classList.add("stop"); setTimeout(() => penSend(ti, "shot", LV.pk.zone * 1000 + v), 260); LV.pk.sent = true; }
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-a]"); if (!b) return; const a = b.dataset.a;
+  if (a === "kdraw") { const ti = +b.dataset.ti; if (ti < 0) return; b.classList.add("pull"); UI.kboxHide = UI.kboxHide || {}; delete UI.kboxHide[ti]; setTimeout(() => act({ t: "m", a: { t: "mchoice", f: "draw", v: +b.dataset.v, ti }, mi: liveMi(ti) }), 380); }
+  else if (a === "kboxhide") { UI.kboxHide = UI.kboxHide || {}; UI.kboxHide[+b.dataset.ti] = 1; UI.gate = null; renderPrompt(true); }
+  else if (a === "krevok") { if (LV.postRev) LV.postRev.until = 0; kmodClose(); renderPrompt(true); }
+  else if (a === "kpz") { LV.pk.zone = +b.dataset.v; LV.pk.step = 1; renderPrompt(true); }
+  else if (a === "kpback") { LV.pk.step = 0; renderPrompt(true); }
+  else if (a === "kpstop") kpStop();
+  else if (a === "kdv") { LV.pk.dive = +b.dataset.v; renderPrompt(true); }
+  else if (a === "kdgo") { const p = LIVE.pending; if (LV.pk.dive == null) return; penSend(1 - p.team, "dive", LV.pk.dive * 10 + +b.dataset.v); }
+  else if (a === "sostart") soStart();
+  else if (a === "soact") soAct(b.dataset.v);
+});
+document.addEventListener("pointerdown", e => { if (e.target.closest && e.target.closest("#kpow")) { e.preventDefault(); kpStop(); } });
+
+// placar estilo transmissão da Kings (canto do campo) + barra de pressão
+const _renderLive0 = renderLive;
+renderLive = function (force) {
+  _renderLive0(force);
+  const M = LIVE; if (!M || !M.status || M.status === "none" || UI.hideLive) return;
+  const pw = document.querySelector("#live .pitchwrap"); if (!pw) return;
+  let bug = document.getElementById("l-bug"); if (!bug) { bug = document.createElement("div"); bug.id = "l-bug"; bug.className = "tvbug"; pw.appendChild(bug); const mo = document.createElement("div"); mo.id = "l-mom"; mo.className = "tvmom"; mo.innerHTML = "<i></i><i></i><b>PRESSÃO</b>"; pw.appendChild(mo); }
+  const ab = n => esc((n || "").replace(/[^A-Za-zÀ-ú0-9 ]/g, "").split(" ").filter(w => w.length > 2 && !/^(fc|ec|sc|clube|the)$/i.test(w))[0] || n || "").slice(0, 3).toUpperCase();
+  const ph = phaseLabel(M), H = M.t[0], A = M.t[1];
+  const cr = T => crestSVG(S && S.managers[T.mi] ? tcrest(S.managers[T.mi]) : null, 22);
+  const sig = [M.score, M.so, Math.floor(M.min * 4), ph.t, M.status, H.dobLeft > 0, A.dobLeft > 0].join("|");
+  if (bug.dataset.sig === sig) return; bug.dataset.sig = sig;
+  const mm = Math.floor(M.min), ss = Math.floor((M.min - mm) * 60);
+  bug.innerHTML = `<div class="tb-l">${CROWN}</div><div class="tb-t" style="--c:${H.color}"><span>${cr(H)}</span><b>${ab(H.name)}</b>${H.dobLeft > 0 ? "<em>x2</em>" : ""}</div><div class="tb-s num">${M.score[0]}<i>-</i>${M.score[1]}</div><div class="tb-t r" style="--c:${A.color}">${A.dobLeft > 0 ? "<em>x2</em>" : ""}<b>${ab(A.name)}</b><span>${cr(A)}</span></div>
+    <div class="tb-c num">${M.status === "done" ? "FIM" : M.phase === "so" ? `SO ${M.so ? M.so[0] + "-" + M.so[1] : ""}` : mm >= 36 ? "36'+" : `${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}`}</div>${ph.t ? `<div class="tb-p ${ph.k}">${esc(ph.t)}</div>` : ""}`;
+};
+// pressão: quem está com a bola no campo de ataque empurra a barra
+setInterval(() => { const M = LIVE, el = document.getElementById("l-mom"); if (!M || !el || M.status !== "playing") return; const att = M.ball.t === 0 ? M.ball.x : -M.ball.x; LV.mom = (LV.mom || 0) + (att * 1.2 - (LV.mom || 0)) * 0.08; const v = Math.max(-1, Math.min(1, LV.mom)); const [a, b] = el.querySelectorAll("i"); a.style.background = M.t[0].color; b.style.background = M.t[1].color; a.style.width = (50 + v * 45) + "%"; b.style.width = (50 - v * 45) + "%"; }, 200);
+// depois que os dois tiram: quem ainda não viu a própria carta vê agora (a do rival continua escondida)
+function postReveal(M) {
+  if (M.status !== "playing" || !M.t[0].cards.length || M.min > 1) return false;
+  const seen = LV.revSeen && LV.revSeen.fid === M.fid ? LV.revSeen : (LV.revSeen = { fid: M.fid, t: {} });
+  const mine = myTeams(M).filter(ti => !seen.t[ti]);
+  if (LV.postRev && LV.postRev.fid === M.fid) { if (performance.now() < LV.postRev.until) return true; return false; }
+  if (!mine.length) return false;
+  const ti = mine[mine.length - 1]; seen.t[ti] = 1; const T = M.t[ti], mod = kmod();
+  LV.postRev = { fid: M.fid, until: performance.now() + 4200 };
+  mod.dataset.k = "rev"; mod.dataset.sig = ""; mod.classList.add("on");
+  mod.innerHTML = `<div class="kbox-wrap"><div class="krev"><div class="krl">SUA CARTA SECRETA${T.cards.length > 1 ? "S" : ""} · ${esc(T.name)}</div><div class="krc">${T.cards.map((c, j) => kcardHTML(c.k, { w: 190, cls: "tilt reveal", attr: `style="--d:${j * 0.25}s"` })).join("")}</div>
+    <div class="muted" style="font-size:13.5px;max-width:460px">${esc(CARDS[T.cards[0].k].desc)}</div><div class="muted" style="font-size:12px">Use entre 5' e 17' ou entre 23' e 36'. O rival só vê o verso.</div><button class="btn gold" data-a="krevok">Bora pro jogo</button></div></div>`;
+  setTimeout(() => { if (LV.postRev && LV.postRev.fid === M.fid) { LV.postRev.until = 0; const m = document.getElementById("kmod"); if (m && m.dataset.k === "rev") kmodClose(); renderPrompt(true); } }, 4300);
+  return true;
+}
+// prompt: a caixa, o pênalti e o shootout abrem em tela grande; o resto continua no painel
+const _renderPrompt0 = renderPrompt;
+renderPrompt = function (force) {
+  const M = LIVE, p = M && M.status === "playing" ? M.pending : null;
+  if (!p || !["draw", "pen", "so"].includes(p.k)) {
+    if (M && postReveal(M)) return _renderPrompt0(force);
+    const m = document.getElementById("kmod"); if (m && m.dataset.k) kmodClose(); return _renderPrompt0(force); }
+  if (p.k === "draw") { $("#l-prompt").innerHTML = ""; return boxUI(M); }
+  const need = chooser(M), mine = myTeams(M), mn = need.filter(n => mine.includes(n.team));
+  const n = mn[0];
+  const gateNeeded = n && NET.mode === "local" && mine.length > 1, gkey = n ? `${M.seq}-${n.team}-${n.f}` : "";
+  if (!n || (gateNeeded && UI.gate !== gkey)) { const m = document.getElementById("kmod"); if (m && m.dataset.k) kmodClose(); return _renderPrompt0(force); }
+  $("#l-prompt").innerHTML = `<div class="prompt"><p class="muted" style="margin:0">Sua jogada está aberta na tela.</p></div>`;
+  if (p.k === "pen") penUI(M, n); else soUI(M, n);
+};
+function keeperSVG(T) { const k = teamKits(LIVE, true)[LIVE.t.indexOf(T)] || {}, c = k.c2 && k.c2 !== "#111111" ? k.c2 : "#39d98a";
+  return `<svg viewBox="0 0 100 120" aria-hidden="true"><g stroke="#0006" stroke-width="1.5"><path d="M18 36 L4 14" stroke="${c}" stroke-width="11" stroke-linecap="round"/><path d="M82 36 L96 14" stroke="${c}" stroke-width="11" stroke-linecap="round"/><circle cx="4" cy="12" r="8" fill="#f4f4f4"/><circle cx="96" cy="12" r="8" fill="#f4f4f4"/>
+    <path d="M26 30 Q50 22 74 30 L72 72 L28 72 Z" fill="${c}"/><path d="M28 72 h44 v14 h-44z" fill="#151820"/><path d="M33 86 l-3 28 h10 l4-28z M67 86 l3 28 h-10 l-4-28z" fill="${c}" opacity=".85"/><circle cx="50" cy="17" r="11" fill="#d8a57a"/><path d="M39 14 q11-12 22 0" fill="#2a1d14"/></g></svg>`; }
+/* ---------- animações novas: carta revelada, pênalti e shootout ---------- */
+const _playNext0 = playNext;
+playNext = function () {
+  const e = LV.queue[0], M = LIVE;
+  if (!e || !M || !["card", "penres", "so", "sores", "draw"].includes(e.type)) return _playNext0();
+  LV.queue.shift(); LV.playing = true;
+  const ov = $("#ovl"), col = e.team >= 0 ? M.t[e.team].color : "#f5c542";
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let dur = 1600, after = null;
+  const fin = () => { ov.innerHTML = ""; setTimeout(playNext, 120); };
+  if (e.type === "draw") { if (!myTeams(M).length) { setTimeout(playNext, 10); return; } ov.innerHTML = `<div class="ov ov-kdraw" style="--c:${col}">${kcardHTML("CUR", { w: 90, flip: true, cls: "slide" })}<div class="who">${esc(M.t[e.team].name)} tirou a carta</div></div>`; dur = 1100; }
+  else if (e.type === "card") {
+    const key = e.card, T = M.t[e.team], side = e.team === 0 ? "l" : "r";
+    ov.innerHTML = `<div class="ov ov-kcard s-${side}" style="--c:${col}"><div class="rays"></div>
+      <div class="kcpair">${e.stolen ? kcardHTML(e.stolen, { w: 150, flip: true, cls: "fly stolen" }) : ""}${kcardHTML(key, { w: 190, flip: true, cls: "fly main" })}</div>
+      <div class="kcl"><small>${esc(T.name)}${e.stolen ? " usa o Coringa" : " ativou a carta"}</small><b>${esc(CARDS[e.stolen || key].name)}</b>${e.stolen ? `<span class="stamp">ROUBADA!</span>` : ""}</div></div>`;
+    setTimeout(() => ov.querySelectorAll(".kc.main").forEach(c => c.classList.remove("flipped")), reduce ? 50 : 650);
+    if (e.stolen) setTimeout(() => ov.querySelectorAll(".kc.stolen").forEach(c => { c.classList.remove("flipped"); c.classList.add("go"); }), 1400);
+    if (typeof tvLower === "function") setTimeout(() => tvLower({ tag: "🃏 CARTA", min: minLabel(M), txt: CARDS[e.stolen || key].name, sub: `${T.name} · ${KC_SHORT[e.stolen || key] || ""}`, c: col }), 900);
+    dur = e.stolen ? 3400 : 2700;
+  } else if (e.type === "penres") {
+    const zx = [17, 50, 83][e.shot % 3], zy = e.shot < 3 ? 30 : 70, dx = [20, 50, 80][e.dive], pw = e.pow == null ? 70 : e.pow;
+    const res = e.res === "gol" ? "GOL!" : e.res === "defesa" ? "DEFENDEU!" : "PRA FORA!";
+    const bt = (0.75 - pw / 100 * 0.5).toFixed(2), sh = e.pid ? P(e.pid) : null, keeperDelay = e.wait ? +bt * 1000 * 0.55 : 0;
+    ov.innerHTML = `<div class="ov ov-pen2" style="--c:${col}"><div class="pg"><div class="net"></div><div class="post"></div><div class="keeper2" id="kp2">${keeperSVG(M.t[1 - e.team])}</div><div class="pball2" id="pb2" style="transition-duration:${bt}s"></div></div>
+      <div class="pinfo">${sh ? faceHTML(sh.id, "sm") : ""}<span>${e.pres ? "Presidente" : sh ? esc(shortName(sh.n)) : ""} · ${ZN[e.shot]} · força ${pw}${pw > 94 ? " (demais)" : pw >= 62 && pw <= 88 ? " (no ponto)" : pw < 40 ? " (fraca)" : ""}</span><span>goleiro ${e.wait ? "esperou a batida" : "pulou antes"} ${DV[e.dive]}</span></div>
+      <div class="who res-${e.res}" id="pres2">${res}</div></div>`;
+    setTimeout(() => {
+      const k = $("#kp2"), b = $("#pb2"); if (!b) return;
+      b.style.left = (e.res === "fora" ? zx + (zx < 50 ? -15 : zx > 50 ? 15 : 0) : zx) + "%"; b.style.top = (e.res === "fora" ? -14 : zy) + "%"; b.style.transform = "translate(-50%,-50%) scale(.55)";
+      setTimeout(() => { if (k) { k.style.left = (e.res === "defesa" ? zx : dx) + "%"; k.classList.add(e.dive === 1 && e.res !== "defesa" ? "stay" : (e.res === "defesa" ? zx : dx) < 50 ? "dl" : (e.res === "defesa" ? zx : dx) > 50 ? "dr" : "stay"); if (e.res === "defesa" && zy < 50) k.classList.add("hi"); } }, keeperDelay);
+    }, 250);
+    dur = 2900;
+  } else {
+    const at = e.team, merged = soTrack(e.att || [], e.gk || []);
+    LV.soRes = { team: at, ok: e.ok, pid: e.pid };
+    const sh = e.pid ? P(e.pid) : null;
+    ov.innerHTML = `<div class="ov ov-so2" style="--c:${col}"><div class="sohd">${sh ? faceHTML(sh.id, "sm") : ""}<b>${sh ? esc(shortName(sh.n)) : ""}</b><span>shootout${e.so ? ` · ${e.so[0]}-${e.so[1]}` : ""}</span></div><div class="socv big"><canvas id="socv" width="420" height="300"></canvas></div><div class="who" id="sores2"></div></div>`;
+    const end = Math.min(5, (merged.shot ? merged.shot.t + 0.6 : merged.tackled !== false ? merged.tackled + 0.5 : 5)), t0 = performance.now(), spd = reduce ? 4 : 1;
+    const saveSo = LV.so; LV.so = null;
+    const loop = ts => { const t = Math.min(end, (ts - t0) / 1000 * spd); soDraw(t, { fr: merged.fr.filter(q => q.t <= t + 1e-6), shot: merged.shot }); if (t < end) requestAnimationFrame(loop); else { const r = $("#sores2"); if (r) { r.innerHTML = `${e.ok ? "GOL!" : "DEFENDEU!"}<small>${esc(e.why || "")}</small>`; r.className = "who " + (e.ok ? "res-gol" : "res-defesa"); } if (e.ok) burst(at, col); } };
+    requestAnimationFrame(loop); LV.so = saveSo;
+    dur = end / spd * 1000 + 1700;
+  }
+  if (reduce) dur = Math.min(dur, 1600);
+  setTimeout(fin, dur);
+};
+/* ==== /KLV2 ==== */
 /* ==== SHOWG: ganchos do jogo para o SHOW ==== */
 function vezTxt() {
   if (!S || S.phase !== "draft" || !S.draft || typeof draftPicker !== "function") return null;
@@ -688,56 +1050,56 @@ document.addEventListener("click", e => {
   if (a === "sharedl" && SHOW.card) { const l = document.createElement("a"); l.href = URL.createObjectURL(SHOW.card.blob); l.download = SHOW.card.name; document.body.appendChild(l); l.click(); l.remove(); }
   if (a === "sharego" && SHOW.card) { const f = new File([SHOW.card.blob], SHOW.card.name, { type: "image/png" }); navigator.share({ files: [f], title: SHOW.card.title, text: SHOW.card.text }).catch(() => { }); }
 }, true);
-function svgImg(svg) {
+function shSvgImg(svg) {
   return new Promise(res => {
     if (!svg) return res(null); let x = String(svg).trim(); if (!/xmlns=/.test(x)) x = x.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
     const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(x);
   });
 }
-function cssv(n, d) { const v = getComputedStyle(document.documentElement).getPropertyValue(n).trim(); return v || d; }
+function shCssv(n, d) { const v = getComputedStyle(document.documentElement).getPropertyValue(n).trim(); return v || d; }
 async function shareCard() {
   let D; try { D = typeof shareData === "function" ? shareData() : null; } catch (e) { D = null; }
   if (!D) return;
   const W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const c = cv.getContext("2d");
-  const paper = cssv("--paper", "#0c0d10"), panel = cssv("--panel", "#14161c"), ink = cssv("--ink", "#f4f1ea"), acc = cssv("--acc", "#f7c948"), acc2 = cssv("--acc2", "#3fa9f5");
-  const disp = cssv("--display", "Anton, sans-serif"), body = cssv("--body", "Archivo, sans-serif");
+  const paper = shCssv("--paper", "#0c0d10"), panel = shCssv("--panel", "#14161c"), ink = shCssv("--ink", "#f4f1ea"), acc = shCssv("--acc", "#f7c948"), acc2 = shCssv("--acc2", "#3fa9f5");
+  const disp = shCssv("--display", "Anton, sans-serif"), body = shCssv("--body", "Archivo, sans-serif");
   try { await Promise.all([document.fonts.load(`90px ${disp}`), document.fonts.load(`700 30px ${body}`)]); } catch (e) { }
   const light = document.documentElement.classList.contains("light");
   // fundo: cor do tema, dois focos de luz, listras e granulado
   c.fillStyle = paper; c.fillRect(0, 0, W, H);
-  const g1 = c.createRadialGradient(140, 120, 0, 140, 120, 760); g1.addColorStop(0, al(c, acc, .33)); g1.addColorStop(1, "transparent"); c.fillStyle = g1; c.fillRect(0, 0, W, H);
-  const g2 = c.createRadialGradient(W - 80, H - 200, 0, W - 80, H - 200, 700); g2.addColorStop(0, al(c, acc2, .27)); g2.addColorStop(1, "transparent"); c.fillStyle = g2; c.fillRect(0, 0, W, H);
+  const g1 = c.createRadialGradient(140, 120, 0, 140, 120, 760); g1.addColorStop(0, shAl(c, acc, .33)); g1.addColorStop(1, "transparent"); c.fillStyle = g1; c.fillRect(0, 0, W, H);
+  const g2 = c.createRadialGradient(W - 80, H - 200, 0, W - 80, H - 200, 700); g2.addColorStop(0, shAl(c, acc2, .27)); g2.addColorStop(1, "transparent"); c.fillStyle = g2; c.fillRect(0, 0, W, H);
   c.save(); c.globalAlpha = light ? .05 : .04; c.fillStyle = ink; for (let x = -H; x < W; x += 46) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x + 22, 0); c.lineTo(x + 22 + H, H); c.lineTo(x + H, H); c.fill(); } c.restore();
   c.save(); for (let i = 0; i < 9000; i++) { c.globalAlpha = Math.random() * .06; c.fillStyle = Math.random() < .5 ? "#000" : "#fff"; c.fillRect(Math.random() * W, Math.random() * H, 2, 2); } c.restore();
   // moldura
-  c.strokeStyle = acc; c.lineWidth = 6; c.globalAlpha = .9; rr(c, 30, 30, W - 60, H - 60, 34); c.stroke(); c.globalAlpha = 1;
+  c.strokeStyle = acc; c.lineWidth = 6; c.globalAlpha = .9; shRR(c, 30, 30, W - 60, H - 60, 34); c.stroke(); c.globalAlpha = 1;
   // logo
-  const logo = await svgImg(D.logo); if (logo) { const lw = 430, lh = lw * (logo.height / logo.width || .48); c.drawImage(logo, (W - lw) / 2, 58, lw, lh); }
+  const logo = await shSvgImg(D.logo); if (logo) { const lw = 430, lh = lw * (logo.height / logo.width || .48); c.drawImage(logo, (W - lw) / 2, 58, lw, lh); }
   // faixa
   let y = 300; c.font = `800 24px ${body}`; c.textAlign = "center"; const band = `RESULTADO FINAL  ·  ${new Date().toLocaleDateString("pt-BR")}${D.mode ? "  ·  " + D.mode.toUpperCase() : ""}`; const bw = c.measureText(band).width + 60;
-  c.fillStyle = acc; rr(c, (W - bw) / 2, y - 34, bw, 50, 25); c.fill(); c.fillStyle = cssv("--on-acc", "#111"); c.fillText(band, W / 2, y);
+  c.fillStyle = acc; shRR(c, (W - bw) / 2, y - 34, bw, 50, 25); c.fill(); c.fillStyle = shCssv("--on-acc", "#111"); c.fillText(band, W / 2, y);
   // troféu com a camisa do campeão
-  y = 360; trophy(c, W / 2, y, 1.65); const av = await svgImg(D.winner && D.winner.av);
+  y = 360; shTrophy(c, W / 2, y, 1.65); const av = await shSvgImg(D.winner && D.winner.av);
   c.save(); c.beginPath(); c.arc(W / 2, y + 92, 58, 0, Math.PI * 2); c.fillStyle = "#fffbea"; c.fill(); c.lineWidth = 6; c.strokeStyle = "#c8901a"; c.stroke(); c.clip(); if (av) c.drawImage(av, W / 2 - 50, y + 42, 100, 100); c.restore();
   // nome do campeão
-  y = 700; c.fillStyle = ink; c.font = `400 ${fit(c, D.winner.name.toUpperCase(), disp, 120, W - 160)}px ${disp}`; c.fillText(D.winner.name.toUpperCase(), W / 2, y);
-  c.font = `600 30px ${body}`; c.globalAlpha = .85; wrap(c, D.reason || "", W / 2, y + 56, W - 200, 38, 2); c.globalAlpha = 1;
+  y = 700; c.fillStyle = ink; c.font = `400 ${shFit(c, D.winner.name.toUpperCase(), disp, 120, W - 160)}px ${disp}`; c.fillText(D.winner.name.toUpperCase(), W / 2, y);
+  c.font = `600 30px ${body}`; c.globalAlpha = .85; shWrap(c, D.reason || "", W / 2, y + 56, W - 200, 38, 2); c.globalAlpha = 1;
   // classificação
   y = 820; const rows = (D.rows || []).slice(0, 6), mx = Math.max(1, ...rows.map(r => +r.v || 0));
-  c.fillStyle = light ? "rgba(255,255,255,.75)" : "rgba(0,0,0,.35)"; rr(c, 80, y, W - 160, 70 + rows.length * 66, 26); c.fill();
+  c.fillStyle = light ? "rgba(255,255,255,.75)" : "rgba(0,0,0,.35)"; shRR(c, 80, y, W - 160, 70 + rows.length * 66, 26); c.fill();
   c.textAlign = "left"; c.font = `800 22px ${body}`; c.fillStyle = acc; c.fillText((D.unit ? "CLASSIFICAÇÃO · " + D.unit : "CLASSIFICAÇÃO").toUpperCase(), 116, y + 46);
   for (let i = 0; i < rows.length; i++) {
     const r = rows[i], ry = y + 74 + i * 66;
     c.font = `400 40px ${disp}`; c.fillStyle = i === 0 ? acc : ink; c.textAlign = "center"; c.fillText(String(i + 1), 132, ry + 38); c.textAlign = "left";
-    const im = await svgImg(r.av); if (im) c.drawImage(im, 166, ry, 50, 50);
-    c.font = `700 30px ${body}`; c.fillStyle = ink; c.fillText(clip(c, r.name, 330), 232, ry + 36);
-    const bx = 580, bw2 = 250, frac = Math.max(.04, (+r.v || 0) / mx); c.fillStyle = light ? "rgba(0,0,0,.08)" : "rgba(255,255,255,.08)"; rr(c, bx, ry + 14, bw2, 22, 11); c.fill(); c.fillStyle = r.color || acc; rr(c, bx, ry + 14, bw2 * frac, 22, 11); c.fill();
+    const im = await shSvgImg(r.av); if (im) c.drawImage(im, 166, ry, 50, 50);
+    c.font = `700 30px ${body}`; c.fillStyle = ink; c.fillText(shClip(c, r.name, 330), 232, ry + 36);
+    const bx = 580, bw2 = 250, frac = Math.max(.04, (+r.v || 0) / mx); c.fillStyle = light ? "rgba(0,0,0,.08)" : "rgba(255,255,255,.08)"; shRR(c, bx, ry + 14, bw2, 22, 11); c.fill(); c.fillStyle = r.color || acc; shRR(c, bx, ry + 14, bw2 * frac, 22, 11); c.fill();
     c.font = `400 34px ${disp}`; c.fillStyle = ink; c.textAlign = "right"; c.fillText(r.label != null ? String(r.label) : String(r.v), W - 116, ry + 38); c.textAlign = "left";
   }
   // gráfico da partida, ocupando o espaço que sobra
   const top = y + 70 + rows.length * 66 + 28, bot = H - 120, tl = D.tl;
   if (tl && tl.length > 1 && bot - top > 170 && typeof S !== "undefined" && S) {
-    c.fillStyle = light ? "rgba(255,255,255,.75)" : "rgba(0,0,0,.35)"; rr(c, 80, top, W - 160, bot - top, 26); c.fill();
+    c.fillStyle = light ? "rgba(255,255,255,.75)" : "rgba(0,0,0,.35)"; shRR(c, 80, top, W - 160, bot - top, 26); c.fill();
     c.textAlign = "left"; c.font = `800 22px ${body}`; c.fillStyle = acc; c.fillText("COMO FOI A PARTIDA", 116, top + 44);
     const L = 120, R = W - 120, T = top + 70, B = bot - 36, n = tl.length; let m2 = 1; tl.forEach(r => Object.values(r).forEach(v => m2 = Math.max(m2, v || 0)));
     c.strokeStyle = light ? "rgba(0,0,0,.08)" : "rgba(255,255,255,.08)"; c.lineWidth = 2; for (let k = 0; k <= 3; k++) { const yy = T + (B - T) * k / 3; c.beginPath(); c.moveTo(L, yy); c.lineTo(R, yy); c.stroke(); }
@@ -754,12 +1116,12 @@ async function shareCard() {
   const m = document.createElement("div"); m.className = "sharem"; m.innerHTML = `<div class="sharebox"><img src="${url}" alt="Resultado"><div class="row">${canShare ? `<button class="btn gold big" data-a="sharego">Compartilhar</button>` : ""}<button class="btn ${canShare ? "" : "gold big"}" data-a="sharedl">Baixar a imagem</button><button class="btn ghost" data-a="shareclose">Fechar</button></div></div>`;
   m.addEventListener("click", ev => { if (ev.target === m) m.remove(); }); document.body.appendChild(m);
 }
-function al(c, col, a) { c.fillStyle = "#000"; c.fillStyle = col; const v = c.fillStyle; if (v[0] === "#") { const n = parseInt(v.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; } return v.replace(/rgba?\(([^)]*?)(,\s*[\d.]+)?\)/, (m, x) => `rgba(${x.split(",").slice(0, 3).join(",")},${a})`); }
-function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
-function fit(c, t, f, max, w) { let s = max; c.font = `400 ${s}px ${f}`; while (s > 40 && c.measureText(t).width > w) { s -= 4; c.font = `400 ${s}px ${f}`; } return s; }
-function clip(c, t, w) { t = String(t || ""); if (c.measureText(t).width <= w) return t; while (t.length > 1 && c.measureText(t + "…").width > w) t = t.slice(0, -1); return t + "…"; }
-function wrap(c, t, x, y, w, lh, max) { const ws = String(t).split(" "); let line = "", n = 0; for (let i = 0; i < ws.length; i++) { const tt = line ? line + " " + ws[i] : ws[i]; if (c.measureText(tt).width > w && line) { c.fillText(n === max - 1 ? clip(c, line + " " + ws.slice(i).join(" "), w) : line, x, y + n * lh); n++; line = ws[i]; if (n >= max) return; } else line = tt; } if (line && n < max) c.fillText(line, x, y + n * lh); }
-function trophy(c, x, y, s) {
+function shAl(c, col, a) { c.fillStyle = "#000"; c.fillStyle = col; const v = c.fillStyle; if (v[0] === "#") { const n = parseInt(v.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; } return v.replace(/rgba?\(([^)]*?)(,\s*[\d.]+)?\)/, (m, x) => `rgba(${x.split(",").slice(0, 3).join(",")},${a})`); }
+function shRR(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function shFit(c, t, f, max, w) { let s = max; c.font = `400 ${s}px ${f}`; while (s > 40 && c.measureText(t).width > w) { s -= 4; c.font = `400 ${s}px ${f}`; } return s; }
+function shClip(c, t, w) { t = String(t || ""); if (c.measureText(t).width <= w) return t; while (t.length > 1 && c.measureText(t + "…").width > w) t = t.slice(0, -1); return t + "…"; }
+function shWrap(c, t, x, y, w, lh, max) { const ws = String(t).split(" "); let line = "", n = 0; for (let i = 0; i < ws.length; i++) { const tt = line ? line + " " + ws[i] : ws[i]; if (c.measureText(tt).width > w && line) { c.fillText(n === max - 1 ? shClip(c, line + " " + ws.slice(i).join(" "), w) : line, x, y + n * lh); n++; line = ws[i]; if (n >= max) return; } else line = tt; } if (line && n < max) c.fillText(line, x, y + n * lh); }
+function shTrophy(c, x, y, s) {
   c.save(); c.translate(x - 50 * s, y - 10 * s); c.scale(s, s);
   const g = c.createLinearGradient(0, 0, 100, 120); g.addColorStop(0, "#fff3b0"); g.addColorStop(.35, "#f7c948"); g.addColorStop(.7, "#c8901a"); g.addColorStop(1, "#8a6410");
   c.shadowColor = "rgba(0,0,0,.45)"; c.shadowBlur = 24; c.shadowOffsetY = 10;
@@ -769,7 +1131,7 @@ function trophy(c, x, y, s) {
   c.beginPath(); c.moveTo(24, 16); c.lineTo(12, 16); c.bezierCurveTo(10, 34, 18, 44, 28, 46); c.stroke();
   c.beginPath(); c.moveTo(76, 16); c.lineTo(88, 16); c.bezierCurveTo(90, 34, 82, 44, 72, 46); c.stroke();
   c.beginPath(); c.moveTo(45, 72); c.lineTo(55, 72); c.lineTo(57, 92); c.lineTo(43, 92); c.closePath(); c.fill();
-  rr(c, 32, 91, 36, 8, 2); c.fill(); rr(c, 26, 99, 48, 17, 3); c.fill();
+  shRR(c, 32, 91, 36, 8, 2); c.fill(); shRR(c, 26, 99, 48, 17, 3); c.fill();
   c.strokeStyle = "rgba(255,255,255,.55)"; c.lineWidth = 3; c.lineCap = "round"; c.beginPath(); c.moveTo(32, 14); c.bezierCurveTo(32, 40, 38, 56, 46, 64); c.stroke();
   c.restore();
 }

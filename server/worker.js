@@ -21,7 +21,7 @@ const CARDS = {
   CUR: { name: "Coringa", desc: "Vira qualquer outra carta à sua escolha, ou rouba a carta do rival." }
 };
 const CARD_KEYS = Object.keys(CARDS);
-const CARD_DRAW = ["DOB", "DOB", "SUS", "SO", "SO", "STAR", "STAR", "PEN", "REV", "CUR"]; // baralho oficial de 10 cartas
+const CARD_DRAW = ["DOB", "DOB", "SUS", "SUS", "SO", "SO", "STAR", "STAR", "PEN", "PEN", "REV", "REV", "CUR"]; // caixa: duas de cada carta e um Coringa só
 const STRATS = { cedo: "Usar cedo (5' a 12')", tarde: "Guardar pro 2º tempo (24' a 33')", perdendo: "Usar quando estiver perdendo" };
 const FORMS = {
   "2-3-1": ["DEF", "DEF", "MEI", "MEI", "MEI", "ATA"],
@@ -1245,12 +1245,15 @@ function newMatch(S, f) {
     const pres = m.pres && STAFF_BY_ID[m.pres] ? STAFF_BY_ID[m.pres] : null;
     const coach = m.coach && STAFF_BY_ID[m.coach] ? STAFF_BY_ID[m.coach] : null;
     return { mi, side, name: m.team, pres: pres ? pres.n : m.name, presPen: pres ? pres.pen : 60, unh: unhappyMap(S, mi), coach: coach ? { n: coach.n, form: coach.form, style: coach.style, r: coach.r } : null, color: m.color, kit: m.kit || null, kit2: m.kit2 || awayKit(m.kit), crest: m.crest || null, champ: m.champ || null, cpu: isBot(S, mi), bot: !!m.cpu, strat: Object.assign({}, m.strat), tac,
-      cards: Array.from({ length: nCards }, () => ({ k: pick(CARD_DRAW), used: false })), ppUsed: false, dobLeft: 0, star: null, out: [], banned: [], yc: {}, cardsY: 0, cardsR: 0, goals: {}, shots: 0, saves: 0, field: [], gkOut: false,
+      cards: [], nCards, ppUsed: false, dobLeft: 0, star: null, out: [], banned: [], yc: {}, cardsY: 0, cardsR: 0, goals: {}, shots: 0, saves: 0, field: [], gkOut: false,
       autoSub: isBot(S, mi) ? true : tac.autoSub !== false, gkMode: isBot(S, mi) ? "auto" : (tac.gkMode || "auto"), subs: 0 };
   };
   const M = { injMul: { normal: 1, poucas: 0.4, nao: 0 }[(S.settings && S.settings.inj) || "normal"], fid: f.id, stage: f.stage, round: f.round, t: [mk(f.h, 0), mk(f.a, 1)], min: 0, score: [0, 0], phase: "esc", nOut: 1, dice: null,
     ev: [], pending: null, status: "playing", ball: { t: 0, x: 0.5, y: 0.5 }, so: null, soRound: 0, soTurn: 0, target: null, w: null, hold: 0, seq: 0, sta: {}, mbStep: -1 };
-  M.t.forEach(T => { T.card = T.cards[0].k; T.cardUsed = false; });
+  M.t.forEach(T => { T.card = null; T.cardUsed = false; });
+  // antes do apito: cada técnico tira a carta secreta da caixa, às cegas (igual na Kings)
+  M.pending = { k: "draw", box: shuffle(CARD_DRAW.slice()), picks: [[], []], need: M.t.map(T => T.nCards || 1), until: Date.now() + 30000 };
+  M.penLog = []; M.soLog = [];
   updateField(M);
   ev(M, "phase", -1, "Bola rolando! ESCALONADO: começa 1x1.", { ph: "esc", n: 1 });
   return M;
@@ -1365,7 +1368,7 @@ function scoreGoal(M, ti, scorer, kind, assist, forceV) {
 function freeCard(T) { return T.cards.findIndex(c => !c.used); }
 function canActCard(M, ti) { const T = M.t[ti]; return M.status === "playing" && !M.pending && freeCard(T) >= 0 && M.phase === "full" && inWindow(M.min); }
 function canActPP(M, ti) { const T = M.t[ti]; return M.status === "playing" && !M.pending && !T.ppUsed && M.phase === "full" && inWindow(M.min); }
-function syncCard(T) { const f = freeCard(T); T.card = f >= 0 ? T.cards[f].k : T.cards[T.cards.length - 1].k; T.cardUsed = f < 0; }
+function syncCard(T) { if (!T.cards.length) { T.card = null; T.cardUsed = false; return; } const f = freeCard(T); T.card = f >= 0 ? T.cards[f].k : T.cards[T.cards.length - 1].k; T.cardUsed = f < 0; }
 function activateCard(M, ti, now, idx) {
   if (!canActCard(M, ti)) return false;
   const T = M.t[ti];
@@ -1388,11 +1391,11 @@ function startCard(M, ti, key, now) {
   const T = M.t[ti], O = M.t[1 - ti];
   if (key === "PEN") {
     const sh = bestShooter(M, ti);
-    M.pending = { k: "pen", team: ti, shooter: sh, pres: false, shot: null, dive: null, until: now + 12000 };
+    M.pending = { k: "pen", team: ti, shooter: sh, pres: false, shot: null, dive: null, until: now + 30000 };
     ev(M, "info", ti, `Pênalti para ${T.name}! ${P(sh).n} na bola.`);
   } else if (key === "SO") {
     const sh = bestShooter(M, ti);
-    M.pending = { k: "so", team: ti, shooter: sh, att: null, gk: null, until: now + 12000, card: true };
+    M.pending = { k: "so", team: ti, shooter: sh, att: null, gk: null, until: now + 40000, card: true };
     ev(M, "info", ti, `Shootout para ${T.name}! ${P(sh).n} parte do meio-campo.`);
   } else if (key === "DOB") {
     T.dobLeft = 4;
@@ -1422,7 +1425,7 @@ function resolvePick(M, now) {
     O.out.push({ id: p.val, until: M.min + 4, why: "sus" }); updateField(M);
     ev(M, "info", ti, `SUSPENSÃO! ${P(p.val).n} (${O.name}) fica 4 minutos fora. ${O.name} joga com um a menos.`, { exc: p.val });
   } else if (p.f === "rev") {
-    M.pending = { k: "pen", team: 1 - ti, shooter: p.val, pres: false, rev: ti, shot: null, dive: null, until: now + 12000 };
+    M.pending = { k: "pen", team: 1 - ti, shooter: p.val, pres: false, rev: ti, shot: null, dive: null, until: now + 30000 };
     ev(M, "info", ti, `PÊNALTI REVERSO! ${P(p.val).n} (${O.name}) tem que bater. Se errar, é gol do ${T.name}!`);
   } else if (p.f === "cur") {
     if (p.val === "ROUBAR") {
@@ -1455,28 +1458,44 @@ function activatePP(M, ti, now) {
   if (!canActPP(M, ti)) return false;
   const T = M.t[ti]; T.ppUsed = true;
   ev(M, "pp", ti, `PÊNALTI DO PRESIDENTE! ${T.pres} vai pra bola...`);
-  M.pending = { k: "pen", team: ti, shooter: null, pres: true, shot: null, dive: null, until: now + 12000 };
+  M.pending = { k: "pen", team: ti, shooter: null, pres: true, shot: null, dive: null, until: now + 30000 };
   M.hold = 1200;
   return true;
 }
-// zonas do gol: 0..5 = [cima-esq, cima-meio, cima-dir, baixo-esq, baixo-meio, baixo-dir]; mergulho: 0 esq, 1 meio, 2 dir
+// zonas do gol: 0..5 = [cima-esq, cima-meio, cima-dir, baixo-esq, baixo-meio, baixo-dir]
+// batedor: canto + força (a barra que vai e volta; 0 a 100, o ponto bom fica entre 62 e 88)
+// goleiro: lado (0 esq, 1 meio, 2 dir) + pular cedo (0) ou esperar a batida (1)
+function penOdds(zone, pow, dive, wait, skill, gk, pres, presPen) {
+  const col = zone % 3, top = zone < 3, sweet = pow >= 62 && pow <= 88, strong = pow >= 50, weak = pow < 40;
+  let miss = pow > 94 ? (top ? 0.55 : 0.3) : pow > 88 ? (top ? 0.22 : 0.1) : pow < 20 ? 0.25 : top ? 0.07 : 0.02;
+  miss += pres ? 0.12 - (presPen - 40) * 0.003 : -(skill - 75) * 0.003; miss = Math.max(0.01, Math.min(0.7, miss));
+  let save;
+  if (!wait) {
+    if (col !== dive) save = col === 1 && weak ? 0.25 : 0;
+    else save = (top ? (sweet ? 0.22 : 0.45) : (sweet ? 0.45 : col === 1 ? 0.9 : 0.65)) + (weak ? 0.2 : 0);
+  } else {
+    if (col === 1) save = 0.85;
+    else save = (weak ? (top ? 0.4 : 0.6) : strong ? (top ? 0.04 : 0.16) : 0.3) + (col === dive ? 0.1 : 0);
+  }
+  save += (gk - 78) * 0.006 - (pres ? (presPen - 65) * 0.005 : (skill - 75) * 0.004);
+  save = Math.max(0, Math.min(0.97, save));
+  return { miss, save };
+}
 function resolvePen(M) {
   const p = M.pending; const ti = p.team, T = M.t[ti], O = M.t[1 - ti];
-  const col = p.shot % 3, top = p.shot < 3;
+  const zone = Math.floor(p.shot / 1000), pow = p.shot % 1000, dive = Math.floor(p.dive / 10), wait = p.dive % 10;
   const sh = p.shooter ? P(p.shooter) : null;
   const skill = sh ? (sh.pk != null ? sh.pk : sh.at) : 55;
   const g0 = P(O.tac.gk), gk = g0 && g0.gpk != null ? gkRating(O) * 0.4 + g0.gpk * 0.6 : gkRating(O);
+  const od = penOdds(zone, pow, dive, wait, skill, gk, p.pres, T.presPen);
   let res;
-  const missP = (top ? 0.16 : 0.05) + (p.pres ? 0.18 - (T.presPen - 40) * 0.0045 : 0) - (p.pres ? 0 : (skill - 75) * 0.005);
-  if (Math.random() < Math.max(0.02, missP)) res = "fora";
-  else if (col === p.dive) {
-    const saveP = (top ? 0.55 : col === 1 ? 0.85 : 0.75) + (gk - 78) * 0.006 - (p.pres ? (T.presPen - 65) * 0.007 : (skill - 75) * 0.005);
-    res = Math.random() < saveP ? "defesa" : "gol";
-  } else res = "gol";
+  if (Math.random() < od.miss) res = "fora";
+  else res = Math.random() < od.save ? "defesa" : "gol";
   M.pending = null;
+  (M.penLog = M.penLog || []).push({ pid: p.shooter || "pres:" + ti, team: ti, gk: O.tac.gk, zone, pow, dive, wait, res, m: Math.floor(M.min) });
   const gkN = P(O.tac.gk) ? P(O.tac.gk).n : "o goleiro";
-  ev(M, "penres", ti, res === "gol" ? "" : res === "defesa" ? `${gkN} pula no canto certo e DEFENDE!` : `${p.pres ? T.pres : sh.n} manda pra fora!`, { shot: p.shot, dive: p.dive, res, pres: p.pres, rev: p.rev != null });
-  M.hold = 2600;
+  ev(M, "penres", ti, res === "gol" ? "" : res === "defesa" ? `${gkN} ${wait ? "espera a batida e" : "pula no canto certo e"} DEFENDE!` : `${p.pres ? T.pres : sh.n} manda pra fora!`, { shot: zone, pow, dive, wait, res, pres: p.pres, rev: p.rev != null, pid: p.shooter });
+  M.hold = 3200;
   if (p.rev != null) {
     if (res === "gol") ev(M, "info", ti, `${sh.n} converte e salva o ${T.name}. Nada muda.`);
     else { ev(M, "info", p.rev, `${sh.n} errou! Pelo pênalti reverso, o gol é do ${M.t[p.rev].name}!`); scoreGoal(M, p.rev, null, "rev"); }
@@ -1486,26 +1505,80 @@ function resolvePen(M) {
   if (res === "gol") scoreGoal(M, ti, p.pres ? null : sh, p.pres ? "pp" : p.foul ? "penf" : "pen");
   else if (res === "defesa") gkSave(O);
 }
-// shootout: ataque 0 chutar de longe, 1 driblar, 2 cavadinha; goleiro 0 sair no abafa, 1 ficar na linha, 2 fechar o ângulo
-const SO_ATT = ["Chutar de longe", "Driblar o goleiro", "Cavadinha"], SO_GK = ["Sair no abafa", "Ficar na linha", "Fechar o ângulo"];
-const SO_TAB = [[0.78, 0.3, 0.5], [0.5, 0.78, 0.3], [0.3, 0.5, 0.78]];
+// shootout: 5 segundos saindo do meio-campo. O atacante grava a corrida (driblar, chutar num canto, cavadinha)
+// e o goleiro grava a dele (sair do gol, fechar um lado). O jogo junta as duas corridas e vê o que aconteceu.
+const SO_ATT_A = ["dl", "dr", "sl", "sr", "cav"], SO_GK_A = ["out", "l", "r"];
+function soClean(v, f) {
+  if (!Array.isArray(v)) return null; const ok = f === "att" ? SO_ATT_A : SO_GK_A;
+  const out = v.slice(0, 12).map(e => ({ t: Math.round(Math.max(0, Math.min(5, +(e && e.t) || 0)) * 100) / 100, a: String(e && e.a) })).filter(e => ok.includes(e.a));
+  out.sort((x, y) => x.t - y.t); return out;
+}
+function soBotAtt() {
+  const r = Math.random(), tS = 2.6 + Math.random() * 2, side = Math.random() < 0.5 ? "sl" : "sr", out = [];
+  if (r < 0.55) out.push({ t: Math.round((1.4 + Math.random() * 1.4) * 100) / 100, a: Math.random() < 0.5 ? "dl" : "dr" });
+  out.push({ t: Math.round(tS * 100) / 100, a: Math.random() < 0.15 ? "cav" : side }); return out;
+}
+function soBotGk() {
+  const out = []; if (Math.random() < 0.7) out.push({ t: Math.round((0.8 + Math.random() * 2.2) * 100) / 100, a: "out" });
+  if (Math.random() < 0.6) out.push({ t: Math.round((1.5 + Math.random() * 2.5) * 100) / 100, a: Math.random() < 0.5 ? "l" : "r" }); return out.sort((a, b) => a.t - b.t);
+}
+// posições ao longo da corrida (campo: gol em y=0, meio-campo em y=1, x de -1 a 1; traves em x = ±0,3)
+function soTrack(att, gk, upto) {
+  const dt = 0.05, fr = []; let ax = 0, ay = 1, tx = 0, kx = 0, ky = 0.03, out = null, lean = 0, shot = null, beaten = false, lastDrib = -9, tackled = false;
+  for (let t = 0; t <= Math.min(5, upto == null ? 5 : upto) + 1e-6; t += dt) {
+    att.forEach(e => { if (Math.abs(e.t - t) < dt / 2 + 1e-6 && !shot && !tackled) { if (e.a === "dl") { tx = Math.max(-0.8, tx - 0.42); lastDrib = t; } else if (e.a === "dr") { tx = Math.min(0.8, tx + 0.42); lastDrib = t; } else shot = { t, a: e.a, ax, ay, kx, ky, out: out != null, gap: Math.hypot(ax - kx, ay - ky) }; } });
+    gk.forEach(e => { if (Math.abs(e.t - t) < dt / 2 + 1e-6) { if (e.a === "out" && out == null) out = t; else if (e.a === "l") lean = -1; else if (e.a === "r") lean = 1; } });
+    if (!shot && !tackled) { ay = Math.max(0.04, ay - 0.19 * dt); ax += Math.max(-1.3 * dt, Math.min(1.3 * dt, tx - ax)); }
+    if (!beaten) {
+      const wantX = (out != null ? ax * 0.9 : ax * 0.3) + lean * 0.09;
+      kx += Math.max(-0.7 * dt, Math.min(0.7 * dt, wantX - kx));
+      if (out != null && !shot) ky = Math.min(ay - 0.03, ky + 0.3 * dt);
+    }
+    const gap = Math.hypot(ax - kx, ay - ky);
+    if (!shot && !tackled && !beaten && out != null && gap < 0.22 && t - lastDrib < 0.5 && t - lastDrib >= 0) beaten = true;
+    if (!shot && !tackled && !beaten && out != null && gap < 0.07) tackled = t;
+    fr.push({ t: Math.round(t * 100) / 100, ax, ay, kx, ky, beaten });
+  }
+  return { fr, shot, beaten, tackled, out, lean };
+}
+function soOdds(tr, shR, gkR) {
+  const s = tr.shot, d = (shR - gkR) * 0.006;
+  if (tr.tackled !== false && (!s || tr.tackled < s.t)) return { p: 0, why: "o goleiro chega antes e fica com a bola" };
+  if (!s) return { p: 0, why: "o tempo acabou antes do chute" };
+  if (tr.beaten) return { p: Math.max(0.55, 0.92 - s.ay * 0.4 + d), why: "o drible deixou o goleiro no chão" };
+  if (s.a === "cav") {
+    if (s.out && s.gap < 0.32 && s.ky > 0.07) return { p: Math.min(0.92, 0.8 + d), why: "cavadinha por cima do goleiro que saiu" };
+    return { p: Math.max(0.05, 0.14 + d), why: s.ay > 0.5 ? "cavadinha de longe: fácil de pegar" : "o goleiro ficou na linha e pegou a cavadinha" };
+  }
+  const aimX = s.a === "sl" ? -0.24 : 0.24;
+  // distância do goleiro até a linha do chute: quanto mais perto, mais ele fecha o ângulo
+  const vx = aimX - s.ax, vy = 0 - s.ay, L = Math.hypot(vx, vy) || 1, wx = s.kx - s.ax, wy = s.ky - s.ay;
+  const along = (wx * vx + wy * vy) / L, perp = Math.abs(wx * vy - wy * vx) / L;
+  const reach = 0.06 + 0.3 * s.ay + (Math.sign(s.kx) === Math.sign(aimX) && Math.abs(s.kx) > 0.08 ? 0.04 : 0);
+  let save = along > 0 ? 1 / (1 + Math.exp((perp - reach) / 0.03)) : 0;
+  const miss = 0.04 + 0.3 * Math.pow(s.ay, 2);
+  const p = (1 - miss) * (1 - save) + d;
+  return { p: Math.max(0.04, Math.min(0.95, p)), why: save > 0.5 ? "o goleiro fechou o canto" : s.ay > 0.6 ? "chute de muito longe" : "chute no canto" };
+}
 function resolveSO(M) {
   const p = M.pending, ti = p.team, T = M.t[ti], O = M.t[1 - ti];
   const sh = P(p.shooter);
   const g0 = P(O.tac.gk), gkR = g0 && g0.gso != null ? gkRating(O) * 0.4 + g0.gso * 0.6 : gkRating(O);
   const shR = sh ? (sh.dec != null ? sh.at * 0.75 + sh.dec * 0.25 : sh.at) : 60;
-  const pr = Math.max(0.1, Math.min(0.93, SO_TAB[p.att][p.gk] + (shR - gkR) * 0.006));
-  const ok = Math.random() < pr;
+  const tr = soTrack(p.att, p.gk), od = soOdds(tr, shR, gkR);
+  const ok = Math.random() < od.p;
   M.pending = null;
+  (M.soLog = M.soLog || []).push({ pid: p.shooter, team: ti, gk: O.tac.gk, att: p.att, gkp: p.gk, ok, ts: tr.shot ? tr.shot.t : null, a: tr.shot ? tr.shot.a : null, out: tr.out, lean: tr.lean });
   const gkN = P(O.tac.gk) ? P(O.tac.gk).n : "goleiro";
+  const desc = ok ? `${sh.n} marca no shootout (${od.why})!` : `${gkN} para o shootout de ${sh.n}: ${od.why}.`;
   if (p.tb) {
     M.so[ti] += ok ? 1 : 0;
-    ev(M, "so", ti, ok ? `${sh.n} (${SO_ATT[p.att].toLowerCase()}) marca! ${M.so[0]}-${M.so[1]}` : `${gkN} (${SO_GK[p.gk].toLowerCase()}) pega o shootout de ${sh.n}! ${M.so[0]}-${M.so[1]}`, { ok, att: p.att, gk: p.gk, so: M.so.slice() });
-    M.hold = 2200;
+    ev(M, "so", ti, desc + ` ${M.so[0]}-${M.so[1]}`, { ok, att: p.att, gk: p.gk, why: od.why, pid: p.shooter, so: M.so.slice() });
+    M.hold = 6200;
     nextShootout(M);
   } else {
-    ev(M, "sores", ti, ok ? "" : `${gkN} (${SO_GK[p.gk].toLowerCase()}) para o shootout de ${sh.n}!`, { ok, att: p.att, gk: p.gk });
-    M.hold = 2200;
+    ev(M, "sores", ti, ok ? "" : desc, { ok, att: p.att, gk: p.gk, why: od.why, pid: p.shooter });
+    M.hold = 6200;
     if (ok) scoreGoal(M, ti, sh, "so");
   }
 }
@@ -1524,7 +1597,7 @@ function nextShootout(M) {
   const takers = T.tac.order.filter(id => id != null); if (T.tac.pk != null && takers.includes(T.tac.pk)) { takers.splice(takers.indexOf(T.tac.pk), 1); takers.unshift(T.tac.pk); }
   const sh = M.soKicks[ti] === 5 && T.tac.gk != null ? T.tac.gk : (takers[M.soKicks[ti] % takers.length] || T.tac.gk);
   M.soKicks[ti]++;
-  M.pending = { k: "so", team: ti, shooter: sh, att: null, gk: null, until: Date.now() + 12000, tb: true };
+  M.pending = { k: "so", team: ti, shooter: sh, att: null, gk: null, until: Date.now() + 40000, tb: true };
 }
 function endMatch(M, w) {
   M.w = w; M.status = "done"; M.pending = null;
@@ -1538,12 +1611,31 @@ function chooser(M) { // quem precisa escolher agora: [{team, field}]
   if (p.k === "pen") return [{ team: p.team, f: "shot" }, { team: 1 - p.team, f: "dive" }].filter(x => p[x.f] == null);
   if (p.k === "so") return [{ team: p.team, f: "att" }, { team: 1 - p.team, f: "gk" }].filter(x => p[x.f] == null);
   if (p.k === "steal") return p.yes == null ? [{ team: p.team, f: "yes" }] : [];
+  if (p.k === "draw") return [0, 1].filter(ti => p.picks[ti].length < p.need[ti]).map(ti => ({ team: ti, f: "draw" }));
   return [];
 }
-function botChoice(f, M) {
-  if (f === "shot") return pick([3, 5, 3, 5, 0, 2, 4, 1]);
-  if (f === "dive") return pick([0, 2, 0, 2, 1]);
-  if (f === "att" || f === "gk") return rnd(3);
+function drawFree(p) { const used = new Set(p.picks[0].concat(p.picks[1])); return p.box.map((_, i) => i).filter(i => !used.has(i)); }
+function resolveDraw(M, now) {
+  const p = M.pending; M.pending = null;
+  M.t.forEach((T, ti) => { T.cards = p.picks[ti].map(i => ({ k: p.box[i], used: false, slot: i })); syncCard(T); ev(M, "draw", ti, `${T.name} tirou ${T.cards.length > 1 ? T.cards.length + " cartas secretas" : "a carta secreta"} da caixa.`, { slots: p.picks[ti].slice() }); });
+  M.hold = 4200;
+}
+function botChoice(f, M, ti) {
+  const p = M.pending;
+  if (f === "draw") return pick(drawFree(p));
+  if (f === "shot") { // o robô evita o lado para onde o goleiro rival tem pulado
+    const gk = M.t[1 - p.team].tac.gk, dv = (M.penLog || []).filter(x => x.gk === gk).map(x => x.dive);
+    let z = pick([3, 5, 3, 5, 0, 2, 4, 1]); if (dv.length && Math.random() < 0.6) { const last = dv[dv.length - 1]; const cols = [0, 1, 2].filter(c => c !== last); z = (Math.random() < 0.35 ? 0 : 3) + pick(cols); }
+    const sh = p.shooter ? P(p.shooter) : null, sk = sh ? (sh.pk != null ? sh.pk : sh.at) : 60;
+    return z * 1000 + Math.max(15, Math.min(100, Math.round(52 + (sk - 60) * 0.9 + (Math.random() - 0.4) * 50)));
+  }
+  if (f === "dive") { // o robô lê o histórico do batedor
+    const hist = (M.penLog || []).filter(x => x.pid === (p.shooter || "pres:" + p.team)).map(x => x.zone % 3);
+    let d = pick([0, 2, 0, 2, 1]); if (hist.length && Math.random() < 0.55) d = hist[hist.length - 1];
+    return d * 10 + (Math.random() < 0.2 ? 1 : 0);
+  }
+  if (f === "att") return soBotAtt();
+  if (f === "gk") return soBotGk();
   if (f === "yes") { const p = M.pending; return Math.random() < ({ PEN: 0.75, SO: 0.7, DOB: 0.7, STAR: 0.6, SUS: 0.6, REV: 0.5 }[p.card] || 0.5) ? 1 : 0; }
   if (f === "val") {
     const p = M.pending;
@@ -1556,8 +1648,10 @@ function botChoice(f, M) {
 function setChoice(M, ti, f, val) {
   const p = M.pending; if (!p) return false;
   const need = chooser(M).find(x => x.team === ti && x.f === f); if (!need) return false;
-  if (f === "shot" && !(val >= 0 && val <= 5)) return false;
-  if ((f === "dive" || f === "att" || f === "gk") && !(val >= 0 && val <= 2)) return false;
+  if (f === "draw") { const i = +val; if (!drawFree(p).includes(i)) return false; p.picks[ti].push(i); return true; }
+  if (f === "shot") { const v = +val, z = Math.floor(v / 1000), pw = v % 1000; if (!(z >= 0 && z <= 5 && pw >= 0 && pw <= 100)) return false; p.shot = v; return true; }
+  if (f === "dive") { const v = +val, d = Math.floor(v / 10), w = v % 10; if (!(d >= 0 && d <= 2 && (w === 0 || w === 1))) return false; p.dive = v; return true; }
+  if (f === "att" || f === "gk") { const pl = soClean(val, f); if (!pl) return false; p[f] = pl; return true; }
   if (f === "yes") { p.yes = +val ? 1 : 0; return true; }
   if (f === "val") { const v = p.f === "cur" ? String(val) : +val; if (!p.opts.includes(v)) return false; p.val = v; return true; }
   p[f] = val | 0;
@@ -1565,9 +1659,10 @@ function setChoice(M, ti, f, val) {
 }
 function tryResolve(M, now, auto) {
   const p = M.pending; if (!p) return;
-  chooser(M).forEach(c => { if (M.t[c.team].cpu || auto || now > p.until) p[c.f] = botChoice(c.f, M); });
+  let g = 0; while (g++ < 6) { const cs = chooser(M).filter(c => M.t[c.team].cpu || auto || now > p.until); if (!cs.length) break; cs.forEach(c => { const v = botChoice(c.f, M, c.team); if (c.f === "draw") p.picks[c.team].push(v); else p[c.f] = v; }); }
   if (chooser(M).length) return;
-  if (p.k === "steal") resolveSteal(M, now);
+  if (p.k === "draw") resolveDraw(M, now);
+  else if (p.k === "steal") resolveSteal(M, now);
   else if (p.k === "pick") resolvePick(M, now);
   else if (p.k === "pen") resolvePen(M);
   else if (p.k === "so") resolveSO(M);
@@ -1687,7 +1782,7 @@ function fouls(M) {
     const yel = !red && r < 0.13;
     if (M.phase === "mb") { // match ball: sem inferioridade; amarelo dá shootout e vermelho dá pênalti para o rival
       const sh = bestShooter(M, O);
-      if (red) { T.banned.push(id); T.cardsR++; (T.cl = T.cl || []).push([id, "r"]); T.out.push({ id, until: M.min + 99, why: "red", noInf: true }); ev(M, "red", ti, `CARTÃO VERMELHO para ${p.n} no match ball! Ele sai e é PÊNALTI para o ${M.t[O].name}.`, { pid: id }); M.pending = { k: "pen", team: O, shooter: sh, pres: false, foul: true, shot: null, dive: null, until: Date.now() + 12000 }; }
+      if (red) { T.banned.push(id); T.cardsR++; (T.cl = T.cl || []).push([id, "r"]); T.out.push({ id, until: M.min + 99, why: "red", noInf: true }); ev(M, "red", ti, `CARTÃO VERMELHO para ${p.n} no match ball! Ele sai e é PÊNALTI para o ${M.t[O].name}.`, { pid: id }); M.pending = { k: "pen", team: O, shooter: sh, pres: false, foul: true, shot: null, dive: null, until: Date.now() + 30000 }; }
       else if (yel) { T.yc[id] = 1; T.cardsY++; (T.cl = T.cl || []).push([id, "y"]); T.out.push({ id, until: M.min + 2, why: "yel", noInf: true }); ev(M, "yellow", ti, `Cartão amarelo para ${p.n} no match ball: ele é substituído e é SHOOTOUT para o ${M.t[O].name}.`, { pid: id }); M.pending = { k: "so", team: O, shooter: sh, att: null, gk: null, until: Date.now() + 12000, card: true }; }
       else if (oneVsOne(M)) { ev(M, "foul", ti, `Falta de ${p.n} no 1x1: SHOOTOUT para o ${M.t[O].name}!`); M.pending = { k: "so", team: O, shooter: sh, att: null, gk: null, until: Date.now() + 12000, card: true }; }
       else continue;
@@ -1709,7 +1804,7 @@ function fouls(M) {
     const loc = Math.random();
     if (loc < 0.06 && sh) { // dentro da área
       ev(M, "foul", ti, `PÊNALTI! ${p.n} derruba o adversário dentro da área.`);
-      M.pending = { k: "pen", team: O, shooter: sh, pres: false, foul: true, shot: null, dive: null, until: Date.now() + 12000 };
+      M.pending = { k: "pen", team: O, shooter: sh, pres: false, foul: true, shot: null, dive: null, until: Date.now() + 30000 };
       M.hold = 1600; return;
     }
     if (loc < 0.26 && sh) { // falta perigosa: cobrança direta
@@ -2051,7 +2146,7 @@ function applyAction(S, act, actorMi, isHost, now) {
   return false;
 }
 
-if (false) module.exports = { poolP, staffPool, ligasOf, LIGA_NOMES, isBot, autoStars, titlesOf, hallTitle, nextSeason, setPov, freeAgents, isInj, chemistry, gameOver, resetToLobby, STAFF, startMarket, buildBracket, closeTrade, newGame, applyAction, auctionTick, marketTick, draftPicker, standings, topScorers, simMatchInstant, matchResult, newMatch, stepMatch, attachRosters, matchAction, autoTac, roundFixtures, advanceRound, isHumanFixture, setPlayers: (arr) => { PLAYERS = arr; PLAYER_BY_ID = {}; arr.forEach(p => PLAYER_BY_ID[p.id] = p); } };
+if (false) module.exports = { penOdds, soTrack, soOdds, syncCard, poolP, staffPool, ligasOf, LIGA_NOMES, isBot, autoStars, titlesOf, hallTitle, nextSeason, setPov, freeAgents, isInj, chemistry, gameOver, resetToLobby, STAFF, startMarket, buildBracket, closeTrade, newGame, applyAction, auctionTick, marketTick, draftPicker, standings, topScorers, simMatchInstant, matchResult, newMatch, stepMatch, attachRosters, matchAction, autoTac, roundFixtures, advanceRound, isHumanFixture, setPlayers: (arr) => { PLAYERS = arr; PLAYER_BY_ID = {}; arr.forEach(p => PLAYER_BY_ID[p.id] = p); } };
 
 /* ===== The Kings Game: servidor da sala (Cloudflare Durable Object) =====
    Cada sala é um "Room": o jogo roda AQUI, não no aparelho de ninguém. Os jogadores só mandam ações

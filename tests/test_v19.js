@@ -31,7 +31,7 @@ console.log("ok v19");
   let g = 0; while (S4.phase !== "season" && g++ < 20000) { t4 += 500; E.applyAction(S4, { t: "autofill" }, 0, true, t4); E.marketTick(S4, t4); }
   const run = yes => { const M = E.newMatch(S4, { id: "z", h: 0, a: 1, stage: "Liga", round: 0 }); E.attachRosters(S4, M);
     M.t.forEach(T => { T.cpu = false; }); M.min = 8; M.phase = "full"; M.nOut = 6;
-    M.t[0].cards = [{ k: "PEN", used: false }]; M.t[1].cards = [{ k: "CUR", used: false }];
+    M.t[0].cards = [{ k: "PEN", used: false }]; M.t[1].cards = [{ k: "CUR", used: false }]; M.pending = null; M.t.forEach(T => E.syncCard ? E.syncCard(T) : 0);
     ok(E.matchAction(M, 0, { t: "mcard" }, t4), "ativou a carta");
     ok(M.pending && M.pending.k === "steal" && M.pending.team === 1, "rival com coringa recebe a opção de roubar");
     ok(E.matchAction(M, 1, { t: "mchoice", f: "yes", v: yes ? 1 : 0 }, t4), "escolha aceita");
