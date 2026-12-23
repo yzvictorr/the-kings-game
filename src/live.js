@@ -171,8 +171,20 @@ document.addEventListener("change", e => {
   if (e.target.classList && e.target.classList.contains("lgk")) { const ti = +e.target.dataset.ti; act({ t: "m", a: { t: "mgk", v: e.target.value, ti }, mi: liveMi(ti) }); }
   if (e.target.classList && e.target.classList.contains("lform")) { const ti = +e.target.dataset.ti; act({ t: "m", a: { t: "mform", form: e.target.value, ti }, mi: liveMi(ti) }); }
 });
+// aviso pro rival: quando o outro técnico mexe no time (troca, estilo ou formação), aparece um alerta na tela
+function rivalNotice(M) {
+  const mine = myTeams(M); if (!mine.length || M.status !== "playing") { LV.rivSeen = M.ev.length; return; }
+  if (LV.rivFid !== M.fid) { LV.rivFid = M.fid; LV.rivSeen = M.ev.length; return; }
+  const novos = M.ev.slice(LV.rivSeen || 0); LV.rivSeen = M.ev.length;
+  const e = novos.reverse().find(x => (x.type === "sub" || x.type === "tac") && x.team != null && !mine.includes(x.team) && !/automática|1x1:|adianta a marcação|fecha a casinha/.test(x.text || ""));
+  if (!e) return;
+  const box = document.getElementById("l-notice") || (() => { const d = document.createElement("div"); d.id = "l-notice"; document.body.appendChild(d); return d; })();
+  box.innerHTML = `<div class="rivn" style="--c:${M.t[e.team].color}"><b>${e.type === "sub" ? "⇄ O rival mexeu no time" : "📋 O rival mudou a tática"}</b><span>${esc(e.text)}</span></div>`;
+  box.classList.remove("on"); void box.offsetWidth; box.classList.add("on"); clearTimeout(LV.rivT); LV.rivT = setTimeout(() => box.classList.remove("on"), 4200);
+  try { if (navigator.vibrate) navigator.vibrate([60, 40, 60]); } catch (_) { }
+}
 function renderFeed() {
-  const M = LIVE; if (LV.sigFeed === M.seq) return; LV.sigFeed = M.seq;
+  const M = LIVE; if (LV.sigFeed === M.seq) return; LV.sigFeed = M.seq; rivalNotice(M);
   const icon = e => ({ goal: "⚽", card: "🃏", pp: "👔", penres: "🥅", sores: "🥅", chance: "↗", so: e.ok ? "⚽" : "✖", end: "🏁", phase: "⏱", dice: "🎲", foul: "🦶", inj: "🩹", yellow: "🟨", red: "🟥", sub: "⇄", tac: "📋", gkl: "🧤", info: "•" }[e.type] || "•");
   $("#l-feed").innerHTML = M.ev.filter(e => e.text).slice(-14).reverse().map(e => `<div class="ev k-${e.type}" style="--c:${e.team === 0 ? M.t[0].color : e.team === 1 ? M.t[1].color : "#555"}"><div class="m num">${e.type === "so" ? "SO" : Math.floor(e.m) + "'"}</div><div class="ic">${icon(e)}</div><div class="t">${esc(e.text)}${e.type === "goal" ? ` <span class="muted num">${e.s[0]}-${e.s[1]}</span>` : ""}</div></div>`).join("");
 }
@@ -200,7 +212,7 @@ function queueAnims() {
   const M = LIVE;
   const fresh = M.ev.filter(e => e.i > LV.animSeq && ["goal", "card", "pp", "dice", "penres", "sores", "phase", "so", "end", "gkl", "yellow", "red"].includes(e.type));
   const g = fresh.filter(e => e.type === "goal").pop();
-  if (g && M.status !== "done") setTimeout(() => { if (LV.hist && LV.hist.length > 10) { LV.lastGoal = { frames: LV.hist.slice(-48), who: g.who, team: g.team }; LV.sigCtrl = ""; renderLive(true); } }, 1300);
+  if (g && M.status !== "done") setTimeout(() => { if (LV.hist && LV.hist.length > 10) { LV.lastGoal = { frames: LV.hist.slice(-48), who: g.who, team: g.team }; LV.sigCtrl = ""; renderLive(true); setTimeout(() => { if (!LV.replay && LV.lastGoal && LIVE && LIVE.status !== "done") LV.replay = { frames: LV.lastGoal.frames, i: 0 }; }, 1300); } }, 1300); // replay automático do gol, como na TV
   if (M.ev.length) LV.animSeq = Math.max(LV.animSeq, M.ev[M.ev.length - 1].i);
   if (M.status === "done" && fresh.length > 3) { LV.queue = fresh.filter(e => e.type === "end"); }
   else fresh.forEach(e => LV.queue.push(e));
@@ -216,7 +228,7 @@ function playNext() {
   let html = "", dur = 1400;
   if (e.type === "goal") {
     const masc = mascotSVG(M.t[e.team].crest, 120); html = `<div class="ov ov-goal" style="--c:${col}">${masc ? `<div class="masc">${masc}</div>` : ""}<div class="big">GOOOL!</div><div class="who">${esc(e.who || "")}</div>${e.v === 2 ? '<div class="x2">VALE 2</div>' : ""}<div class="team">${esc(M.t[e.team].name)} ${e.s[0]}-${e.s[1]}</div></div>`;
-    dur = 2300; burst(e.team, col); LV.shake = 14; LV.goalAt = LV.goalAt || {}; LV.goalAt[e.team] = performance.now() / 1000;
+    dur = 2300; burst(e.team, col); if (typeof tvLower === "function") tvLower({ k: "goal", tag: "GOL", min: minLabel(M), txt: e.who || "", sub: `${M.t[0].name} ${M.score[0]} x ${M.score[1]} ${M.t[1].name}`, c: col }); LV.shake = 14; LV.goalAt = LV.goalAt || {}; LV.goalAt[e.team] = performance.now() / 1000;
   } else if (e.type === "card") {
     const key = e.card;
     html = `<div class="ov ov-card"><div class="flip" style="--c:${col}"><div class="fin"><div class="fback">${CROWN}<span>CARTA SECRETA</span></div><div class="ffront" style="border-color:${col}"><small>${esc(M.t[e.team].name)}</small><b>${esc(CARDS[key].name)}</b>${e.stolen ? `<em>roubou: ${esc(CARDS[e.stolen].name)}</em>` : `<em>${esc(CARDS[key].desc)}</em>`}</div></div></div></div>`;
@@ -245,6 +257,7 @@ function playNext() {
     if (!t) { playNext(); return; }
     html = `<div class="ov ov-phase ph-${e.ph}"><div class="big">${t}</div></div>`; dur = 1500;
   } else if (e.type === "yellow" || e.type === "red") {
+    if (typeof tvLower === "function") tvLower({ tag: e.type === "red" ? "🟥" : "🟨", min: minLabel(M), txt: P(e.pid).n, sub: e.type === "red" ? "expulso · 5 min com um a menos" : "2 min fora", c: e.type === "red" ? "#ff4d61" : "#ffd23f" });
     html = `<div class="ov ov-ref"><div class="refcard ${e.type}"></div><div class="who">${e.type === "red" ? "VERMELHO" : "AMARELO"} · ${esc(P(e.pid).n)}</div><div class="team">${e.type === "red" ? "5 min com um a menos · não volta" : "2 min fora"}</div></div>`;
     dur = 1700;
   } else if (e.type === "end") {
@@ -475,3 +488,165 @@ function drawStands(c, M, W, HT, SH, t) {
 function shortName(n) { const s = n.replace(/'/g, "").split(" "); const w = s.length > 1 && s[0].length <= 3 ? s[1] : s[0]; return w.length > 9 ? w.slice(0, 8) + "." : w; }
 
 (window.claude && window.claude.hot && window.claude.hot.ready) ? window.claude.hot.ready(boot) : boot((window.claude && window.claude.hot && window.claude.hot.data) || {});
+/* ==== SHOWG: ganchos do jogo para o SHOW ==== */
+function vezTxt() {
+  if (!S || S.phase !== "draft" || !S.draft || typeof draftPicker !== "function") return null;
+  const mi = draftPicker(S), m = S.managers && S.managers[mi]; if (!m || mi === myMi()) return null;
+  return { who: m.team || m.name, txt: "está escolhendo no draft", av: typeof crestSVG === "function" ? crestSVG(tcrest(m), 34) : "", c: m.color || "#f5c542", dl: S.deadline };
+}
+/* ==== /SHOWG ==== */
+/* ==== SHOW: suspense antes das revelações, "vez de fulano", placar de TV e troféu 3D ==== */
+const SHOW = { rk: null, ac: null };
+function showMuted() { return typeof UI !== "undefined" && UI && UI.mute; }
+function showAC() { try { return SHOW.ac || (SHOW.ac = new (window.AudioContext || window.webkitAudioContext)()); } catch (e) { return null; } }
+// rufar de tambor: batidas de caixa cada vez mais rápidas e um prato no fim
+function drumroll(ms) {
+  if (showMuted()) return; const A = showAC(); if (!A) return;
+  try {
+    const len = Math.floor(A.sampleRate * 0.12), buf = A.createBuffer(1, len, A.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+    const hit = (when, vol, f) => { const s = A.createBufferSource(), bp = A.createBiquadFilter(), g = A.createGain(); s.buffer = buf; bp.type = "bandpass"; bp.frequency.value = f || 1900; bp.Q.value = 0.9; g.gain.value = vol; s.connect(bp); bp.connect(g); g.connect(A.destination); s.start(A.currentTime + when); };
+    const T = (ms || 700) / 1000; let t = 0, gap = 0.075;
+    while (t < T - 0.05) { hit(t, 0.16 + 0.22 * (t / T)); t += gap; gap = Math.max(0.028, gap * 0.9); }
+    hit(T, 0.5, 5200); hit(T + 0.02, 0.32, 3200);
+  } catch (e) { }
+}
+function suspense(ms) {
+  ms = ms || 700; if (document.querySelector(".suspense")) return;
+  const el = document.createElement("div"); el.className = "suspense";
+  el.innerHTML = `<div class="sp-spot"></div><b class="sp-dots"><i></i><i></i><i></i></b>`;
+  document.body.appendChild(el); drumroll(ms);
+  try { if (typeof buzz === "function") buzz([30, 40, 30, 40, 30]); } catch (e) { }
+  setTimeout(() => el.classList.add("out"), ms); setTimeout(() => el.remove(), ms + 450);
+}
+// cada jogo diz o que é "uma revelação" em revealKey(); quando ela muda, a tela escurece antes de mostrar
+(function () {
+  try {
+    if (typeof render !== "function") return; const R = render;
+    render = function () {
+      try { if (typeof revealKey === "function") { const k = revealKey() || ""; if (k && SHOW.rk !== null && k !== SHOW.rk) suspense(); SHOW.rk = k; } } catch (e) { }
+      return R.apply(this, arguments);
+    };
+  } catch (e) { }
+})();
+
+/* ---- "vez de fulano": no celular, quando não é a sua vez, mostra ao vivo o que o outro está fazendo ---- */
+function vezLoop() {
+  let el = document.getElementById("vezbar"), v = null;
+  try { if (typeof vezTxt === "function" && typeof S !== "undefined" && S && window.innerWidth < 900) v = vezTxt(); } catch (e) { v = null; }
+  if (!v) { if (el) el.classList.remove("on"); return; }
+  if (!el) { el = document.createElement("div"); el.id = "vezbar"; document.body.appendChild(el); }
+  const k = v.who + "|" + v.txt + "|" + (v.av || "");
+  if (el.dataset.k !== k) {
+    el.dataset.k = k; el.style.setProperty("--c", v.c || "var(--acc)");
+    el.innerHTML = `${v.av ? `<i class="vz-av">${v.av}</i>` : ""}<span class="vz-t"><small>agora</small><span><b>${esc(v.who)}</b> ${esc(v.txt)}<em class="vz-dots"><i></i><i></i><i></i></em></span></span>${v.dl ? `<b class="vz-dl num" data-vzdl="${v.dl}"></b>` : ""}`;
+  }
+  const d = el.querySelector("[data-vzdl]"); if (d) { const s = Math.max(0, Math.ceil((+d.dataset.vzdl - (typeof now === "function" ? now() : Date.now())) / 1000)); d.textContent = s ? s + "s" : ""; }
+  el.classList.add("on");
+}
+setInterval(vezLoop, 300);
+
+/* ---- placar de TV: tarja que desliza com o lance e replay curto do gol ---- */
+function tvLower(o) {
+  // o: { tag: "GOL", min: "23'", txt: "Fulano", sub: "FLA 1 x 0 VAS", c: cor }
+  let box = document.getElementById("tvlow"); if (!box) { box = document.createElement("div"); box.id = "tvlow"; document.body.appendChild(box); }
+  const el = document.createElement("div"); el.className = "tvl " + (o.k || ""); el.style.setProperty("--c", o.c || "var(--acc)");
+  el.innerHTML = `<span class="tvl-tag">${esc(o.tag || "")}</span>${o.min ? `<span class="tvl-min num">${esc(o.min)}</span>` : ""}<span class="tvl-txt"><b>${esc(o.txt || "")}</b>${o.sub ? `<small>${esc(o.sub)}</small>` : ""}</span>`;
+  box.appendChild(el); while (box.children.length > 2) box.firstChild.remove();
+  setTimeout(() => el.classList.add("out"), o.ms || 3200); setTimeout(() => el.remove(), (o.ms || 3200) + 500);
+}
+function tvReplay(o) {
+  // replay em miniatura: a jogada sai do campo de defesa e termina na rede (o: { right: ataca pra direita, c: cor, c2: cor do rival, who, sub })
+  const old = document.getElementById("tvrep"); if (old) old.remove();
+  const R = o.right !== false, X = x => R ? x : 200 - x, rnd = (a, b) => a + Math.random() * (b - a);
+  const pts = [[rnd(40, 70), rnd(30, 100)], [rnd(80, 110), rnd(20, 110)], [rnd(120, 145), rnd(25, 105)], [rnd(150, 168), rnd(40, 90)]];
+  const gy = rnd(56, 74), path = "M" + pts.map(p => X(p[0]).toFixed(1) + " " + p[1].toFixed(1)).join(" L") + ` L${X(199).toFixed(1)} ${gy.toFixed(1)}`;
+  const opp = [[X(178), 64], [X(160), 46], [X(160), 84], [X(132), 64]];
+  const el = document.createElement("div"); el.id = "tvrep"; el.style.setProperty("--c", o.c || "#f7c948"); el.style.setProperty("--c2", o.c2 || "#ffffff");
+  el.innerHTML = `<div class="tvr-top"><span class="tvr-rec">● REPLAY</span><b>${esc(o.who || "")}</b></div>
+    <svg viewBox="0 0 200 130"><rect width="200" height="130" fill="#1c6b3a"/>${[0, 1, 2, 3, 4].map(i => `<rect x="${i * 40}" width="20" height="130" fill="#1f7540"/>`).join("")}
+      <g fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1"><rect x="3" y="3" width="194" height="124"/><path d="M100 3V127"/><circle cx="100" cy="65" r="15"/><rect x="3" y="38" width="24" height="54"/><rect x="173" y="38" width="24" height="54"/><rect x="3" y="53" width="8" height="24"/><rect x="189" y="53" width="8" height="24"/></g>
+      <rect class="tvr-net" x="${R ? 197 : 0}" y="54" width="3" height="22"/>
+      ${opp.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3.4" class="tvr-o"/>`).join("")}
+      ${pts.map((p, i) => `<circle cx="${X(p[0]).toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.6" class="tvr-p" style="animation-delay:${(i * 0.42).toFixed(2)}s"/>`).join("")}
+      <path d="${path}" class="tvr-trail" pathLength="100"/>
+      <circle r="2.4" class="tvr-ball"><animateMotion dur="2.3s" fill="freeze" path="${path}" keyTimes="0;1" keyPoints="0;1" calcMode="spline" keySplines=".35 0 .65 1"/></circle></svg>
+    ${o.sub ? `<div class="tvr-sub">${esc(o.sub)}</div>` : ""}`;
+  document.body.appendChild(el); setTimeout(() => el.classList.add("gol"), 2300);
+  setTimeout(() => el.classList.add("out"), 3900); setTimeout(() => el.remove(), 4400);
+  el.onclick = () => el.remove();
+}
+
+/* ---- troféu 3D girando na tela de campeão ---- */
+function trofeu3d(o) {
+  // o: { img: url do escudo, html: camisa/ícone, c: cor }
+  o = o || {};
+  const cup = `<path d="M24 8H76V36C76 58 64 70 50 72C36 70 24 58 24 36Z"/><path d="M24 16H12C10 34 18 44 28 46" fill="none" stroke-width="7"/><path d="M76 16H88C90 34 82 44 72 46" fill="none" stroke-width="7"/><path d="M45 72H55L57 92H43Z"/><rect x="32" y="91" width="36" height="8" rx="2"/><rect x="26" y="99" width="48" height="17" rx="3"/>`;
+  let sl = ""; for (let i = -6; i <= 6; i++) sl += `<svg class="tf-l" viewBox="0 0 100 120" style="transform:translateZ(${i * 1.15}px)"><g fill="#8a6410" stroke="#8a6410">${cup}</g></svg>`;
+  const face = (front) => `<div class="tf-f ${front ? "fr" : "bk"}"><svg viewBox="0 0 100 120"><defs><linearGradient id="tfg${front ? 1 : 0}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".35" stop-color="#f7c948"/><stop offset=".7" stop-color="#c8901a"/><stop offset="1" stop-color="#8a6410"/></linearGradient></defs>
+    <g fill="url(#tfg${front ? 1 : 0})" stroke="url(#tfg${front ? 1 : 0})">${cup}</g><path d="M32 14C32 40 38 56 46 64" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-linecap="round"/><rect x="34" y="103" width="32" height="9" rx="2" fill="rgba(0,0,0,.28)"/></svg>
+    ${front ? `<div class="tf-med">${o.img ? `<img src="${o.img}" alt="">` : o.html || ""}</div>` : ""}</div>`;
+  return `<div class="tf" style="--c:${o.c || "var(--acc)"}"><div class="tf-glow"></div><div class="tf-rot">${sl}${face(true)}${face(false)}</div><div class="tf-sh"></div></div>`;
+}
+// coloca o troféu na vinheta de campeão (os jogos que têm a vinheta)
+(function () {
+  try {
+    if (typeof vinheta !== "function") return;
+    const mo = new MutationObserver(() => { const k = document.querySelector(".vinheta .vin-kit:not(.tfok)"); if (!k) return; k.classList.add("tfok"); let o = {}; try { o = typeof trofeuDe === "function" ? trofeuDe() || {} : { html: k.innerHTML }; } catch (e) { o = { html: k.innerHTML }; } if (!o.img && !o.html) o.html = k.innerHTML; k.innerHTML = trofeu3d(o); });
+    mo.observe(document.body, { childList: true });
+  } catch (e) { }
+})();
+
+/* ---- sala de espera viva: quem chega entra com animação; contagem regressiva quando a partida começa ---- */
+SHOW.seenP = new Set(); SHOW.ph = null;
+(function () {
+  try {
+    const mark = () => document.querySelectorAll(".people > *").forEach(el => { const k = (el.textContent || "").trim().slice(0, 24); if (!k || SHOW.seenP.has(k)) return; SHOW.seenP.add(k); if (SHOW.seenP.size > 1 || SHOW.lob) el.classList.add("pin"); });
+    new MutationObserver(mark).observe(document.body, { childList: true, subtree: true });
+  } catch (e) { }
+})();
+function countdown() {
+  if (document.querySelector(".cdown")) return; const el = document.createElement("div"); el.className = "cdown"; document.body.appendChild(el);
+  const seq = ["3", "2", "1", "JÁ!"]; seq.forEach((n, i) => setTimeout(() => { el.innerHTML = `<b class="${i === 3 ? "go" : ""}">${n}</b>`; try { if (!showMuted()) { const A = showAC(); if (A) { const o = A.createOscillator(), g = A.createGain(); o.frequency.value = i === 3 ? 1320 : 660; g.gain.setValueAtTime(.12, A.currentTime); g.gain.exponentialRampToValueAtTime(.0001, A.currentTime + .25); o.connect(g); g.connect(A.destination); o.start(); o.stop(A.currentTime + .3); } } } catch (e) { } }, i * 650));
+  setTimeout(() => el.classList.add("out"), seq.length * 650); setTimeout(() => el.remove(), seq.length * 650 + 450);
+}
+setInterval(() => {
+  if (typeof S === "undefined" || !S) { SHOW.ph = null; return; }
+  const ph = S.phase; if (ph === "lobby") SHOW.lob = 1;
+  if (SHOW.ph === "lobby" && ph && ph !== "lobby" && ph !== "final" && ph !== "lobbyx") countdown();
+  SHOW.ph = ph;
+}, 150);
+
+/* ---- linha do tempo do fim de jogo: como cada um subiu e caiu ---- */
+function timelineHTML(tl, o) {
+  o = o || {}; if (!tl || tl.length < 2 || typeof S === "undefined" || !S) return "";
+  const P = S.players.filter(p => tl.some(r => r[p.pid] != null)); if (!P.length) return "";
+  const W = 720, H = 250, L = 46, R = 96, T = 16, B = 42, n = tl.length;
+  let mx = 0; tl.forEach(r => P.forEach(p => { mx = Math.max(mx, r[p.pid] || 0); })); mx = mx || 1;
+  const X = i => L + i * (W - L - R) / (n - 1), Y = v => T + (H - T - B) * (1 - (v || 0) / mx);
+  const fmt = o.fmt || (v => v);
+  const grid = [0, .25, .5, .75, 1].map(f => `<line x1="${L}" x2="${W - R}" y1="${Y(mx * f)}" y2="${Y(mx * f)}" class="tlg"/><text x="${L - 6}" y="${Y(mx * f) + 4}" class="tly">${esc(String(fmt(Math.round(mx * f))))}</text>`).join("");
+  const step = Math.max(1, Math.ceil(n / 8)); let xs = ""; for (let i = 0; i < n; i += step) xs += `<text x="${X(i)}" y="${H - 24}" class="tlx">${i + 1}</text>`;
+  const fin = P.map(p => ({ p, v: tl[n - 1][p.pid] || 0 })).sort((a, b) => b.v - a.v);
+  const lab = fin.map((f, k) => ({ f, y: Y(f.v) })); for (let k = 1; k < lab.length; k++) if (lab[k].y - lab[k - 1].y < 15) lab[k].y = lab[k - 1].y + 15;
+  const lines = P.map(p => { const pts = tl.map((r, i) => `${X(i).toFixed(1)},${Y(r[p.pid]).toFixed(1)}`).join(" "); return `<polyline points="${pts}" class="tll" style="--c:${p.color}"/><circle cx="${X(n - 1)}" cy="${Y(tl[n - 1][p.pid])}" r="4.5" fill="${p.color}"/>`; }).join("");
+  const labels = lab.map(({ f, y }) => `<text x="${W - R + 10}" y="${y + 4}" class="tln" style="fill:${f.p.color}">${esc(f.p.name.slice(0, 11))}</text>`).join("");
+  // o que aconteceu: trocas de liderança e a maior virada
+  const leaderAt = r => P.slice().sort((a, b) => (r[b.pid] || 0) - (r[a.pid] || 0))[0].pid;
+  let swaps = 0; for (let i = 1; i < n; i++) if (leaderAt(tl[i]) !== leaderAt(tl[i - 1])) swaps++;
+  const w = fin[0].p; let worst = 1, wr = 0; tl.forEach((r, i) => { const rk = P.slice().sort((a, b) => (r[b.pid] || 0) - (r[a.pid] || 0)).findIndex(x => x.pid === w.pid) + 1; if (rk > worst) { worst = rk; wr = i; } });
+  const notes = [];
+  if (worst > 1 && P.length > 2) notes.push(`<b>Virada:</b> ${esc(w.name)} estava em ${worst}º na rodada ${wr + 1} e terminou na frente`);
+  else if (worst === 1) notes.push(`<b>De ponta a ponta:</b> ${esc(w.name)} não perdeu a liderança`);
+  if (swaps > 1) notes.push(`a liderança trocou de mãos ${swaps} vezes`);
+  return `<div class="card col tlcard"><h3>${esc(o.title || "Como foi a partida")}</h3>${notes.length ? `<p class="tlnote">${notes.join(" · ")}</p>` : ""}<svg viewBox="0 0 ${W} ${H}" class="tlsvg">${grid}${xs}${lines}${labels}<text x="${(L + W - R) / 2}" y="${H - 4}" class="tlx" opacity=".6">${esc(o.xl || "rodada")}</text></svg></div>`;
+}
+
+// ajusta a altura da tela cheia ao espaço real entre o topo e as abas
+function fitFS() {
+  const el = document.querySelector(".fsm"); if (!el || window.innerWidth >= 900) return;
+  const nav = document.querySelector(".bnav"), nh = nav ? nav.getBoundingClientRect().height : 0, top = el.getBoundingClientRect().top + window.scrollY;
+  const h = Math.max(440, Math.round(window.innerHeight - top - nh - 6)); if (el.style.height !== h + "px") el.style.height = h + "px";
+}
+setInterval(fitFS, 400); window.addEventListener("resize", fitFS);
+/* ==== /SHOW ==== */
