@@ -1416,9 +1416,10 @@ const LIGA_NOMES = { br: "Brasil", es: "Espanha", mx: "México", it: "Itália", 
 function ligasOf(S) { const l = S && S.settings && S.settings.ligas; const ok = (l || []).filter(x => LIGA_NOMES[x]); return ok.length ? LIGA_ORDEM.filter(x => ok.includes(x)) : ["br"]; }
 function normNm(s) { return String(s || "").normalize("NFD").replace(/[\u0300-\u036f'"]/g, "").toLowerCase().replace(/\s+/g, " ").trim(); }
 let POOL_KEY = null, POOL = [];
+function inPool(S, id) { return poolP(S).some(p => p.id === id); }
 function poolP(S) { // jogadores das ligas da sala; quem joga em duas ligas aparece uma vez só (vale a primeira liga da lista)
   const ls = ligasOf(S), key = ls.join(",") + ":" + PLAYERS.length;
-  if (key !== POOL_KEY) { const seen = new Set(); POOL = []; ls.forEach(lg => PLAYERS.forEach(p => { if ((p.lg || "br") !== lg) return; const k = normNm(p.n); if (seen.has(k)) return; seen.add(k); POOL.push(p); })); POOL_KEY = key; }
+  if (key !== POOL_KEY) { const seen = new Map(); POOL = []; ls.forEach(lg => PLAYERS.forEach(p => { if ((p.lg || "br") !== lg) return; const k = normNm(p.n), was = seen.get(k); if (was && was !== lg) return; if (!was) seen.set(k, lg); POOL.push(p); })); POOL_KEY = key; } // mesmo nome na mesma liga = outra pessoa (os dois Manu García do Skull FC)
   return POOL;
 }
 function staffPool(S) { const ls = ligasOf(S); return STAFF.filter(x => ls.includes(x.lg || "br")); }
@@ -1797,7 +1798,7 @@ function wcValid(S, mi, bids) {
   const out = {};
   for (const [k, v] of Object.entries(bids)) {
     const id = +k, amt = Math.floor(+v);
-    if (!P(id) || t.has(id) || !(amt >= 1)) return null;
+    if (!P(id) || t.has(id) || !(amt >= 1) || !inPool(S, id)) return null;
     out[id] = amt;
   }
   const n = Object.keys(out).length, need = wcLeft(S, m);
@@ -1905,7 +1906,7 @@ function draftAdvance(S, now) {
 function draftPick(S, mi, pid, now) {
   const d = S.draft; if (!d || draftPicker(S) !== mi) return false;
   const m = S.managers[mi], pl = P(pid);
-  if (!pl || taken(S).has(pid) || !canBidOn(S, m, pl)) return false;
+  if (!pl || taken(S).has(pid) || !canBidOn(S, m, pl) || !inPool(S, pl.id)) return false;
   m.roster.push(pid);
   d.n++; d.picks.unshift({ mi, pid, round: d.round, n: d.n });
   addLog(S, `Pick ${d.n}: ${m.team} escolhe ${pl.n}.`);
