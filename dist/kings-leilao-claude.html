@@ -1023,7 +1023,7 @@ input[type=color]::-moz-color-swatch{border:0;border-radius:7px}
 @media (prefers-reduced-motion:reduce){.tf-rot{animation-duration:30s}.suspense{display:none}}
 /* cartas que viram de verdade + brilho holográfico nas raras */
 .gcard,.rv .tc4,.cwrap>.tc4{animation:flip3d .8s cubic-bezier(.2,.75,.25,1) both!important;transform-origin:50% 50%;will-change:transform}
-@keyframes flip3d{0%{transform:perspective(1000px) rotateY(180deg) translateY(30px) scale(.82);filter:brightness(.2) saturate(.2);box-shadow:0 4px 8px rgba(0,0,0,.3)}49%{filter:brightness(.2) saturate(.2)}50%{filter:none}75%{transform:perspective(1000px) rotateY(-12deg) translateY(-6px) scale(1.04)}100%{transform:perspective(1000px) rotateY(0) scale(1);box-shadow:0 28px 60px rgba(0,0,0,.55)}}
+@keyframes flip3d{0%{transform:perspective(1000px) rotateY(180deg) translateY(30px) scale(.82);filter:brightness(0) saturate(0);box-shadow:0 4px 8px rgba(0,0,0,.3)}49%{filter:brightness(0) saturate(0)}50%{filter:none}75%{transform:perspective(1000px) rotateY(-12deg) translateY(-6px) scale(1.04)}100%{transform:perspective(1000px) rotateY(0) scale(1);box-shadow:0 28px 60px rgba(0,0,0,.55)}}
 .tc4 .holo{position:absolute;inset:0;z-index:5;pointer-events:none;border-radius:inherit;mix-blend-mode:color-dodge;opacity:.5;background:linear-gradient(115deg,transparent 20%,rgba(255,0,170,.55) 35%,rgba(0,229,255,.55) 45%,rgba(255,240,0,.55) 55%,transparent 70%);background-size:250% 250%;animation:holo 3.2s ease-in-out infinite}
 .tc4 .holo:after{content:"";position:absolute;inset:0;border-radius:inherit;background:repeating-linear-gradient(45deg,rgba(255,255,255,.08) 0 2px,transparent 2px 6px);mix-blend-mode:overlay}
 @keyframes holo{0%{background-position:100% 100%}50%{background-position:0 0}100%{background-position:100% 100%}}
@@ -1335,6 +1335,51 @@ h1,h2{letter-spacing:.05em!important}
 .tuto-b.ghost{background:rgba(255,255,255,.07);color:#dfe4ee}
 .tuto-b.main{background:var(--ta);color:#0b0d12;box-shadow:0 8px 22px color-mix(in srgb,var(--ta) 35%,transparent)}
 /* ==== TUTO END ==== */
+/* MODEFIX START · textos legíveis nos dois modos */
+/* cronômetro da fase: no modo claro ele fica sobre fundo claro, então usa a cor do texto */
+html.light .clock:not(.dmtime .clock):not(.board .clock){--ink:inherit!important;--muted:inherit!important;color:var(--ink)!important}
+html.light .clock.hot{color:var(--red,#d62839)!important}
+/* etiqueta com nome do jogador: fundo claro no modo claro, então texto escuro (mesmo sobre o tabuleiro escuro) */
+html.light .tagw:not(#z):not(#y),html.light .tagw:not(#z):not(#y) *{color:#22201c!important}
+html.light .tagw:not(#z):not(#y){background:rgba(255,255,255,.82)!important}
+/* modo claro: nomes de time em cor de clube ficam mais escuros para ler sobre o branco */
+html.light .board .tn{filter:brightness(.6) saturate(1.25)}
+/* fichas do elenco e faces das cartas continuam escuras no modo claro */
+html.light :is(.luchip,.face) {--ink:#eef1f6;--muted:#9aa4b6;color:#eef1f6}
+html.light :is(.luchip,.face) b{color:#eef1f6}
+/* MODEFIX END */
+/* SHOWTH START · viradas de tela no estilo deste jogo (cores fixas: valem no modo claro e no escuro) */
+body .vin .vstripe{background:#f5c542!important;box-shadow:0 0 0 6px #07080c,0 0 0 8px #f5c542}
+body .vin .vtxt{}
+body .vin .vtxt b{font-family:'Big Shoulders Display','Anton',sans-serif!important;font-weight:900!important;text-transform:uppercase!important;color:#07080c!important;text-shadow:none!important}
+body .vin .vtxt small{font-family:'Big Shoulders Display','Anton',sans-serif!important;font-weight:900!important;color:rgba(7,8,12,.75)!important;letter-spacing:.12em}
+body .cdown{background:linear-gradient(180deg,#07080c,#0d0f16 50%,#07080c)!important}
+body .cdown b{font-family:'Big Shoulders Display','Anton',sans-serif!important;font-weight:900!important;color:#ffffff!important;text-shadow:0 6px 0 rgba(0,0,0,.6)!important}
+body .cdown b.go{color:#f5c542!important}
+body .suspense .sp-dots i{background:#f5c542!important;box-shadow:none!important}
+body .vinheta{background:linear-gradient(180deg,#07080c,#0d0f16 50%,#07080c)!important}
+body .vinheta::before{background:repeating-conic-gradient(from 0deg,rgba(245,197,66,.05) 0 8deg,transparent 8deg 20deg)!important}
+body .vinheta .vin-k{font-family:'Big Shoulders Display','Anton',sans-serif!important;font-weight:900!important;background:#f5c542!important;color:#07080c!important;border-radius:2px;box-shadow:none;transform:none}
+body .vinheta .vin-n{font-family:'Big Shoulders Display','Anton',sans-serif!important;font-weight:900!important;text-transform:uppercase!important;color:#f5c542!important;text-shadow:0 6px 0 rgba(0,0,0,.7)!important}
+body .vinheta .vin-r{color:#b9bccb!important}
+body .vinheta .vin-tap{color:#b9bccb!important}
+body .tvr{background:linear-gradient(180deg,#07080c,#0d0f16 50%,#07080c)!important;color:#ffffff!important}
+body .tvr .tv-kick{font-family:'Big Shoulders Display','Anton',sans-serif!important;font-weight:900!important;background:#f5c542!important;color:#07080c!important;border-radius:2px;box-shadow:none;transform:none}
+body .tvr .tv-title,body .tvr.show .tv-title{font-family:'Big Shoulders Display','Anton',sans-serif!important;font-weight:900!important;text-transform:uppercase!important;color:#f5c542!important;text-shadow:0 6px 0 rgba(0,0,0,.7)!important}
+body .tvr .tv-count span{font-family:'Big Shoulders Display','Anton',sans-serif!important;color:#ffffff!important;text-shadow:0 6px 0 rgba(0,0,0,.6)!important}
+body .tvr .tv-sub,body .tvr.show .tv-sub{color:#b9bccb!important}
+body .tvr .tv-x,body .tvr.show .tv-x{color:#b9bccb!important}
+body .tvr .tv-bars i{background:rgba(0,0,0,.45)!important;border-color:#f5c542!important;box-shadow:none!important}
+/* SHOWTH END */
+/* TVL-CONTRASTE START · placa de gol e replay legíveis com qualquer cor de time (escura ou clara) */
+.tvl-tag{color:#fff!important;text-shadow:0 1px 0 rgba(0,0,0,.55),0 0 8px rgba(0,0,0,.35)}
+.tvl-min{color:#fff!important;box-shadow:inset 3px 0 0 var(--c)}
+.tvr-sub{color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.6);border-top:3px solid var(--c)}
+/* painel da camisa é sempre escuro: número e rótulo claros também no modo claro */
+html.light .kg-num .kg-in{background:rgba(0,0,0,.4)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:rgba(255,255,255,.25)!important}
+html.light div.kg-num:not(#z):not(#y),html.light div.kg-num>span:not(#z):not(#y),html.light div.kg-num b:not(#z):not(#y){color:#e9e4ee!important;opacity:.85}
+html.light .kg-num button{color:#fff!important;background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.2)!important}
+/* TVL-CONTRASTE END */
 </style></head><body>
 <div id="app"></div><div id="live" class="live" role="dialog" aria-label="Partida ao vivo"></div><div id="viewer" class="viewer" role="dialog" aria-label="Lances"></div><div id="toast" class="toast" role="status"></div>
 <script>
@@ -6115,7 +6160,7 @@ document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target &&
 function thmBtn() { const on = document.documentElement.classList.contains("light"); return `<button class="btn sm ghost icb thm" data-a="lighttog" title="${on ? "Modo escuro" : "Modo claro"}">${ico(on ? "lua" : "sol")}</button>`; }
 document.addEventListener("click", e => {
   const b = e.target.closest && e.target.closest('[data-a="lighttog"]'); if (!b) return; e.stopPropagation(); e.preventDefault();
-  const html = document.documentElement; html.classList.add("thm-anim"); const on = html.classList.toggle("light"); setTimeout(() => html.classList.remove("thm-anim"), 450);
+  const html = document.documentElement; delete html.dataset.wl; html.classList.add("thm-anim"); const on = html.classList.toggle("light"); setTimeout(() => html.classList.remove("thm-anim"), 450);
   try { localStorage.setItem("cg_light", on ? "1" : "0"); } catch (_) { }
   document.querySelectorAll('[data-a="lighttog"]').forEach(x => { x.innerHTML = ico(on ? "lua" : "sol"); x.title = on ? "Modo escuro" : "Modo claro"; });
 }, true);
@@ -6195,17 +6240,20 @@ function initLive() {
   LV.canvas = $("#pitch"); LV.ctx = LV.canvas.getContext("2d");
   requestAnimationFrame(frame);
 }
+// a partida ao vivo foi desenhada no escuro (estádio à noite): enquanto ela está aberta, a página fica no modo escuro
+// e volta ao modo claro quando a partida fecha (para quem usa o modo claro)
+function liveDark(on) { const h = document.documentElement; if (on) { if (h.classList.contains("light")) { h.classList.remove("light"); h.dataset.wl = "1"; } } else if (h.dataset.wl) { delete h.dataset.wl; h.classList.add("light"); } }
 function liveVisible() { return LIVE && LIVE.status && !UI.hideLive; }
 function renderLive(force) {
   const root = $("#live");
-  if (!LIVE || !LIVE.status || LIVE.status === "none") { const was = LV.fid != null || root.classList.contains("on"); root.classList.remove("on"); document.body.style.overflow = ""; LV.fid = null; if (was && S) render(); return; }
+  if (!LIVE || !LIVE.status || LIVE.status === "none") { const was = LV.fid != null || root.classList.contains("on"); root.classList.remove("on"); liveDark(false); document.body.style.overflow = ""; LV.fid = null; if (was && S) render(); return; }
   if (LV.fid !== LIVE.fid) {
     LV.fid = LIVE.fid; LV.rp = {}; LV.queue = []; LV.parts = []; UI.hideLive = false; UI.gate = null; LV.hist = []; LV.lastGoal = null; LV.replay = null;
     LV.animSeq = LIVE.seq > 4 ? LIVE.seq : 0; LV.sigCtrl = ""; LV.sigPrompt = ""; LV.sigFeed = -1;
     if (S) render();
   }
-  if (UI.hideLive) { root.classList.remove("on"); document.body.style.overflow = ""; return; }
-  root.classList.add("on"); document.body.style.overflow = "hidden";
+  if (UI.hideLive) { root.classList.remove("on"); liveDark(false); document.body.style.overflow = ""; return; }
+  root.classList.add("on"); liveDark(true); document.body.style.overflow = "hidden";
   const M = LIVE, H = M.t[0], A = M.t[1];
   $("#l-sb").innerHTML = liveStrip();
   $("#l-stage").textContent = (M.stage === "Liga" ? `Rodada ${M.round + 1}` : M.stage) + (M.status === "done" ? " · encerrado" : " · ao vivo");

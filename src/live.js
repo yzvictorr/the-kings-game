@@ -23,17 +23,20 @@ function initLive() {
   LV.canvas = $("#pitch"); LV.ctx = LV.canvas.getContext("2d");
   requestAnimationFrame(frame);
 }
+// a partida ao vivo foi desenhada no escuro (estádio à noite): enquanto ela está aberta, a página fica no modo escuro
+// e volta ao modo claro quando a partida fecha (para quem usa o modo claro)
+function liveDark(on) { const h = document.documentElement; if (on) { if (h.classList.contains("light")) { h.classList.remove("light"); h.dataset.wl = "1"; } } else if (h.dataset.wl) { delete h.dataset.wl; h.classList.add("light"); } }
 function liveVisible() { return LIVE && LIVE.status && !UI.hideLive; }
 function renderLive(force) {
   const root = $("#live");
-  if (!LIVE || !LIVE.status || LIVE.status === "none") { const was = LV.fid != null || root.classList.contains("on"); root.classList.remove("on"); document.body.style.overflow = ""; LV.fid = null; if (was && S) render(); return; }
+  if (!LIVE || !LIVE.status || LIVE.status === "none") { const was = LV.fid != null || root.classList.contains("on"); root.classList.remove("on"); liveDark(false); document.body.style.overflow = ""; LV.fid = null; if (was && S) render(); return; }
   if (LV.fid !== LIVE.fid) {
     LV.fid = LIVE.fid; LV.rp = {}; LV.queue = []; LV.parts = []; UI.hideLive = false; UI.gate = null; LV.hist = []; LV.lastGoal = null; LV.replay = null;
     LV.animSeq = LIVE.seq > 4 ? LIVE.seq : 0; LV.sigCtrl = ""; LV.sigPrompt = ""; LV.sigFeed = -1;
     if (S) render();
   }
-  if (UI.hideLive) { root.classList.remove("on"); document.body.style.overflow = ""; return; }
-  root.classList.add("on"); document.body.style.overflow = "hidden";
+  if (UI.hideLive) { root.classList.remove("on"); liveDark(false); document.body.style.overflow = ""; return; }
+  root.classList.add("on"); liveDark(true); document.body.style.overflow = "hidden";
   const M = LIVE, H = M.t[0], A = M.t[1];
   $("#l-sb").innerHTML = liveStrip();
   $("#l-stage").textContent = (M.stage === "Liga" ? `Rodada ${M.round + 1}` : M.stage) + (M.status === "done" ? " · encerrado" : " · ao vivo");
