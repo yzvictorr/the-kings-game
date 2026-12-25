@@ -128,7 +128,18 @@ const CREST_SHAPES = ["escudo", "redondo", "hexagono", "diamante", "flamula", "b
 const CREST_PATS = ["liso", "listras", "diagonal", "metade", "faixa", "xadrez", "horizontais", "cruz", "chevron", "quartos", "aro", "diagonal2", "triangulo", "pontos", "ondas", "raios", "losangos", "faixav", "xis", "moldura", "metadeh", "canto", "zigzag", "tracos", "estrelas", "grade", "meialua", "faixas2", "finas", "diagonalinv", "topo", "base", "terco"];
 const CREST_ICONS = ["coroa", "raio", "estrela", "bola", "chama", "olho", "leao", "foguete", "trofeu", "ancora", "espadas", "coracao", "lua", "sol", "montanha", "onda", "gema", "asas", "caveira", "touro", "trevo", "flor", "arvore", "castelo", "torre", "martelo", "tridente", "flecha", "alvo", "chave", "cometa", "planeta", "ouros", "paus", "naipe", "infinito", "passaro", "peixe", "folha", "pena", "viking", "dado", "gol", "campo", "medalha", "cruz", "floco", "nota", "lobo", "aguia", "cobra", "raio2", "piramide", "letra", "nenhum"];
 CREST_ICONS.push("tigre", "pantera", "leaorei", "urso", "gorila", "javali", "raposa", "coruja", "tubarao", "dragao", "rei", "samurai");
-const CREST_LAYS = ["livre", "anel", "topo", "vertical", "mono", "mascote", "faixa", "diag", "letreiro"]; // composição do escudo
+const CREST_LAYS = ["livre", "anel", "topo", "vertical", "mono", "mascote", "faixa", "diag", "letreiro", "combo"]; // composição do escudo
+const CREST_COMBOS = ["frente", "atras", "cima", "baixo", "lado", "entre", "quartos", "partido"]; // sigla e símbolo juntos
+// itens extras do escudo e da camisa: s símbolo, t texto, d desenho
+function limpaEx(L, pats) {
+  if (!Array.isArray(L)) return [];
+  const num = (v, a, b, d) => { v = Math.round(+v); return Number.isFinite(v) ? Math.max(a, Math.min(b, v)) : d; };
+  return L.slice(0, 5).map(e => {
+    if (!e || !["s", "t", "d"].includes(e.t)) return null;
+    const v = e.t === "s" ? (CREST_ICONS.includes(e.v) && !["letra", "nenhum"].includes(e.v) ? e.v : null) : e.t === "d" ? (pats.includes(e.v) && e.v !== "liso" ? e.v : null) : limpaTxt(e.v, 12).toUpperCase();
+    return v == null ? null : { t: e.t, v, x: num(e.x, 0, 100, 50), y: num(e.y, 0, 120, 50), z: num(e.z, 8, 110, 30), r: num(e.r, -180, 180, 0), c: /^#[0-9a-fA-F]{6}$/.test(e.c) ? e.c : null, o: !!e.o, b: !!e.b };
+  }).filter(Boolean);
+}
 const CREST_MONOS = ["entrelacado", "empilhado", "lado", "escada", "central"];
 const CREST_ACABS = ["liso", "brilho", "relevo", "metal"];
 const CREST_ORNS = ["nenhum", "louros", "coroa", "asas"];
@@ -218,7 +229,7 @@ function validCrest(c) {
     sa: c.sa === "auto" ? "auto" : "manual", sac: ["todos", "split", "cup"].includes(c.sac) ? c.sac : "todos", scup: Math.max(0, Math.min(7, c.scup | 0)), nch: !!c.nch,
     gr: CREST_GR.includes(c.gr) ? c.gr : "nenhum", g2: hex(c.g2) || null, masc: CREST_ICONS.includes(c.masc) && c.masc !== "letra" ? c.masc : "nenhum", mc: hex(c.mc) || null,
     tor: TOR_STYLES.includes(c.tor) ? c.tor : "mosaico", t1: hex(c.t1) || null, t2: hex(c.t2) || null, fx: String(c.fx || "").replace(/[<>&"']/g, "").slice(0, 28),
-    lay: CREST_LAYS.includes(c.lay) ? c.lay : "livre", nome: limpaTxt(c.nome, 18).toUpperCase(), sub: limpaTxt(c.sub, 20).toUpperCase(), vt: TXT_V.includes(c.vt) ? c.vt : "auto", mono: CREST_MONOS.includes(c.mono) ? c.mono : "entrelacado", ac: CREST_ACABS.includes(c.ac) ? c.ac : "liso", orn: CREST_ORNS.includes(c.orn) ? c.orn : "nenhum", ko: hex(c.ko) || null, ey: hex(c.ey) || null, i2: hex(c.i2) || null };
+    lay: CREST_LAYS.includes(c.lay) ? c.lay : "livre", nome: limpaTxt(c.nome, 18).toUpperCase(), sub: limpaTxt(c.sub, 20).toUpperCase(), vt: TXT_V.includes(c.vt) ? c.vt : "auto", mono: CREST_MONOS.includes(c.mono) ? c.mono : c.lay == null ? "lado" : "entrelacado", cb: CREST_COMBOS.includes(c.cb) ? c.cb : "frente", icon2: CREST_ICONS.includes(c.icon2) && c.icon2 !== "letra" ? c.icon2 : "nenhum", cn: !!c.cn, ex: limpaEx(c.ex, CREST_PATS), ac: CREST_ACABS.includes(c.ac) ? c.ac : "liso", orn: CREST_ORNS.includes(c.orn) ? c.orn : "nenhum", ko: hex(c.ko) || null, ey: hex(c.ey) || null, i2: hex(c.i2) || null };
   return o;
 }
 function mkMgr(pid, name, team, i, cpu, pers) {
@@ -229,7 +240,7 @@ const KIT_PATS = ["liso", "listras", "horizontais", "faixa", "metade", "xadrez",
 KIT_PATS.push("garras", "estilhaco", "topografico", "escamas", "pinceladas", "ondasjp", "triangulos", "meiotom", "chamas", "raio", "losangos", "circulos", "pixel", "teia");
 const KIT_GOLAS = ["padrao", "redonda", "v", "polo", "mandarim", "cruzada"];
 const TXT_V = ["auto", "pe", "deitado"]; // nome na vertical: letras em pé ou texto girado
-const KIT_NV = ["nenhum", "esq", "dir", "centro"], KIT_WM = ["nenhum", "sigla", "simbolo"], KIT_OM = ["nenhum", "fita", "dupla", "sigla", "estrelas"], KIT_LA = ["nenhum", "lisa", "dupla", "nome"], KIT_NP = ["centro", "peito", "nenhum"], KIT_FO = ["nenhum", "seta", "onda", "orbe", "tri"], KIT_SPS = ["texto", "placa", "contorno", "inclinado"];
+const KIT_NV = ["nenhum", "esq", "dir", "centro"], KIT_WM = ["nenhum", "sigla", "simbolo", "ambos"], KIT_OM = ["nenhum", "fita", "dupla", "sigla", "estrelas"], KIT_LA = ["nenhum", "lisa", "dupla", "nome"], KIT_NP = ["centro", "peito", "nenhum"], KIT_FO = ["nenhum", "seta", "onda", "orbe", "tri"], KIT_SPS = ["texto", "placa", "contorno", "inclinado"];
 const KIT_FONTS = ["display", "serif", "sans", "anton", "college", "gotica", "militar", "bungee", "russo", "romana", "veloz"];
 function randKit(color) { return { c1: color || "#f5c542", c2: pick(["#111111", "#ffffff", "#0b0d12", "#f5c542"]), pat: pick(KIT_PATS), num: "#ffffff" }; }
 function awayKit(k) { const dark = !k || /^#(0|1|2)/.test(k.c1); return { c1: dark ? "#f2f2f2" : "#15171c", c2: (k && k.c1) || "#f5c542", pat: "gola", num: dark ? "#111111" : "#ffffff" }; }
@@ -239,7 +250,7 @@ function validKit(k) {
   const hex = v => /^#[0-9a-fA-F]{6}$/.test(v) ? v : null;
   return { c1: hex(k.c1) || "#f5c542", c2: hex(k.c2) || "#111111", pat: KIT_PATS.includes(k.pat) ? k.pat : "liso", num: hex(k.num) || "#ffffff", c3: hex(k.c3) || null,
     pat2: KIT_PATS.includes(k.pat2) ? k.pat2 : "liso", gc: hex(k.gc) || null, pu: !!k.pu, pc: hex(k.pc) || null, gl: KIT_GOLAS.includes(k.gl) ? k.gl : "padrao", cm: hex(k.cm) || null, nc: hex(k.nc) || null, nf: KIT_FONTS.includes(k.nf) ? k.nf : "display", sp: limpaTxt(k.sp, 16),
-    gr: CREST_GR.includes(k.gr) ? k.gr : "nenhum", g2: hex(k.g2) || null, bd: !!k.bd, nb: !!k.nb, ton: !!k.ton, nvt: limpaTxt(k.nvt, 18).toUpperCase(), sp2: limpaTxt(k.sp2, 12), spc: hex(k.spc) || null,
+    gr: CREST_GR.includes(k.gr) ? k.gr : "nenhum", g2: hex(k.g2) || null, bd: !!k.bd, ex: limpaEx(k.ex, KIT_PATS), nb: !!k.nb, ton: !!k.ton, nvt: limpaTxt(k.nvt, 18).toUpperCase(), sp2: limpaTxt(k.sp2, 12), spc: hex(k.spc) || null,
     nv: um(KIT_NV, k.nv), vt: um(TXT_V, k.vt), wm: um(KIT_WM, k.wm), om: um(KIT_OM, k.om), la: um(KIT_LA, k.la), np: um(KIT_NP, k.np), fo: um(KIT_FO, k.fo), sps: um(KIT_SPS, k.sps), sh: hex(k.sh) || null, sh2: hex(k.sh2) || null, mi: hex(k.mi) || null, mi2: hex(k.mi2) || null };
 }
 // quem está fora da sala (caiu ou saiu) é controlado por um bot até voltar

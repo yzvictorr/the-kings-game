@@ -90,7 +90,12 @@ function putProf(patch) {
   if (patch.name != null) store("kl_name", P0.name); if (patch.team != null) store("kl_team", P0.team);
   if (ACC.user) profSave(); else { try { store("kl_prof", JSON.stringify(P0)); } catch (e) { } }
 }
-function mgrOf(mi) { if (mi === PROF_MI) { const P0 = getProf(); if (!P0.crest || !P0.kit) { const p = {}; const q = randClub(P0.crest && P0.crest.c1 || null, P0.team || "Meu Time"); if (!P0.crest) { p.crest = q.crest; if (!P0.kit2) p.kit2 = q.kit2; } if (!P0.kit) p.kit = q.kit; putProf(p); } return P0; } return S.managers[mi]; }
+// visual salvo antes do estúdio do clube: completa o que faltava, sem mudar cores nem desenho
+function migraProf(P0) {
+  if (P0.mig === 2) return; const t = P0.team || "Meu Time", nome = limpaTxt(t, 18).toUpperCase().trim(), arr = c => { if (!c) return c; const o = Object.assign({}, c); if (o.lay == null) { o.lay = "livre"; if (!o.mono) o.mono = "lado"; } if (!o.nome || o.nome === "MEU TIME") o.nome = nome; if (o.txt === "MT" && siglaDe(t) !== "MT") o.txt = siglaDe(t); return o; };
+  putProf({ mig: 2, crest: arr(P0.crest) });
+}
+function mgrOf(mi) { if (mi === PROF_MI) { const P0 = getProf(); if (!P0.crest || !P0.kit) { const p = {}; const q = randClub(P0.crest && P0.crest.c1 || null, P0.team || "Meu Time"); if (!P0.crest) { p.crest = q.crest; if (!P0.kit2) p.kit2 = q.kit2; } if (!P0.kit) p.kit = q.kit; putProf(p); } migraProf(P0); return P0; } return S.managers[mi]; }
 function profSave(now) {
   if (!ACC.user || !ACC.prof) return;
   clearTimeout(ACC.saveT);
@@ -2380,6 +2385,7 @@ document.addEventListener("click", e => {
   if (clubClick(a, b)) return;
   if (a === "kmais") { UI.kmais = true; return render(true); }
   if (a === "edsub") { UI.esub = Object.assign({}, UI.esub, { [b.dataset.g]: b.dataset.k }); return render(true); }
+  if (clubEx(a, b)) return;
   if (a === "edtab") { UI[b.dataset.g] = b.dataset.k; return render(true); }
   if (a === "editmi") { UI.editMi = +b.dataset.mi; return render(); }
   if (a === "crestmi") { UI.crestMi = +b.dataset.mi; return render(); }
@@ -2444,7 +2450,7 @@ document.addEventListener("change", e => {
   if (id === "mpos") { UI.mpos = el.value; return render(); }
   if (id && id.startsWith("st-")) { const mi = +el.dataset.mi; if (NET.mode === "client" && S.managers[mi]) { const st = Object.assign({}, S.managers[mi].strat, { [el.dataset.k]: el.value }); S.managers[mi].strat = st; setLocal(mi, "strat", st); } return act({ t: "strat", [el.dataset.k]: el.value, mi }); }
   if (["s-fmt", "s-year", "s-staff", "s-trades", "s-hide", "s-career", "s-inj"].includes(id) && isHost()) return act(readSettings());
-  if (id && /^[ckp]-/.test(id) && el.dataset.mi != null) return clubChange(el);
+  if (id && /^[ckpx]-/.test(id) && el.dataset.mi != null) return clubChange(el);
   if (id === "t-auto") return tacChange(+el.dataset.mi, tac => { tac.autoSub = el.checked; });
   if (id === "t-gkm") return tacChange(+el.dataset.mi, tac => { tac.gkMode = el.value; });
   if (id === "t-pk") return tacChange(+el.dataset.mi, tac => { tac.pk = el.value ? +el.value : null; });

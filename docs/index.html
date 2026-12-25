@@ -1478,6 +1478,9 @@ html body .btn.shwa.shwa.shwa:hover{background:#3be07a!important}
   .cs-name{text-align:left}.cs-name b{font-size:20px}.cs-btns{justify-items:start}.cs-btns .cchips{justify-content:flex-start;gap:4px}.cs-btns button{padding:7px 8px;min-height:32px;font-size:12px}
   .cs-ctx{display:none}}
 @media (max-width:520px){.cgrid{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}.cgrid.big{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}.cgrid:has(.cid){grid-template-columns:1fr 1fr}.cid svg:nth-child(1){width:52px}.cid svg:nth-child(2){width:68px}.ctabs{display:grid;grid-template-columns:repeat(3,1fr)}.ctabs button{padding:12px 4px;font-size:16px}.csubs button{padding:7px 9px;min-height:36px;font-size:12.5px}.cs-name span{display:none}.cs-crest svg{height:84px}.cs-kit svg{height:104px}.cstage{gap:4px 10px;padding:8px 10px}.cs-btns{display:flex;flex-wrap:wrap;gap:4px}.cs-btns .cchips{display:contents}.cs-btns button{padding:7px 6px;font-size:11.5px}.ccores{grid-template-columns:1fr 1fr}}
+.cslides{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 16px}.cslide{display:grid;gap:4px;font-size:13px}.cslide span{display:flex;justify-content:space-between}.cslide input{width:100%;height:28px;accent-color:var(--gold);touch-action:pan-y}
+.cits button{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:520px){.ctabs{grid-template-columns:repeat(4,1fr)!important}.ctabs button{font-size:13.5px!important}}
 /* ==== /estúdio do clube ==== */
 </style></head><body>
 <div id="app"></div><div id="live" class="live" role="dialog" aria-label="Partida ao vivo"></div><div id="viewer" class="viewer" role="dialog" aria-label="Lances"></div><div id="toast" class="toast" role="status"></div>
@@ -1613,7 +1616,18 @@ const CREST_SHAPES = ["escudo", "redondo", "hexagono", "diamante", "flamula", "b
 const CREST_PATS = ["liso", "listras", "diagonal", "metade", "faixa", "xadrez", "horizontais", "cruz", "chevron", "quartos", "aro", "diagonal2", "triangulo", "pontos", "ondas", "raios", "losangos", "faixav", "xis", "moldura", "metadeh", "canto", "zigzag", "tracos", "estrelas", "grade", "meialua", "faixas2", "finas", "diagonalinv", "topo", "base", "terco"];
 const CREST_ICONS = ["coroa", "raio", "estrela", "bola", "chama", "olho", "leao", "foguete", "trofeu", "ancora", "espadas", "coracao", "lua", "sol", "montanha", "onda", "gema", "asas", "caveira", "touro", "trevo", "flor", "arvore", "castelo", "torre", "martelo", "tridente", "flecha", "alvo", "chave", "cometa", "planeta", "ouros", "paus", "naipe", "infinito", "passaro", "peixe", "folha", "pena", "viking", "dado", "gol", "campo", "medalha", "cruz", "floco", "nota", "lobo", "aguia", "cobra", "raio2", "piramide", "letra", "nenhum"];
 CREST_ICONS.push("tigre", "pantera", "leaorei", "urso", "gorila", "javali", "raposa", "coruja", "tubarao", "dragao", "rei", "samurai");
-const CREST_LAYS = ["livre", "anel", "topo", "vertical", "mono", "mascote", "faixa", "diag", "letreiro"]; // composição do escudo
+const CREST_LAYS = ["livre", "anel", "topo", "vertical", "mono", "mascote", "faixa", "diag", "letreiro", "combo"]; // composição do escudo
+const CREST_COMBOS = ["frente", "atras", "cima", "baixo", "lado", "entre", "quartos", "partido"]; // sigla e símbolo juntos
+// itens extras do escudo e da camisa: s símbolo, t texto, d desenho
+function limpaEx(L, pats) {
+  if (!Array.isArray(L)) return [];
+  const num = (v, a, b, d) => { v = Math.round(+v); return Number.isFinite(v) ? Math.max(a, Math.min(b, v)) : d; };
+  return L.slice(0, 5).map(e => {
+    if (!e || !["s", "t", "d"].includes(e.t)) return null;
+    const v = e.t === "s" ? (CREST_ICONS.includes(e.v) && !["letra", "nenhum"].includes(e.v) ? e.v : null) : e.t === "d" ? (pats.includes(e.v) && e.v !== "liso" ? e.v : null) : limpaTxt(e.v, 12).toUpperCase();
+    return v == null ? null : { t: e.t, v, x: num(e.x, 0, 100, 50), y: num(e.y, 0, 120, 50), z: num(e.z, 8, 110, 30), r: num(e.r, -180, 180, 0), c: /^#[0-9a-fA-F]{6}$/.test(e.c) ? e.c : null, o: !!e.o, b: !!e.b };
+  }).filter(Boolean);
+}
 const CREST_MONOS = ["entrelacado", "empilhado", "lado", "escada", "central"];
 const CREST_ACABS = ["liso", "brilho", "relevo", "metal"];
 const CREST_ORNS = ["nenhum", "louros", "coroa", "asas"];
@@ -1703,7 +1717,7 @@ function validCrest(c) {
     sa: c.sa === "auto" ? "auto" : "manual", sac: ["todos", "split", "cup"].includes(c.sac) ? c.sac : "todos", scup: Math.max(0, Math.min(7, c.scup | 0)), nch: !!c.nch,
     gr: CREST_GR.includes(c.gr) ? c.gr : "nenhum", g2: hex(c.g2) || null, masc: CREST_ICONS.includes(c.masc) && c.masc !== "letra" ? c.masc : "nenhum", mc: hex(c.mc) || null,
     tor: TOR_STYLES.includes(c.tor) ? c.tor : "mosaico", t1: hex(c.t1) || null, t2: hex(c.t2) || null, fx: String(c.fx || "").replace(/[<>&"']/g, "").slice(0, 28),
-    lay: CREST_LAYS.includes(c.lay) ? c.lay : "livre", nome: limpaTxt(c.nome, 18).toUpperCase(), sub: limpaTxt(c.sub, 20).toUpperCase(), vt: TXT_V.includes(c.vt) ? c.vt : "auto", mono: CREST_MONOS.includes(c.mono) ? c.mono : "entrelacado", ac: CREST_ACABS.includes(c.ac) ? c.ac : "liso", orn: CREST_ORNS.includes(c.orn) ? c.orn : "nenhum", ko: hex(c.ko) || null, ey: hex(c.ey) || null, i2: hex(c.i2) || null };
+    lay: CREST_LAYS.includes(c.lay) ? c.lay : "livre", nome: limpaTxt(c.nome, 18).toUpperCase(), sub: limpaTxt(c.sub, 20).toUpperCase(), vt: TXT_V.includes(c.vt) ? c.vt : "auto", mono: CREST_MONOS.includes(c.mono) ? c.mono : c.lay == null ? "lado" : "entrelacado", cb: CREST_COMBOS.includes(c.cb) ? c.cb : "frente", icon2: CREST_ICONS.includes(c.icon2) && c.icon2 !== "letra" ? c.icon2 : "nenhum", cn: !!c.cn, ex: limpaEx(c.ex, CREST_PATS), ac: CREST_ACABS.includes(c.ac) ? c.ac : "liso", orn: CREST_ORNS.includes(c.orn) ? c.orn : "nenhum", ko: hex(c.ko) || null, ey: hex(c.ey) || null, i2: hex(c.i2) || null };
   return o;
 }
 function mkMgr(pid, name, team, i, cpu, pers) {
@@ -1714,7 +1728,7 @@ const KIT_PATS = ["liso", "listras", "horizontais", "faixa", "metade", "xadrez",
 KIT_PATS.push("garras", "estilhaco", "topografico", "escamas", "pinceladas", "ondasjp", "triangulos", "meiotom", "chamas", "raio", "losangos", "circulos", "pixel", "teia");
 const KIT_GOLAS = ["padrao", "redonda", "v", "polo", "mandarim", "cruzada"];
 const TXT_V = ["auto", "pe", "deitado"]; // nome na vertical: letras em pé ou texto girado
-const KIT_NV = ["nenhum", "esq", "dir", "centro"], KIT_WM = ["nenhum", "sigla", "simbolo"], KIT_OM = ["nenhum", "fita", "dupla", "sigla", "estrelas"], KIT_LA = ["nenhum", "lisa", "dupla", "nome"], KIT_NP = ["centro", "peito", "nenhum"], KIT_FO = ["nenhum", "seta", "onda", "orbe", "tri"], KIT_SPS = ["texto", "placa", "contorno", "inclinado"];
+const KIT_NV = ["nenhum", "esq", "dir", "centro"], KIT_WM = ["nenhum", "sigla", "simbolo", "ambos"], KIT_OM = ["nenhum", "fita", "dupla", "sigla", "estrelas"], KIT_LA = ["nenhum", "lisa", "dupla", "nome"], KIT_NP = ["centro", "peito", "nenhum"], KIT_FO = ["nenhum", "seta", "onda", "orbe", "tri"], KIT_SPS = ["texto", "placa", "contorno", "inclinado"];
 const KIT_FONTS = ["display", "serif", "sans", "anton", "college", "gotica", "militar", "bungee", "russo", "romana", "veloz"];
 function randKit(color) { return { c1: color || "#f5c542", c2: pick(["#111111", "#ffffff", "#0b0d12", "#f5c542"]), pat: pick(KIT_PATS), num: "#ffffff" }; }
 function awayKit(k) { const dark = !k || /^#(0|1|2)/.test(k.c1); return { c1: dark ? "#f2f2f2" : "#15171c", c2: (k && k.c1) || "#f5c542", pat: "gola", num: dark ? "#111111" : "#ffffff" }; }
@@ -1724,7 +1738,7 @@ function validKit(k) {
   const hex = v => /^#[0-9a-fA-F]{6}$/.test(v) ? v : null;
   return { c1: hex(k.c1) || "#f5c542", c2: hex(k.c2) || "#111111", pat: KIT_PATS.includes(k.pat) ? k.pat : "liso", num: hex(k.num) || "#ffffff", c3: hex(k.c3) || null,
     pat2: KIT_PATS.includes(k.pat2) ? k.pat2 : "liso", gc: hex(k.gc) || null, pu: !!k.pu, pc: hex(k.pc) || null, gl: KIT_GOLAS.includes(k.gl) ? k.gl : "padrao", cm: hex(k.cm) || null, nc: hex(k.nc) || null, nf: KIT_FONTS.includes(k.nf) ? k.nf : "display", sp: limpaTxt(k.sp, 16),
-    gr: CREST_GR.includes(k.gr) ? k.gr : "nenhum", g2: hex(k.g2) || null, bd: !!k.bd, nb: !!k.nb, ton: !!k.ton, nvt: limpaTxt(k.nvt, 18).toUpperCase(), sp2: limpaTxt(k.sp2, 12), spc: hex(k.spc) || null,
+    gr: CREST_GR.includes(k.gr) ? k.gr : "nenhum", g2: hex(k.g2) || null, bd: !!k.bd, ex: limpaEx(k.ex, KIT_PATS), nb: !!k.nb, ton: !!k.ton, nvt: limpaTxt(k.nvt, 18).toUpperCase(), sp2: limpaTxt(k.sp2, 12), spc: hex(k.spc) || null,
     nv: um(KIT_NV, k.nv), vt: um(TXT_V, k.vt), wm: um(KIT_WM, k.wm), om: um(KIT_OM, k.om), la: um(KIT_LA, k.la), np: um(KIT_NP, k.np), fo: um(KIT_FO, k.fo), sps: um(KIT_SPS, k.sps), sh: hex(k.sh) || null, sh2: hex(k.sh2) || null, mi: hex(k.mi) || null, mi2: hex(k.mi2) || null };
 }
 // quem está fora da sala (caiu ou saiu) é controlado por um bot até voltar
@@ -3794,7 +3808,12 @@ function putProf(patch) {
   if (patch.name != null) store("kl_name", P0.name); if (patch.team != null) store("kl_team", P0.team);
   if (ACC.user) profSave(); else { try { store("kl_prof", JSON.stringify(P0)); } catch (e) { } }
 }
-function mgrOf(mi) { if (mi === PROF_MI) { const P0 = getProf(); if (!P0.crest || !P0.kit) { const p = {}; const q = randClub(P0.crest && P0.crest.c1 || null, P0.team || "Meu Time"); if (!P0.crest) { p.crest = q.crest; if (!P0.kit2) p.kit2 = q.kit2; } if (!P0.kit) p.kit = q.kit; putProf(p); } return P0; } return S.managers[mi]; }
+// visual salvo antes do estúdio do clube: completa o que faltava, sem mudar cores nem desenho
+function migraProf(P0) {
+  if (P0.mig === 2) return; const t = P0.team || "Meu Time", nome = limpaTxt(t, 18).toUpperCase().trim(), arr = c => { if (!c) return c; const o = Object.assign({}, c); if (o.lay == null) { o.lay = "livre"; if (!o.mono) o.mono = "lado"; } if (!o.nome || o.nome === "MEU TIME") o.nome = nome; if (o.txt === "MT" && siglaDe(t) !== "MT") o.txt = siglaDe(t); return o; };
+  putProf({ mig: 2, crest: arr(P0.crest) });
+}
+function mgrOf(mi) { if (mi === PROF_MI) { const P0 = getProf(); if (!P0.crest || !P0.kit) { const p = {}; const q = randClub(P0.crest && P0.crest.c1 || null, P0.team || "Meu Time"); if (!P0.crest) { p.crest = q.crest; if (!P0.kit2) p.kit2 = q.kit2; } if (!P0.kit) p.kit = q.kit; putProf(p); } migraProf(P0); return P0; } return S.managers[mi]; }
 function profSave(now) {
   if (!ACC.user || !ACC.prof) return;
   clearTimeout(ACC.saveT);
@@ -4990,20 +5009,29 @@ function monoSVG(c, x, y, s, bg, col) {
 const LAUREL = (() => { let h = ""; for (let i = 0; i < 9; i++) { const a = (96 + i * 17) * Math.PI / 180, x = 50 + Math.cos(a) * 56, y = 62 + Math.sin(a) * 56, d = 96 + i * 17; h += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="7" ry="2.7" transform="rotate(${d + 62} ${x.toFixed(1)} ${y.toFixed(1)})"/><ellipse cx="${(x + Math.cos(a) * -5).toFixed(1)}" cy="${(y + Math.sin(a) * -5).toFixed(1)}" rx="5.4" ry="2.2" transform="rotate(${d + 118} ${(x + Math.cos(a) * -5).toFixed(1)} ${(y + Math.sin(a) * -5).toFixed(1)})"/>`; } return h; })();
 const ASA = `<path d="M-2 34 C-14 28 -26 14 -28 -4 C-22 4 -14 8 -6 10 Z"/><path d="M-2 48 C-14 46 -26 34 -31 18 C-22 26 -14 29 -5 30 Z"/><path d="M0 62 C-12 62 -23 54 -28 40 C-19 46 -12 48 -3 48 Z"/><path d="M4 76 C-7 78 -16 72 -22 61 C-13 65 -7 65 0 64 Z"/>`;
 const CROWN_TOP = `<path d="M30 2 L26 -17 L38 -8 L50 -22 L62 -8 L74 -17 L70 2 Z"/><circle cx="26" cy="-18" r="2.6"/><circle cx="50" cy="-23" r="3"/><circle cx="74" cy="-18" r="2.6"/>`;
-const SHAPE_LOW = { diamante: 88, triangulo: 88, seta: 88, estrela: 92, coracao: 86, gota: 98, losango: 90, hexagono: 94, angular: 96, flamula: 92, pontudo: 88 }; // até onde cabe texto embaixo
+const SHAPE_LOW = { diamante: 88, triangulo: 88, seta: 88, estrela: 92, coracao: 86, gota: 98, losango: 90, hexagono: 94, angular: 96, flamula: 92, bandeira: 80, pontudo: 88 }; // até onde cabe texto embaixo
+// itens que a pessoa somou ao escudo ou à camisa
+function exSVG(c, L, bg, fnt, small) {
+  return (L || []).filter(e => e.t !== "d" && !(small && (e.t === "t" || e.z < 26))).map(e => {
+    const col = e.c || contra(bg, c.i2 || c.ic || c.c2 || c.num || "#ffffff"), out = e.o ? (lum(col) > .5 ? "#111318" : "#ffffff") : null;
+    const h = e.t === "s" ? simbSVG(Object.assign({}, c, { icon: e.v, ic: col, i2: c.i2 || c.c2 }), e.x, e.y, e.z, bg, { out }) : fitTxt(e.v, e.x, e.y, 96, e.z * .7, fnt, col, out ? `stroke="${out}" stroke-width="${(1.5 + e.z * .05).toFixed(1)}" stroke-linejoin="round" paint-order="stroke"` : "");
+    return e.r ? `<g transform="rotate(${e.r} ${e.x} ${e.y})">${h}</g>` : h;
+  }).join("");
+}
 function crestSVG(c, size) {
-  c = c || {}; const id = "cr" + (CREST_N++), small = size < 34, mid = size < 64, lay = c.lay || "livre", fnt = c.fnt || "display";
+  c = c || {}; if (c.lay == null && !c.mono) c = Object.assign({}, c, { mono: "lado" }); const id = "cr" + (CREST_N++), small = size < 34, mid = size < 64, lay = c.lay || "livre", fnt = c.fnt || "display";
   let shape = CREST_SHAPE_D[c.shape] ? c.shape : "escudo"; if (lay === "anel" && !["redondo", "selo", "octogono", "hexagono", "escudo", "quadrado"].includes(shape)) shape = "redondo";
   const sh = CREST_SHAPE_D[shape], c1 = c.c1 || "#f5c542", c2 = c.c2 || "#111318", c3 = c.c3 || c2, CH = c.__ch;
   const nome = c.nome || c.txt || "", tc = contra(c1, c.tc || c2), icc = c.ic || c2, ko = c.ko || null, bwv = { normal: 5, fina: 2.6, grossa: 9, dupla: 5, nenhuma: 0 }[c.bw] != null ? { normal: 5, fina: 2.6, grossa: 9, dupla: 5, nenhuma: 0 }[c.bw] : 5;
   const isz = CREST_ISZ_V[c.isz] || 1, grd = c.gr && c.gr !== "nenhum", low = SHAPE_LOW[shape] || 100;
   const pat = k => { const d = CREST_PAT_D[k] || ""; return d === "MOLDURA" ? `<g fill="none" stroke="currentColor" stroke-width="22">${sh}</g>` : d; };
   const desenho = `<g fill="${c2}" color="${c2}">${pat(c.pat)}</g>${c.c4 && c.pat2 && c.pat2 !== "liso" ? `<g fill="${c.c4}" color="${c.c4}">${pat(c.pat2)}</g>` : ""}`;
+  const exD = (c.ex || []).filter(e => e.t === "d").map(e => { const q = e.c || c.i2 || c3; return `<g fill="${q}" color="${q}">${pat(e.v)}</g>`; }).join(""), exB = exSVG(c, (c.ex || []).filter(e => e.b), c1, fnt, small), exF = exSVG(c, (c.ex || []).filter(e => !e.b), c1, fnt, small);
   const haloBg = c.pat && c.pat !== "liso" ? c1 : null, hal = c.hn || small ? null : haloBg; // só precisa de contorno se houver desenho atrás
   const plate = (y, h, w, fill, label, col, sk) => `<g ${sk ? `transform="translate(50 ${y}) skewX(-10) translate(-50 ${-y})"` : ""}><rect x="${50 - w / 2 - 2}" y="${y - h / 2 - 2}" width="${w + 4}" height="${h + 4}" rx="2.5" fill="${lum(fill) < .5 ? "#ffffff" : "#0b0d12"}"/><rect x="${50 - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="1.5" fill="${fill}"/>${fitTxt(label, 50, y, w - 6, h * .92, fnt, col)}</g>`;
   const ribbon = (y, h, w, fill, label, col) => { const e = 9, a = 50 - w / 2, b = 50 + w / 2, dk = mix(fill, "#000000", .4); return `<g stroke="${mix(fill, "#000000", .72)}" stroke-width="1" stroke-linejoin="round"><polygon points="${a - e},${y - h / 2 + 4} ${a + 6},${y - h / 2 + 4} ${a + 6},${y + h / 2 + 4} ${a - e},${y + h / 2 + 4} ${a - e + 5},${y + 4}" fill="${dk}"/><polygon points="${b + e},${y - h / 2 + 4} ${b - 6},${y - h / 2 + 4} ${b - 6},${y + h / 2 + 4} ${b + e},${y + h / 2 + 4} ${b + e - 5},${y + 4}" fill="${dk}"/><path d="M${a} ${y - h / 2} Q50 ${y - h / 2 + 3} ${b} ${y - h / 2} V${y + h / 2} Q50 ${y + h / 2 + 3} ${a} ${y + h / 2} Z" fill="${fill}"/></g>${fitTxt(label, 50, y + 1.6, w - 7, h * .9, fnt, col)}`; };
   let inn = "", over = "", bare = false; // inn: dentro do recorte · over: por cima da borda
-  const S0 = lay === "livre" || lay === "topo" || lay === "faixa" || lay === "diag" ? desenho : c.pat && c.pat !== "liso" ? `<g opacity="${lay !== "mono" ? .55 : ["metade", "quartos", "metadeh", "terco", "canto", "bicolor", "moldura", "aro"].includes(c.pat) ? 1 : .32}">${desenho}</g>` : "";
+  const S0 = (lay === "livre" || lay === "topo" || lay === "faixa" || lay === "diag" ? desenho : c.pat && c.pat !== "liso" ? `<g opacity="${lay !== "mono" ? .55 : ["metade", "quartos", "metadeh", "terco", "canto", "bicolor", "moldura", "aro"].includes(c.pat) ? 1 : .22}">${desenho}</g>` : "") + exD + exB;
   if (lay === "anel") {
     const R = shape === "redondo" ? 46 : shape === "selo" ? 43 : shape === "escudo" ? 38 : 41, cy = shape === "escudo" ? 0 : 0, ri = small ? R - 9 : R - 15, rt = (R + ri) / 2 - .4, bandC = c2, tCol = contra(bandC, c.tc && c.tc !== c2 ? c.tc : c1), h = R - ri - 3.5;
     inn = `<rect width="100" height="120" fill="${shape === "redondo" ? bandC : c1}"/><circle cx="50" cy="60" r="${R}" fill="${bandC}"/><clipPath id="${id}i"><circle cx="50" cy="60" r="${ri}"/></clipPath><g clip-path="url(#${id}i)"><rect width="100" height="120" fill="${grd ? `url(#${id}g)` : c1}"/>${S0}</g><circle cx="50" cy="60" r="${ri}" fill="none" stroke="${tCol}" stroke-width="${small ? 2 : 1.6}"/>`;
@@ -5022,6 +5050,20 @@ function crestSVG(c, size) {
     const w = 34, y0 = 13, y1 = low - 1, t = contra(c1, c.tc || c2);
     inn = `<rect width="100" height="120" fill="${c2}"/>${S0}<rect x="${50 - w / 2 - 5}" width="${w + 10}" height="120" fill="${t}"/><rect x="${50 - w / 2 - 3}" width="${w + 6}" height="120" fill="${c1}"/>` + vertTxt(small ? c.txt || nome.slice(0, 3) : nome, 50, y0, y1, w - 5, fnt, t, c.vt, 6);
     if (c.icon && c.icon !== "nenhum" && !small) inn += [18, 82].map(x => simbSVG(c, x, 34, 17, c2, { col: contra(c2, c1) })).join("");
+  } else if (lay === "combo") {
+    const y0 = 11, y1 = c.cn && !small ? 69 : low - 7, H = y1 - y0, cy = (y0 + y1) / 2, K = contra(c1, icc), K2 = contra(c2, c1), cb = c.cb || "frente", temS = c.icon && c.icon !== "nenhum" && c.icon !== "letra", cs = temS ? c : Object.assign({}, c, { icon: "estrela" }), T = c.txt || "FC";
+    const sy = (x, y, s, o, q) => simbSVG(q || cs, x, y, s * Math.min(1.25, isz), c1, Object.assign({ col: K, out: hal }, o)), mo = (x, y, s, st, bg, col) => monoSVG(Object.assign({}, c, { txt: T, mono: st || c.mono }), x, y, s, bg || c1, col || K), c22 = Object.assign({}, c, { icon: c.icon2 });
+    const qy = c.cn && !small ? 41 : 56, q1 = qy === 41 ? 25 : 33, q2 = qy === 41 ? 56 : 73, qz = qy === 41 ? .84 : 1, dois = c.icon2 && c.icon2 !== "nenhum";
+    inn = `<rect width="100" height="120" fill="${grd ? `url(#${id}g)` : c1}"/>${cb === "partido" ? `<rect x="50" width="50" height="120" fill="${c2}"/>` : cb === "quartos" ? `<path d="M50 0H100V${qy}H50ZM0 ${qy}H50V120H0Z" fill="${c2}"/>` : ""}${S0}`;
+    if (cb === "frente") inn += sy(50, cy - H * .08, H * .86) + mo(50, cy + H * .32, H * .44, "lado", c1, contra(c1, c.i2 && longeCor(c.i2, K) > 110 ? c.i2 : K));
+    if (cb === "atras") inn += mo(50, cy, H * .84, null, c1, mix(c1, K, .5)) + sy(50, cy + 2, H * .6, { out: c1 });
+    if (cb === "cima") inn += sy(50, y0 + H * .31, H * .6) + mo(50, y1 - H * .16, H * .32, "lado");
+    if (cb === "baixo") inn += mo(50, y0 + H * .2, H * .32, "lado") + sy(50, y1 - H * .31, H * .56);
+    if (cb === "lado") inn += sy(30, cy, 36) + `<rect x="49.2" y="${cy - 21}" width="1.8" height="42" fill="${K}"/>` + mo(69, cy, 31, T.length > 2 ? "empilhado" : null);
+    if (cb === "entre") { const L = Array.from(T), a = L[0], b = L[L.length - 1]; inn += monoSVG(Object.assign({}, c, { txt: a }), 21, cy, 26, c1, K) + monoSVG(Object.assign({}, c, { txt: b }), 79, cy, 26, c1, K) + sy(50, cy, 33); }
+    if (cb === "quartos") inn += `<path d="M50 0V120M0 ${qy}H100" stroke="${c3}" stroke-width="2.4"/>` + sy(30, q1, 32 * qz) + mo(70, q1, 27 * qz, "lado", c2, K2) + mo(qy === 41 ? 30 : 34, q2, 25 * qz, "lado", c2, K2) + sy(qy === 41 ? 70 : 66, q2, 29 * qz, null, dois ? c22 : cs);
+    if (cb === "partido") inn += `<path d="M50 0V120" stroke="${c3}" stroke-width="2.4"/>` + sy(28.5, cy, 36) + (dois ? simbSVG(c22, 71.5, cy, 36, c2, { col: K2 }) : mo(71, cy, 30, T.length > 2 ? "empilhado" : null, c2, K2));
+    if (c.cn && !small) over = ribbon(80, 16, 84, cb === "partido" || cb === "quartos" ? c3 : c2, nome, contra(cb === "partido" || cb === "quartos" ? c3 : c2, c1));
   } else if (lay === "mono") {
     inn = `<rect width="100" height="120" fill="${grd ? `url(#${id}g)` : c1}"/>${S0}` + monoSVG(c, 50, (c.sub || c.ano) && !mid ? 53 : 58, (c.txt || "").length > 2 ? 52 * isz : 56 * isz, c1, contra(c1, icc));
     if ((c.sub || c.ano) && !mid) inn += fitTxt(c.sub || c.ano, 50, low - 8, 40, 8, fnt, tc, hal ? `stroke="${c1}" stroke-width="2.4" paint-order="stroke"` : "");
@@ -5046,10 +5088,12 @@ function crestSVG(c, size) {
     const tp = c.tpos || "baixo", ly = Math.min(101, low + 1), has = c.txt && c.icon !== "letra";
     inn = `<rect width="100" height="120" fill="${grd ? `url(#${id}g)` : c1}"/>${S0}`;
     const R = 22 * isz, mf = c.mf || c1, M = { circulo: `<circle cx="50" cy="58" r="${R}" fill="${mf}" stroke="${c3}" stroke-width="2.6"/>`, anel: `<circle cx="50" cy="58" r="${R}" fill="none" stroke="${c3}" stroke-width="2.6"/>`, losango: `<polygon points="50,${58 - R * 1.2} ${50 + R * 1.2},58 50,${58 + R * 1.2} ${50 - R * 1.2},58" fill="${mf}" stroke="${c3}" stroke-width="2.6"/>`, escudo: `<g transform="translate(${50 - R} ${58 - R * 1.15}) scale(${R / 50})" fill="${mf}" stroke="${c3}" stroke-width="${2.6 * 50 / R}">${CREST_SHAPE_D.escudo}</g>`, hexagono: `<g transform="translate(${50 - R} ${58 - R * 1.2}) scale(${R / 50})" fill="${mf}" stroke="${c3}" stroke-width="${2.6 * 50 / R}">${CREST_SHAPE_D.hexagono}</g>` }[c.med] || "";
-    inn += M + simbSVG(c, 50, tp === "cima" && has ? 66 : has ? 55 : 60, (M ? 34 : c.icon === "letra" ? 48 : 58) * isz, M && c.med !== "anel" ? mf : c1, { out: M ? null : hal });
-    if (has && !small) { if (tp === "faixa") over += ribbon(ly - 9, 15, c.txt.length > 2 ? 62 : 52, c.c4 || c3, c.txt, contra(c.c4 || c3, c.tc || c1)); else inn += fitTxt(c.txt, 50, tp === "cima" ? 27 : ly - 5, 40, 18, fnt, tc, hal || pat(c.pat) ? `stroke="${c1}" stroke-width="3" paint-order="stroke"` : ""); }
+    inn += M + simbSVG(c, 50, M ? 58 : tp === "cima" && has ? 69 : has ? (low < 93 ? 45 : 47) : 60, M ? 32 * isz : has && !small ? Math.min(low < 93 ? 46 : 52, 46 * isz) : (c.icon === "letra" ? 48 : 58) * isz, M && c.med !== "anel" ? mf : c1, { out: M ? null : hal });
+    if (has && !small) { if (tp === "faixa") over += ribbon(ly - 9, 15, c.txt.length > 2 ? 62 : 52, c.c4 || c3, c.txt, contra(c.c4 || c3, c.tc || c1)); else inn += fitTxt(c.txt, 50, tp === "cima" ? 27 : ly - 5, 40, 18, fnt, tc, `stroke="${c1}" stroke-width="5" stroke-linejoin="round" paint-order="stroke"`); }
     if (c.ano && !mid) inn += fitTxt(c.ano, 50, tp === "baixo" ? 16 : ly + 4, 24, 7.5, fnt, tc, `stroke="${c1}" stroke-width="2" paint-order="stroke"`);
   }
+  if (bare || lay === "mascote") over += exF; else inn += exF;
+  if (bare) over = exB + over;
   // borda com contorno externo, linha interna e acabamento
   const sc = k => `transform="translate(50 60) scale(${k}) translate(-50 -60)"`;
   const line = (w, col, k) => `<g fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" ${k ? sc(k) : ""}>${sh}</g>`;
@@ -5090,7 +5134,7 @@ function kitLayers(k, id) { // corpo da camisa em 100x100 (também vira a textur
   const c1 = k.c1 || "#f5c542", c2 = k.c2 || "#111318", c3 = k.c3 || null, grd = k.gr && k.gr !== "nenhum", tom = k.ton ? (Math.abs(lum(c1) - lum(c2)) > .3 ? mix(c1, c2, .24) : mix(c1, c2, .5)) : c2;
   const wide = 'transform="translate(50 0) scale(1.17 1.03) translate(-50 0)"', soMangas = k.pat === "mangas" ? `<g fill="${c2}"><path d="${KSLV[0]}"/><path d="${KSLV[1]}"/></g>` : "";
   const p1 = soMangas || (k.pat === "gola" ? "" : `<g ${wide} fill="${tom}" color="${tom}">${KIT_PAT_D[k.pat] || ""}</g>`), p2 = c3 && k.pat2 && k.pat2 !== "liso" ? `<g ${wide} fill="${c3}" color="${c3}">${KIT_PAT_D[k.pat2] || ""}</g>` : "";
-  return { defs: grd ? gradDef(id + "g", k.gr, c1, k.g2 || c2) : "", layers: `<rect width="100" height="100" fill="${grd ? `url(#${id}g)` : c1}"/>${p1}${p2}${k.cm ? `<g fill="${k.cm}"><path d="${KSLV[0]}"/><path d="${KSLV[1]}"/></g>` : ""}` };
+  return { defs: grd ? gradDef(id + "g", k.gr, c1, k.g2 || c2) : "", layers: `<rect width="100" height="100" fill="${grd ? `url(#${id}g)` : c1}"/>${p1}${p2}${(k.ex || []).filter(e => e.t === "d").map(e => { const q = e.c || c3 || c2; return `<g ${wide} fill="${q}" color="${q}">${KIT_PAT_D[e.v] || ""}</g>`; }).join("")}${k.cm ? `<g fill="${k.cm}"><path d="${KSLV[0]}"/><path d="${KSLV[1]}"/></g>` : ""}` };
 }
 function kitSVG(k, size, num, crest, o) {
   k = k || {}; o = o || {}; const id = "kt" + (CREST_N++), L = kitLayers(k, id), c1 = k.c1 || "#f5c542", c2 = k.c2 || "#111318", back = !!o.back, big = size >= 90, tiny = size < 50, base = k.gr && k.gr !== "nenhum" ? mix(c1, k.g2 || c2, .5) : c1;
@@ -5113,9 +5157,10 @@ function kitSVG(k, size, num, crest, o) {
   const la = { lisa: `<g fill="${d2}"><path d="M23.5 36.5 C24.5 54 24 76 22 95 L27.6 95.8 C29.4 76 29 54 25.4 38 Z"/><path d="M76.5 36.5 C75.5 54 76 76 78 95 L72.4 95.8 C70.6 76 71 54 74.6 38 Z"/></g>`, dupla: `<g fill="none" stroke="${d2}" stroke-width="1.5"><path d="M25.4 40 C27 60 26.6 78 25 95"/><path d="M28.4 44 C29.8 60 29.4 78 28 95"/><path d="M74.6 40 C73 60 73.4 78 75 95"/><path d="M71.6 44 C70.2 60 70.6 78 72 95"/></g>`, nome: tiny ? "" : [[26.6, -90], [73.4, 90]].map(([x, r]) => `<g transform="translate(${x} 68) rotate(${r})"><rect x="-28" y="-3" width="56" height="6" fill="${d2}"/>${fitTxt(k.nvt || sig, 0, 0, 46, 5, nf, contra(d2, c1))}</g>`).join("") }[k.la] || "";
   // marca d'água gigante e nome na vertical
   const wmC = lum(base) > .5 ? "#000000" : "#ffffff";
-  const wm = tiny || !crest ? "" : k.wm === "sigla" ? `<g opacity=".13">${fitTxt(sig, 50, 60, 66, 62, crest.fnt || nf, wmC)}</g>` : k.wm === "simbolo" ? (() => { const m = mascKey(crest.icon), sb = SIMB_ART[crest.icon], tint = lum(base) > .5 ? "#000000" : "#ffffff"; return sb ? `<g transform="translate(22 34) scale(.58)" opacity=".16">${simbArt(crest.icon, { c: tint, line: base, eye: base, c2: tint })}</g>` : m ? `<g transform="translate(22 34) scale(.58)" opacity=".2">${mascArt(m, { c: lum(base) > .5 ? "#000000" : "#ffffff", line: base, eye: base, c2: base })}</g>` : `<g transform="translate(50 62) scale(1.35) translate(-50 -60)" fill="${wmC}" stroke="${wmC}" opacity=".13">${(crestIcons(base)[crest.icon] || "").replace("LETRA", "")}</g>`; })() : "";
+  const wmT = () => `<g opacity=".13">${fitTxt(sig, 50, 60, 66, 62, crest.fnt || nf, wmC)}</g>`, wmS = () => { const m = mascKey(crest.icon), sb = SIMB_ART[crest.icon], tint = lum(base) > .5 ? "#000000" : "#ffffff"; return sb ? `<g transform="translate(22 34) scale(.58)" opacity=".16">${simbArt(crest.icon, { c: tint, line: base, eye: base, c2: tint })}</g>` : m ? `<g transform="translate(22 34) scale(.58)" opacity=".2">${mascArt(m, { c: lum(base) > .5 ? "#000000" : "#ffffff", line: base, eye: base, c2: base })}</g>` : `<g transform="translate(50 62) scale(1.35) translate(-50 -60)" fill="${wmC}" stroke="${wmC}" opacity=".13">${(crestIcons(base)[crest.icon] || "").replace("LETRA", "")}</g>`; }, wm = tiny || !crest ? "" : k.wm === "sigla" ? wmT() : k.wm === "simbolo" ? wmS() : k.wm === "ambos" ? wmT() + wmS() : "";
   const nvT = Array.from((k.nvt || "").replace(/\s/g, "")), nvx = (k.la && k.la !== "nenhum" ? { esq: 33, dir: 67, centro: 50 } : { esq: 30.5, dir: 69.5, centro: 50 })[k.nv], nvC = k.nv === "centro" && k.pat === "centro" && !k.ton ? contra(c2, c1) : contra(base, k.num || c2);
   const nv = nvx && nvT.length && !back && size >= 40 ? vertTxt(k.nvt, nvx, k.nv === "centro" ? (k.sp ? 51 : 27) : k.sp ? 51 : 38, 90, k.nv === "centro" ? 14 : 6.4, nf, nvC, k.vt, 8, k.nv === "centro" ? "" : otl(nvC)) : "";
+  const exk = b => back || size < 40 ? "" : `<g clip-path="url(#${id})">${exSVG(k, (k.ex || []).filter(e => !!e.b === !!b), base, nf, size < 60)}</g>`;
   // volume do tecido
   const vol = `<linearGradient id="${id}s"><stop offset="0" stop-color="#000" stop-opacity=".34"/><stop offset=".2" stop-color="#000" stop-opacity=".02"/><stop offset=".38" stop-color="#fff" stop-opacity=".1"/><stop offset=".62" stop-color="#fff" stop-opacity=".02"/><stop offset=".82" stop-color="#000" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></linearGradient>`;
   const fold = tiny ? "" : `<g fill="none" stroke="#000" stroke-linecap="round" opacity=".17"><path d="M24 40 C30 46 34 48 41 49" stroke-width="1.6"/><path d="M76 40 C70 46 66 48 59 49" stroke-width="1.6"/><path d="M24 90 C32 84 38 82 46 83" stroke-width="1.4"/><path d="M75 82 C68 78 64 77 57 79" stroke-width="1.3"/><path d="M13 27 C15 32 16 37 15.5 44" stroke-width="1.2"/><path d="M87 27 C85 32 84 37 84.5 44" stroke-width="1.2"/></g><g fill="none" stroke="#fff" stroke-linecap="round" opacity=".13"><path d="M25 43 C31 49 35 51 42 52" stroke-width="1.2"/><path d="M75 43 C69 49 65 51 58 52" stroke-width="1.2"/></g>`;
@@ -5130,7 +5175,7 @@ function kitSVG(k, size, num, crest, o) {
   const nome = back ? fitTxt(String(o.nome || "").toUpperCase(), 50, 22, 38, 8, nf, nc, nst) + fitTxt(N, 50, 52, 38, 50, nf, nc, nst) + (k.sp2 && size >= 60 ? fitTxt(k.sp2.toUpperCase(), 50, 84, 30, 6.4, "sans", spC) : "")
     : !N || k.np === "nenhum" ? "" : k.np === "peito" && size >= 50 ? fitTxt(N, 36, k.fo && k.fo !== "nenhum" ? 33 : 28, 12, 11, nf, nc, nst) : fitTxt(N, nv && k.nv === "esq" ? 54 : nv && k.nv === "dir" ? 46 : 50, spT && size >= 50 ? 70 : nv && k.nv === "centro" ? 200 : 62, 32, spT && size >= 50 ? 26 : 34, nf, nc, nst);
   const ch = k.__ch && size >= 34 ? `<g transform="translate(88 31) rotate(28)"><circle r="4.6" fill="#f5c542" stroke="#7a5300" stroke-width="1"/><polygon points="${starPts(0, .3, 3, 1.3, 5)}" fill="#7a5300"/></g>` : "";
-  return `<svg class="kitsvg" viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true"><defs><clipPath id="${id}"><path d="${KBODY}"/></clipPath>${L.defs}${vol}</defs>${inner}<g clip-path="url(#${id})">${L.layers}${wm}${la}${om}${trim}<rect width="100" height="100" fill="url(#${id}s)"/>${fold}${seam}</g><path d="${KBODY}" fill="none" stroke="rgba(0,0,0,.6)" stroke-width="1.3" stroke-linejoin="round"/>${GO}${fo}${cr}${ch}${sp}${nv}${nome}</svg>`;
+  return `<svg class="kitsvg" viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true"><defs><clipPath id="${id}"><path d="${KBODY}"/></clipPath>${L.defs}${vol}</defs>${inner}<g clip-path="url(#${id})">${L.layers}${wm}${exk(1)}${la}${om}${trim}<rect width="100" height="100" fill="url(#${id}s)"/>${fold}${seam}</g><path d="${KBODY}" fill="none" stroke="rgba(0,0,0,.6)" stroke-width="1.3" stroke-linejoin="round"/>${GO}${fo}${cr}${ch}${sp}${nv}${nome}${exk(0)}</svg>`;
 }
 // uniforme completo: camisa, calção e meião
 function kitFull(k, w, num, crest, o) {
@@ -5585,9 +5630,11 @@ CREST_LBL.icon.push("Tigre", "Pantera", "Leão", "Urso", "Gorila", "Javali", "Ra
 CREST_LBL.fnt.push("Impacto", "Universitária", "Gótica", "Militar", "Bloco", "Tecnológica", "Imperial", "Velocidade");
 KIT_NAMES.push("Garras", "Estilhaços", "Curvas de nível", "Escamas", "Pinceladas", "Ondas japonesas", "Triângulos", "Meio-tom", "Chamas", "Raio", "Losangos", "Círculos", "Pixels", "Teia");
 KIT_GOLA_LBL.push("Mandarim", "Cruzada"); KIT_FONT_LBL.push(...CREST_LBL.fnt.slice(4));
-const LAY_LBL = { anel: "Nome no anel", mascote: "Mascote com placa", topo: "Nome no topo", vertical: "Nome na vertical", mono: "Só a sigla", faixa: "Nome na fita", diag: "Faixa diagonal", letreiro: "Letreiro sem escudo", livre: "Símbolo e sigla" };
+const LAY_LBL = { anel: "Nome no anel", mascote: "Mascote com placa", topo: "Nome no topo", vertical: "Nome na vertical", mono: "Só a sigla", faixa: "Nome na fita", diag: "Faixa diagonal", letreiro: "Letreiro sem escudo", livre: "Símbolo e sigla", combo: "Sigla com símbolo" };
+const COMBO_LBL = { frente: "Sigla na frente", atras: "Sigla ao fundo", cima: "Símbolo em cima", baixo: "Símbolo embaixo", lado: "Lado a lado", entre: "Símbolo entre as letras", quartos: "Quatro partes", partido: "Meio a meio" };
 const MONO_LBL = ["Entrelaçada", "Empilhada", "Lado a lado", "Em escada", "Letra central"];
 const SUBTABS = {
+  comb: [["sig", "Sigla com símbolo"], ["des", "Desenhos"], ["esc", "Itens no escudo"], ["cam", "Itens na camisa"]],
   escudo: [["comp", "Composição"], ["forma", "Formato"], ["simb", "Símbolo"], ["sigla", "Sigla"], ["texto", "Textos e letra"], ["fundo", "Desenho do fundo"], ["acab", "Borda e acabamento"], ["estre", "Estrelas e enfeites"]],
   camisa: [["modelo", "Modelo"], ["gola", "Gola e mangas"], ["det", "Detalhes"], ["nome", "Nome na vertical"], ["num", "Número"], ["patro", "Patrocínio e marca"], ["calcao", "Calção e meião"]]
 };
@@ -5595,6 +5642,25 @@ const clubPal = m => { const c = m.crest || {}, k = m.kit || {}; return [c.c1 ||
 function clubNow(m) { return { crest: Object.assign({}, m.crest), kit: Object.assign({}, m.kit), kit2: Object.assign({}, m.kit2 || awayKit(m.kit)) }; }
 // guarda o visual anterior para o botão Desfazer
 function clubUndo(mi) { const m = mgrOf(mi), s = JSON.stringify(clubNow(m)); UI.undo = (UI.undo || []).filter(x => x.mi === mi); if (!UI.undo.length || UI.undo[UI.undo.length - 1].s !== s) UI.undo.push({ mi, s }); if (UI.undo.length > 30) UI.undo.shift(); }
+// itens extras (aba Combinar)
+const exAlvo = (m, w) => w === "crest" ? m.crest || {} : (UI.kitTab === 2 ? m.kit2 || awayKit(m.kit) : m.kit) || {};
+function exPut(mi, w, L) { clubUndo(mi); (w === "crest" ? setCrest : setKit)(mi, { ex: L }); }
+function clubEx(a, b) {
+  if (!/^(combo|exadd|exdel|exsel|exset|exmove)$/.test(a)) return false;
+  const mi = +b.dataset.mi, w = b.dataset.w, m = mgrOf(mi);
+  if (a === "combo") { const c = m.crest || {}; clubUndo(mi); setCrest(mi, { lay: "combo", cb: b.dataset.v, nome: c.nome || limpaTxt(m.team, 18).toUpperCase(), txt: c.txt || siglaDe(m.team), icon: !c.icon || c.icon === "nenhum" || c.icon === "letra" ? "estrela" : c.icon }); return true; }
+  const L = (exAlvo(m, w).ex || []).map(e => Object.assign({}, e)), i = Math.min(UI.exi || 0, Math.max(0, L.length - 1));
+  if (a === "exsel") { UI.exi = +b.dataset.k; render(true); return true; }
+  if (a === "exadd") {
+    if (L.length >= 5) { toast("O limite é de 5 itens. Apague um para somar outro."); return true; }
+    const t = b.dataset.t, cam = w === "kit"; UI.exi = L.length;
+    L.push({ t, v: t === "s" ? "estrela" : t === "t" ? (m.crest && m.crest.txt || siglaDe(m.team)) : "diagonalinv", x: cam && t === "s" ? 38 : 50, y: cam ? (t === "s" ? 33 : 91) : t === "s" ? 24 : 88, z: cam ? 14 : t === "s" ? 24 : 26, r: 0, c: null, o: t !== "d", b: false });
+  }
+  if (a === "exdel") { L.splice(i, 1); UI.exi = Math.max(0, i - 1); }
+  if (a === "exmove") { const j = i + +b.dataset.k; if (j < 0 || j >= L.length) return true; [L[i], L[j]] = [L[j], L[i]]; UI.exi = j; }
+  if (a === "exset" && L[i]) { const f = b.dataset.f; let v = b.dataset.v; L[i][f] = f === "o" || f === "b" ? v === "1" : f === "c" ? v || null : f === "v" ? v : +v; }
+  exPut(mi, w, L); return true;
+}
 function setClub(mi, x) { clubUndo(mi); useLook(mi, x); }
 function clubTexts(m, q) { // troca o desenho sem perder o que a pessoa escreveu e conquistou
   const c = m.crest || {}, k = m.kit || {};
@@ -5620,6 +5686,7 @@ function clubClick(a, b) { // botões do estúdio; devolve true quando tratou o 
     if (f === "lay" && !c.nome) patch.nome = limpaTxt(m.team, 18).toUpperCase();
     if (f === "lay" && !c.txt) patch.txt = siglaDe(m.team);
     if (f === "lay" && v === "mascote" && !mascKey(c.icon)) patch.icon = "lobo";
+    if (f === "pat2" && v !== "liso" && !c.c4) patch.c4 = c.i2 && c.i2 !== c.c2 && c.i2 !== c.c1 ? c.i2 : "#ffffff";
     if (f === "mono" && (c.lay || "livre") === "livre") patch.icon = "letra";
     setCrest(mi, patch); return true;
   }
@@ -5633,6 +5700,7 @@ function clubClick(a, b) { // botões do estúdio; devolve true quando tratou o 
 function clubChange(el) {
   const mi = +el.dataset.mi, id = el.id, f = id.slice(2), v = el.value, m = mgrOf(mi);
   if (id.startsWith("p-")) { const p = clubPal(m); p[+f] = v; setClub(mi, applyPal(m, p)); return; }
+  if (id.startsWith("x-")) { const w = el.dataset.w, L = (exAlvo(m, w).ex || []).map(e => Object.assign({}, e)), e = L[Math.min(UI.exi || 0, L.length - 1)]; if (!e) return; e[f] = f === "v" ? limpaTxt(v, 12).toUpperCase().trim() || e.v : f === "c" ? v : Math.round(+v); return exPut(mi, w, L); }
   clubUndo(mi);
   if (id.startsWith("c-")) {
     const c = m.crest || {}, val = f === "stars" ? +v : f === "nch" ? v === "1" : f === "fx" ? limpaTxt(v, 28) : f === "nome" ? limpaTxt(v, 18).toUpperCase().trim() : f === "sub" ? limpaTxt(v, 20).toUpperCase().trim() : f === "txt" ? v.toUpperCase().replace(/[^A-Z0-9À-Ú]/g, "").slice(0, 3) : f === "ano" ? v.replace(/[^0-9]/g, "").slice(0, 4) : v, patch = { [f]: val };
@@ -5654,7 +5722,7 @@ function crestEditor(force) {
   // peças da tela
   const thumb = (a, f, v, on, svg, label, t) => `<button class="cth ${on ? "on" : ""}" data-a="${a}" data-f="${f}" data-v="${v == null ? "" : v}" ${t ? `data-t="${t}"` : ""} data-mi="${mi}" aria-pressed="${!!on}" title="${esc(label)}">${svg}<span>${esc(label)}</span></button>`;
   const cT = (f, v, label, p, s) => thumb("cset", f, v, (c[f] == null || c[f] === "" ? { lay: "livre", ac: "liso", orn: "nenhum", bw: "normal", mono: "entrelacado", fnt: "display", pat: "liso", isz: "m", med: "nenhum", gr: "nenhum", vt: "auto", tpos: "baixo" }[f] : c[f]) === v, crestSVG(at(c, Object.assign({ stars: 0 }, p || { [f]: v })), s || 58), label);
-  const kT = (f, v, label, p, s) => thumb("kset", f, v, (k[f] == null || k[f] === "" ? { gl: "padrao", nf: "display", pat2: "liso", gr: "nenhum", np: "centro", sps: "texto", vt: "auto" }[f] || "nenhum" : k[f]) === v, kitSVG(at(k, p || { [f]: v }), s || 74, 10, c), label);
+  const kT = (f, v, label, p, s) => thumb("kset", f, v, (k[f] == null || k[f] === "" ? { gl: "padrao", wm: "nenhum", nf: "display", pat2: "liso", gr: "nenhum", np: "centro", sps: "texto", vt: "auto" }[f] || "nenhum" : k[f]) === v, kitSVG(at(k, p || { [f]: v }), s || 74, 10, c), label);
   const grid = (h, big) => `<div class="cgrid ${big ? "big" : ""}">${h}</div>`;
   const chips = (a, o, f, L, t, def) => `<div class="cchips">${L.map(([v, n]) => `<button class="${(o[f] == null ? def : o[f]) === v ? "on" : ""}" data-a="${a}" data-f="${f}" data-v="${v === true ? 1 : v === false ? 0 : v}" ${t ? `data-t="${t}"` : ""} data-mi="${mi}">${n}</button>`).join("")}</div>`;
   const cor = (px, o, f, label, def, opc) => `<div class="ccor ${opc && !o[f] ? "off" : ""}"><label for="${px}-${f}"><input id="${px}-${f}" type="color" data-mi="${mi}" value="${o[f] || def}"><span>${label}${opc && !o[f] ? "<i>automática</i>" : ""}</span></label>${opc && o[f] ? `<button data-a="${px === "c" ? "cset" : "kset"}" data-f="${f}" data-v="" data-mi="${mi}" title="Voltar para a cor automática" aria-label="Voltar para a cor automática: ${label}">✕</button>` : ""}</div>`;
@@ -5671,7 +5739,7 @@ function crestEditor(force) {
       + H("Combinações prontas", `<div class="cpals">${CLUB_PALS.map((p, i) => `<button data-a="clubpal" data-k="${i}" data-mi="${mi}" class="${p.every((x, j) => x === pal[j]) ? "on" : ""}" aria-label="Combinação ${i + 1}">${p.map(x => `<i style="background:${x}"></i>`).join("")}</button>`).join("")}</div>`)
       + H("Ajuste fino do escudo", cores(cc("c1", "Fundo", "#f5c542") + cc("c2", "Desenho e faixas", "#111318") + cc("c3", "Borda", c.c2 || "#ffffff") + cc("ko", "Contorno de fora", "#ffffff", 1) + cc("ic", "Símbolo ou sigla", c.c2 || "#111318", 1) + cc("i2", "Segunda cor do símbolo", "#ffffff", 1) + cc("ey", "Olhos do mascote", "#ffd23f", 1) + cc("tc", "Textos", c.c2 || "#ffffff", 1)));
   } else if (tab === "escudo") {
-    if (sub === "comp") P = H("Composição do escudo", grid(Object.keys(LAY_LBL).map(l => cT("lay", l, LAY_LBL[l], { lay: l, nome, txt: c.txt || siglaDe(m.team), icon: l === "mascote" && !mascKey(c.icon) ? "lobo" : c.icon }, 84)).join(""), true), "É o que mais muda a cara do clube: onde ficam o nome, a sigla e o símbolo.");
+    if (sub === "comp") P = H("Composição do escudo", grid(Object.keys(LAY_LBL).map(l => l === "combo" ? thumb("combo", "cb", c.cb || "frente", lay === l, crestSVG(at(c, { lay: l, nome, txt: c.txt || siglaDe(m.team), stars: 0 }), 84), LAY_LBL[l]) : cT("lay", l, LAY_LBL[l], { lay: l, nome, txt: c.txt || siglaDe(m.team), icon: l === "mascote" && !mascKey(c.icon) ? "lobo" : c.icon }, 84)).join(""), true), "É o que mais muda a cara do clube: onde ficam o nome, a sigla e o símbolo.");
     if (sub === "forma") P = (lay === "letreiro" ? `<p class="cnote">No letreiro o escudo não tem moldura. Escolha outra composição para usar um formato.</p>` : lay === "anel" ? `<p class="cnote">O nome no anel pede formatos arredondados.</p>` : "") + H("Formato", grid(CREST_SHAPES.map((s, i) => [s, i]).filter(([s]) => lay !== "anel" || ["redondo", "selo", "octogono", "hexagono", "escudo", "quadrado"].includes(s)).map(([s, i]) => cT("shape", s, CREST_LBL.shape[i])).join("")));
     if (sub === "simb") P = H("Mascotes", grid(novos.map(x => sIcon(x[0], x[1])).join(""))) + H("Símbolos", grid(sIcon("nenhum", "Nenhum") + simples.map(x => sIcon(x[0], x[1])).join("")))
       + H("Ajustes", cores(cc("ic", "Cor", c.c2 || "#111318", 1) + cc("i2", "Segunda cor", "#ffffff", 1) + cc("ey", "Olhos", "#ffd23f", 1)) + chips("cset", c, "isz", [["p", "Pequeno"], ["m", "Médio"], ["g", "Grande"], ["xg", "Gigante"]], "", "m"))
@@ -5692,18 +5760,39 @@ function crestEditor(force) {
       + H("Cores", cores(kc("c1", "Camisa", "#f5c542") + kc("c2", "Detalhe", "#111318") + kc("g2", "Fim do degradê", k.c2 || "#111318")) + chips("kset", k, "gr", CREST_GR.map((x, i) => [x, CREST_LBL.gr[i]]), "", "nenhum"))
       + (UI.kmais ? H("Segundo desenho por cima", grid(KIT_PATS.map((x, i) => kT("pat2", x, i ? KIT_NAMES[i] : "Nenhum", { pat2: x, c3: k.c3 || "#ffffff" })).join("")) + cores(kc("c3", "Cor do segundo desenho", "#ffffff", 1))) : row(`<button class="btn sm ghost" data-a="kmais">Adicionar um segundo desenho por cima</button>`));
     if (sub === "gola") P = H("Gola", grid(KIT_GOLAS.map((x, i) => kT("gl", x, KIT_GOLA_LBL[i], null, 92)).join(""), true)) + H("Ombros e mangas", grid(KIT_OM.map((x, i) => kT("om", x, ["Lisos", "Fita larga", "Duas fitas", "Fita com a sigla", "Estrelas"][i], null, 92)).join(""), true)) + H("Punhos e barra", chips("kset", k, "pu", [[true, "Com acabamento"], [false, "Sem"]], "b", false)) + H("Cores", cores(kc("gc", "Gola", k.c2 || "#ffffff", 1) + kc("cm", "Mangas", k.c2 || "#ffffff", 1) + kc("pc", "Punhos e barra", k.c2 || "#ffffff", 1)));
-    if (sub === "det") P = H("Laterais", grid(KIT_LA.map((x, i) => kT("la", x, ["Sem faixa", "Faixa cheia", "Faixa dupla", "Nome do clube"][i], null, 92)).join(""), true)) + H("Marca-d'água no tecido", grid(KIT_WM.map((x, i) => kT("wm", x, ["Nenhuma", "Sigla gigante", "Símbolo gigante"][i], null, 92)).join(""), true)) + H("Escudo no peito", chips("kset", k, "nb", [[false, "Com escudo"], [true, "Sem escudo"]], "b", false));
+    if (sub === "det") P = H("Laterais", grid(KIT_LA.map((x, i) => kT("la", x, ["Sem faixa", "Faixa cheia", "Faixa dupla", "Nome do clube"][i], null, 92)).join(""), true)) + H("Marca-d'água no tecido", grid(KIT_WM.map((x, i) => kT("wm", x, ["Nenhuma", "Sigla gigante", "Símbolo gigante", "Sigla e símbolo"][i], null, 92)).join(""), true)) + H("Escudo no peito", chips("kset", k, "nb", [[false, "Com escudo"], [true, "Sem escudo"]], "b", false));
     if (sub === "nome") P = H("Onde fica o nome", grid(KIT_NV.map((x, i) => kT("nv", x, ["Sem nome", "Lado esquerdo", "Lado direito", "No centro"][i], { nv: x, nvt: k.nvt || nome, np: x === "centro" ? "peito" : k.np }, 96)).join(""), true), "Combina com a faixa central e com camisas lisas.") + H("Texto", row(txt("k-nvt", "Nome na camisa (até 18)", k.nvt, 18, nome)) + chips("kset", k, "vt", [["auto", "Automático"], ["pe", "Letras em pé"], ["deitado", "Texto girado"]], "", "auto"));
     if (sub === "num") P = H("Número da frente", chips("kset", k, "np", [["centro", "Grande no centro"], ["peito", "Pequeno no peito"], ["nenhum", "Só nas costas"]], "", "centro")) + H("Letra do número", grid(KIT_FONTS.map((x, i) => thumb("kset", "nf", x, (k.nf || "display") === x, `<svg viewBox="0 0 100 70" width="84" height="59">${fitTxt("10", 50, 35, 70, 58, x, k.num || "#ffffff", `stroke="${k.nc || "none"}" stroke-width="3" paint-order="stroke"`)}</svg>`, KIT_FONT_LBL[i])).join(""))) + H("Cores", cores(kc("num", "Número", "#ffffff") + kc("nc", "Contorno do número", "#000000", 1)));
     if (sub === "patro") P = H("Patrocínio", row(txt("k-sp", "Principal, no peito (até 16)", k.sp, 16, "ex.: KINGS PAY") + txt("k-sp2", "Nas costas (até 12)", k.sp2, 12, "ex.: RESENHA")) + grid(KIT_SPS.map((x, i) => kT("sps", x, ["Só o texto", "Placa", "Contorno", "Inclinado"][i], { sps: x, sp: k.sp || "KINGS PAY" }, 92)).join(""), true) + cores(kc("spc", "Cor do patrocínio", k.num || "#ffffff", 1))) + H("Marca do uniforme", grid(KIT_FO.map((x, i) => kT("fo", x, ["Nenhuma", "Asa", "Onda", "Orbe", "Pico"][i], null, 92)).join(""), true), "Marcas inventadas, no lado oposto ao escudo.");
     if (sub === "calcao") P = H("Calção e meião", cores(kc("sh", "Calção", k.c1 || "#f5c542", 1) + kc("sh2", "Lateral do calção", k.c2 || "#111318", 1) + kc("mi", "Meião", k.c1 || "#f5c542", 1) + kc("mi2", "Listras do meião", k.c2 || "#111318", 1)));
+  } else if (tab === "comb") {
+    const pares = (f, sel) => `<div class="cgrid">${thumb("cset", f, "nenhum", !sel || sel === "nenhum", `<svg viewBox="0 0 10 10" width="54" height="54"></svg>`, "Nenhum")}${novos.concat(simples).map(([x, n]) => thumb("cset", f, x, sel === x, `<svg viewBox="0 0 100 100" width="54" height="54">${simbSVG(at(c, { icon: x, ic: c.ic || c.c2 }), 50, 50, 86, "#161a24", { out: "#ffffff" })}</svg>`, n)).join("")}</div>`;
+    if (sub === "sig") P = H("Como juntar a sigla e o símbolo", grid(CREST_COMBOS.map(x => thumb("combo", "cb", x, lay === "combo" && c.cb === x, crestSVG(at(c, { lay: "combo", cb: x, nome, txt: c.txt || siglaDe(m.team), stars: 0, orn: "nenhum" }), 84), COMBO_LBL[x])).join(""), true))
+      + H("Peças", row(txt("c-txt", "Sigla (até 3 letras)", c.txt, 3, siglaDe(m.team), 'style="text-transform:uppercase"')) + (lay === "combo" ? chips("cset", c, "cn", [[false, "Sem o nome"], [true, "Com o nome numa fita"]], "b", false) : "") + cores(cc("ic", "Símbolo e sigla", c.c2 || "#111318", 1) + cc("i2", "Segunda cor", "#ffffff", 1)) + chips("cset", c, "isz", [["p", "Símbolo pequeno"], ["m", "Médio"], ["g", "Grande"]], "", "m"), "O tipo de letra e o estilo da sigla ficam em Escudo, na parte Sigla.")
+      + H("Símbolo principal", pares("icon", c.icon)) + (lay === "combo" && (c.cb === "quartos" || c.cb === "partido") ? H("Segundo símbolo", pares("icon2", c.icon2), c.cb === "partido" ? "Sem um segundo símbolo, a sigla ocupa a outra metade." : "Sem um segundo símbolo, o principal aparece duas vezes.") : "");
+    if (sub === "des") P = H("Escudo: segundo desenho por cima", grid(CREST_PATS.map((x, i) => cT("pat2", x, i ? CREST_LBL.pat[i] : "Nenhum", { pat2: x, c4: c.c4 || c.i2 || "#ffffff" })).join("")) + cores(cc("c1", "Fundo", "#f5c542") + cc("c2", "Primeiro desenho", "#111318") + cc("c4", "Segundo desenho", "#ffffff", 1)), "O primeiro desenho é o que está em Escudo, na parte Desenho do fundo.")
+      + H(`Uniforme ${w2 ? "reserva" : "principal"}: segundo desenho por cima`, grid(KIT_PATS.map((x, i) => kT("pat2", x, i ? KIT_NAMES[i] : "Nenhum", { pat2: x, c3: k.c3 || "#ffffff" })).join("")) + cores(kc("c1", "Camisa", "#f5c542") + kc("c2", "Primeiro desenho", "#111318") + kc("c3", "Segundo desenho", "#ffffff", 1)));
+    if (sub === "esc" || sub === "cam") {
+      const w = sub === "esc" ? "crest" : "kit", o = w === "crest" ? c : k, L = o.ex || [], i = Math.min(UI.exi || 0, Math.max(0, L.length - 1)), e = L[i], pats = w === "crest" ? CREST_PATS : KIT_PATS, pn = w === "crest" ? CREST_LBL.pat : KIT_NAMES;
+      const nm = x => x.t === "s" ? CREST_LBL.icon[CREST_ICONS.indexOf(x.v)] : x.t === "t" ? "Texto " + x.v : pn[pats.indexOf(x.v)], bt = (a, k2, n, off, ex) => `<button class="btn sm ghost" data-a="${a}" data-w="${w}" data-mi="${mi}" ${k2 != null ? `data-k="${k2}"` : ""} ${ex || ""} ${off ? "disabled" : ""}>${n}</button>`;
+      const sl = (f, n, a, b, u) => `<label class="cslide" for="x-${f}"><span>${n}<b>${e[f]}${u || ""}</b></span><input id="x-${f}" type="range" min="${a}" max="${b}" value="${e[f]}" data-w="${w}" data-mi="${mi}"></label>`;
+      const sw = (f, L2) => `<div class="cchips">${L2.map(([v, n]) => `<button class="${!!e[f] === v ? "on" : ""}" data-a="exset" data-w="${w}" data-f="${f}" data-v="${v ? 1 : 0}" data-mi="${mi}">${n}</button>`).join("")}</div>`;
+      const et = (v, svg, n) => `<button class="cth ${e.v === v ? "on" : ""}" data-a="exset" data-w="${w}" data-f="v" data-v="${v}" data-mi="${mi}" title="${esc(n)}">${svg}<span>${esc(n)}</span></button>`;
+      P = H(w === "crest" ? "Somar itens ao escudo" : `Somar itens ao uniforme ${w2 ? "reserva" : "principal"}`, `<div class="cchips">${[["s", "+ Símbolo"], ["t", "+ Sigla ou texto"], ["d", "+ Desenho"]].map(([t, n]) => `<button data-a="exadd" data-w="${w}" data-t="${t}" data-mi="${mi}" ${L.length >= 5 ? "disabled" : ""}>${n}</button>`).join("")}</div>` + (L.length ? `<div class="cchips cits">${L.map((x, j) => `<button class="${j === i ? "on" : ""}" data-a="exsel" data-k="${j}" data-w="${w}" data-mi="${mi}">${j + 1}. ${esc(nm(x))}</button>`).join("")}</div>` : ""), "Até 5 itens, cada um com posição, tamanho, giro e cor. O último da lista fica por cima." + (w === "kit" ? " Aparecem na frente da camisa." : ""));
+      if (e) P += H("Item " + (i + 1), (e.t === "d" ? "" : `<div class="cslides">${sl("x", "Para os lados", 0, 100)}${sl("y", "Altura", 0, w === "crest" ? 120 : 100)}${sl("z", "Tamanho", 8, 110)}${sl("r", "Giro", -180, 180, "°")}</div>`)
+        + (e.t === "t" ? row(`<label class="f" for="x-v">Texto (até 12)<input id="x-v" type="text" maxlength="12" value="${esc(e.v)}" data-w="${w}" data-mi="${mi}"></label>`) : "")
+        + cores(`<div class="ccor ${e.c ? "" : "off"}"><label for="x-c"><input id="x-c" type="color" data-w="${w}" data-mi="${mi}" value="${e.c || o.i2 || o.c2 || "#ffffff"}"><span>Cor do item${e.c ? "" : "<i>automática</i>"}</span></label>${e.c ? `<button data-a="exset" data-w="${w}" data-f="c" data-v="" data-mi="${mi}" aria-label="Voltar para a cor automática">✕</button>` : ""}</div>`)
+        + (e.t === "d" ? "" : sw("o", [[true, "Com contorno"], [false, "Sem contorno"]]) + sw("b", [[false, "Na frente"], [true, "Atrás do principal"]]))
+        + `<div class="cchips">${bt("exmove", -1, "Descer uma camada", i === 0)}${bt("exmove", 1, "Subir uma camada", i === L.length - 1)}${bt("exdel", null, "Apagar item")}</div>`)
+        + (e.t === "s" ? H("Símbolo do item", grid(novos.concat(simples).map(([x, n]) => et(x, `<svg viewBox="0 0 100 100" width="54" height="54">${simbSVG(at(c, { icon: x, ic: e.c || c.ic || c.c2 }), 50, 50, 86, "#161a24", { out: "#ffffff" })}</svg>`, n)).join(""))) : e.t === "d" ? H("Desenho do item", grid(pats.slice(1).map((x, j) => et(x, w === "crest" ? crestSVG(at(c, { ex: L.map((y, q) => q === i ? at(y, { v: x }) : y), stars: 0 }), 58) : kitSVG(at(k, { ex: L.map((y, q) => q === i ? at(y, { v: x }) : y) }), 74, 10, c), pn[j + 1])).join(""))) : "");
+    }
   } else if (tab === "torcida") {
     P = H("Mascote da comemoração", grid(thumb("cset", "masc", "nenhum", !c.masc || c.masc === "nenhum", `<svg viewBox="0 0 10 10" width="54" height="54"></svg>`, "Nenhum") + novos.concat(simples).map(([x, n]) => thumb("cset", "masc", x, c.masc === x, mascotSVG(at(c, { masc: x }), 54), n)).join("")) + cores(cc("mc", "Cor do mascote", c.c2 || "#111318", 1)), "Aparece na tela quando seu time faz gol.")
       + H("Torcida", chips("cset", c, "tor", TOR_STYLES.map((x, i) => [x, CREST_LBL.tor[i]]), "", "mosaico") + cores(cc("t1", "Cor 1 da torcida", c.c1 || "#f5c542", 1) + cc("t2", "Cor 2 da torcida", c.c2 || "#111318", 1)) + row(txt("c-fx", "Faixa da torcida (até 28)", c.fx, 28, (m.team || "").toUpperCase())));
   } else if (tab === "salvos") P = looksBox(mi, m);
   const back = !!UI.kback, champ = tcrest(m), ck = tkit(m, k);
   const bug = `<div class="tvbug stbug"><div class="tb-l">${CROWN}</div><div class="tb-t" style="--c:${m.color || c.c1}"><span>${crestSVG(champ, 22)}</span><b>${esc((c.txt || (m.team || "").slice(0, 3)).toUpperCase())}</b></div><div class="tb-s num">2<i>-</i>1</div><div class="tb-t r" style="--c:#4cc9f0"><b>RIV</b></div><div class="tb-c num">17:40</div></div>`;
-  const tabs = [["ident", "Identidades"], ["cores", "Cores"], ["escudo", "Escudo"], ["camisa", "Uniformes"], ["torcida", "Torcida"], ["salvos", "Salvos"]];
+  const tabs = [["ident", "Identidades"], ["cores", "Cores"], ["escudo", "Escudo"], ["camisa", "Uniformes"], ["comb", "Combinar"], ["torcida", "Torcida"], ["salvos", "Salvos"]];
   return `<div class="sec-title"><h2>Estúdio do clube</h2><span class="muted">monte a identidade completa: escudo, uniformes, cores e torcida</span></div>
   <div class="card club" style="--k1:${c.c1 || "#f5c542"};--k2:${c.c2 || "#111318"}">
     ${mis.length > 1 ? `<div class="cchips cwho">${mis.map(i => `<button class="${i === mi ? "on" : ""}" data-a="crestmi" data-mi="${i}">${esc(S.managers[i].team)}</button>`).join("")}</div>` : ""}
@@ -6556,6 +6645,7 @@ document.addEventListener("click", e => {
   if (clubClick(a, b)) return;
   if (a === "kmais") { UI.kmais = true; return render(true); }
   if (a === "edsub") { UI.esub = Object.assign({}, UI.esub, { [b.dataset.g]: b.dataset.k }); return render(true); }
+  if (clubEx(a, b)) return;
   if (a === "edtab") { UI[b.dataset.g] = b.dataset.k; return render(true); }
   if (a === "editmi") { UI.editMi = +b.dataset.mi; return render(); }
   if (a === "crestmi") { UI.crestMi = +b.dataset.mi; return render(); }
@@ -6620,7 +6710,7 @@ document.addEventListener("change", e => {
   if (id === "mpos") { UI.mpos = el.value; return render(); }
   if (id && id.startsWith("st-")) { const mi = +el.dataset.mi; if (NET.mode === "client" && S.managers[mi]) { const st = Object.assign({}, S.managers[mi].strat, { [el.dataset.k]: el.value }); S.managers[mi].strat = st; setLocal(mi, "strat", st); } return act({ t: "strat", [el.dataset.k]: el.value, mi }); }
   if (["s-fmt", "s-year", "s-staff", "s-trades", "s-hide", "s-career", "s-inj"].includes(id) && isHost()) return act(readSettings());
-  if (id && /^[ckp]-/.test(id) && el.dataset.mi != null) return clubChange(el);
+  if (id && /^[ckpx]-/.test(id) && el.dataset.mi != null) return clubChange(el);
   if (id === "t-auto") return tacChange(+el.dataset.mi, tac => { tac.autoSub = el.checked; });
   if (id === "t-gkm") return tacChange(+el.dataset.mi, tac => { tac.gkMode = el.value; });
   if (id === "t-pk") return tacChange(+el.dataset.mi, tac => { tac.pk = el.value ? +el.value : null; });
