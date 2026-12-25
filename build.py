@@ -14,6 +14,8 @@ players = players + ligas['players']
 fotos['f'] = dict(ligas['fotos'], **fotos['f'])
 LIGAS_JS = 'const STAFF_LIGAS = ' + json.dumps(ligas['staff'], ensure_ascii=False) + ';\n'
 eng = src('engine.js').replace('if (typeof module !== "undefined")', 'if (false)')
+# desenho dos clubes (mascotes, escudos e camisas) entra no meio do app.js, depois das tabelas que ele usa
+app = src('app.js').replace('/*@CLUBE@*/', src('mascotes.js') + src('simbolos.js') + src('clube.js')).replace('/*@EDITOR@*/', src('editor.js'))
 body = f'''<style>{src('style.css')}</style></head><body>
 <div id="app"></div><div id="live" class="live" role="dialog" aria-label="Partida ao vivo"></div><div id="viewer" class="viewer" role="dialog" aria-label="Lances"></div><div id="toast" class="toast" role="status"></div>
 <script>
@@ -22,7 +24,7 @@ let PLAYER_BY_ID = {{}}; PLAYERS.forEach(p => PLAYER_BY_ID[p.id] = p);
 const FOTOS_BASE = {json.dumps(fotos['base'])}, FOTOS_SIL = {json.dumps(fotos['sil'])}, FOTOS_PADRAO = {json.dumps(fotos['f'], ensure_ascii=False)};
 const TEAM_CORES = {json.dumps(ligas['cores'], ensure_ascii=False)}, LIGAS_INFO = {json.dumps(ligas['ligas'], ensure_ascii=False)};
 {LIGAS_JS}{eng}
-{src('app.js')}
+{app}
 {src('live.js')}
 </script></body></html>'''
 head = src('head.html')

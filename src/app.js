@@ -90,7 +90,7 @@ function putProf(patch) {
   if (patch.name != null) store("kl_name", P0.name); if (patch.team != null) store("kl_team", P0.team);
   if (ACC.user) profSave(); else { try { store("kl_prof", JSON.stringify(P0)); } catch (e) { } }
 }
-function mgrOf(mi) { if (mi === PROF_MI) { const P0 = getProf(); if (!P0.crest || !P0.kit) { const p = {}; if (!P0.crest) p.crest = randCrest("#f5c542", P0.team || "Meu Time"); if (!P0.kit) p.kit = randKit((p.crest || P0.crest).c1 || "#f5c542"); putProf(p); } return P0; } return S.managers[mi]; }
+function mgrOf(mi) { if (mi === PROF_MI) { const P0 = getProf(); if (!P0.crest || !P0.kit) { const p = {}; const q = randClub(P0.crest && P0.crest.c1 || null, P0.team || "Meu Time"); if (!P0.crest) { p.crest = q.crest; if (!P0.kit2) p.kit2 = q.kit2; } if (!P0.kit) p.kit = q.kit; putProf(p); } return P0; } return S.managers[mi]; }
 function profSave(now) {
   if (!ACC.user || !ACC.prof) return;
   clearTimeout(ACC.saveT);
@@ -927,7 +927,6 @@ function tickClocks() {
 /* ---------- componentes ---------- */
 function hid() { return !!S && (S.settings.hide === "sempre" || (S.settings.hide === "leilao" && ["auction", "wc", "lottery", "draft", "staff"].includes(S.phase))); }
 function O(p) { return hid() ? "?" : p.o; }
-let CREST_N = 0;
 function starPts(cx, cy, R, r, n) { const a = []; for (let i = 0; i < n * 2; i++) { const g = -Math.PI / 2 + i * Math.PI / n, q = i % 2 ? r : R; a.push((cx + Math.cos(g) * q).toFixed(1) + "," + (cy + Math.sin(g) * q).toFixed(1)); } return a.join(" "); }
 const FONT_FAM = { display: "Big Shoulders Display, Arial Narrow, sans-serif", serif: "Georgia, 'Times New Roman', serif", sans: "Arial Black, Arial, sans-serif", script: "'Brush Script MT', 'Segoe Script', cursive" };
 const CREST_SHAPE_D = {
@@ -1002,7 +1001,7 @@ function crestIcons(c1) {
     coroa: `<path d="M34 64 L36 48 L43 55 L50 44 L57 55 L64 48 L66 64 Z"/><rect x="34" y="65" width="32" height="4" rx="1"/>`,
     raio: `<polygon points="54,40 40,62 50,62 46,80 60,56 50,56"/>`,
     estrela: `<polygon points="50,40 55,54 70,54 58,63 62,77 50,68 38,77 42,63 30,54 45,54"/>`,
-    bola: `<circle cx="50" cy="60" r="17" fill="none" stroke-width="3"/><polygon points="50,52 57,57 54,65 46,65 43,57"/>`,
+    bola: `<circle cx="50" cy="60" r="18.5" fill="none" stroke-width="2.6"/><polygon points="50.0,52.8 56.8,57.8 54.2,65.8 45.8,65.8 43.2,57.8" stroke-width=".6"/><path d="M50.0,53.5 L50.0,47.0" stroke-width="2.4"/><polygon points="50.0,47.4 44.5,45.0 50.0,41.5 55.5,45.0" stroke-width=".6"/><path d="M56.2,58.0 L62.4,56.0" stroke-width="2.4"/><polygon points="62.0,56.1 62.6,50.1 67.6,54.3 66.0,60.6" stroke-width=".6"/><path d="M53.8,65.3 L57.6,70.5" stroke-width="2.4"/><polygon points="57.4,70.2 63.3,68.9 60.9,75.0 54.4,75.4" stroke-width=".6"/><path d="M46.2,65.3 L42.4,70.5" stroke-width="2.4"/><polygon points="42.6,70.2 45.6,75.4 39.1,75.0 36.7,68.9" stroke-width=".6"/><path d="M43.8,58.0 L37.6,56.0" stroke-width="2.4"/><polygon points="38.0,56.1 34.0,60.6 32.4,54.3 37.4,50.1" stroke-width=".6"/>`,
     chama: `<path d="M50 40 C58 50 66 56 62 68 C60 75 54 80 50 80 C44 80 38 74 38 66 C38 58 44 56 46 48 C48 54 50 56 52 56 C54 52 52 46 50 40 Z"/>`,
     olho: `<path d="M30 60 C40 46 60 46 70 60 C60 74 40 74 30 60 Z" fill="none" stroke-width="3"/><circle cx="50" cy="60" r="7"/>`,
     leao: `<circle cx="50" cy="66" r="9"/><circle cx="38" cy="54" r="5"/><circle cx="46" cy="47" r="5"/><circle cx="55" cy="47" r="5"/><circle cx="63" cy="54" r="5"/>`,
@@ -1070,41 +1069,6 @@ function ribbonSVG(ry, w, fill, label, color, fam, fs) {
 // escudo/uniforme de um time da sala com o selo de campeão (só neste save)
 function tcrest(m) { if (!m) return null; return m.champ && !(m.crest && m.crest.nch) ? Object.assign({}, m.crest || {}, { __ch: m.champ }) : m.crest; }
 function tkit(m, k) { k = k || (m && m.kit); return m && m.champ && !(m.crest && m.crest.nch) ? Object.assign({}, k || {}, { __ch: m.champ }) : k; }
-function crestSVG(c, size) {
-  c = c || {}; const id = "cr" + (CREST_N++);
-  const sh = CREST_SHAPE_D[c.shape] || CREST_SHAPE_D.escudo, c1 = c.c1 || "#f5c542", c2 = c.c2 || "#111";
-  const pat = k => { const d = CREST_PAT_D[k] || ""; return d === "MOLDURA" ? `<g fill="none" stroke="currentColor" stroke-width="22">${sh}</g>` : d; };
-  const icons = crestIcons(c1), icc = c.ic || c2, fam = FONT_FAM[c.fnt] || FONT_FAM.display;
-  let ic = icons[c.icon] != null ? icons[c.icon] : icons.coroa;
-  if (ic === "LETRA") { const L = c.txt || "K"; ic = `<text x="50" y="60" dominant-baseline="central" text-anchor="middle" font-family="${fam}" font-weight="900" font-size="${L.length > 2 ? 19 : L.length > 1 ? 25 : 34}" stroke="none">${esc(L)}</text>`; }
-  const c3 = c.c3 || c2, tc = c.tc || c2, sz = CREST_ISZ_V[c.isz] || 1, small = size < 34;
-  const tp = c.tpos || "baixo", ns = Math.max(0, Math.min(7, c.stars | 0)), out = ns && c.spos !== "dentro", sc = c.sc || (out ? "#f5c542" : c3);
-  const lowY = { diamante: 96, triangulo: 90, seta: 92, estrela: 98, coracao: 94, gota: 104 }[c.shape] || 101;
-  let txt = "";
-  if (c.txt && c.icon !== "letra") {
-    if (tp === "faixa") { const rc = c.c4 || c3; txt = ribbonSVG(lowY - 15, c.txt.length > 2 ? 30 : 25, rc, c.txt, tc, fam); }
-    else { const y = tp === "cima" ? (c.shape === "diamante" || c.shape === "triangulo" ? 30 : 34) : lowY; txt = `<text x="50" y="${y}" text-anchor="middle" font-family="${fam}" font-weight="900" font-size="17" fill="${tc}" stroke="${c1}" stroke-width="3" paint-order="stroke">${esc(c.txt)}</text>`; }
-  }
-  const CH = c.__ch;
-  if (CH) txt = ribbonSVG(lowY - 15, 34, `url(#${id}gold)`, "CAMPEÃO", "#2b1d00", "Arial Black, Arial, sans-serif", 8.5);
-  const ano = CH && !small ? `<text x="50" y="113" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="6.5" letter-spacing=".5" fill="#f5c542" stroke="#2b1d00" stroke-width="1.6" paint-order="stroke">${CH.comp === "Split" ? "SPLIT" : "KINGS CUP"}${CH.n > 1 ? " · " + CH.n + "x" : ""}</text>` : c.ano && !small ? `<text x="50" y="${tp === "cima" ? 20 : 113}" text-anchor="middle" font-family="${fam}" font-weight="800" font-size="7.5" letter-spacing=".5" fill="${tc}" stroke="${c1}" stroke-width="2" paint-order="stroke">${esc(c.ano)}</text>` : "";
-  const sIn = tp === "cima" ? 100 : c.shape === "diamante" ? 30 : 24;
-  const stars = ns ? Array.from({ length: ns }, (_, k) => { const gap = out ? 13 : 11, cx = 50 + (k - (ns - 1) / 2) * gap, cy = out ? -10 - (Math.abs(k - (ns - 1) / 2) < 0.6 ? 2 : 0) : sIn; const silver = c.sa === "auto" && k >= ns - (c.scup | 0); return `<polygon transform="translate(${cx} ${cy}) scale(${out ? 0.27 : 0.22})" points="0,-20 6,-6 21,-6 9,3 13,18 0,9 -13,18 -9,3 -21,-6 -6,-6" fill="${silver ? "#d9dde3" : sc}" stroke="${out ? "rgba(0,0,0,.45)" : c1}" stroke-width="4"/>`; }).join("") : "";
-  const R = 22 * sz, mf = c.mf || c1;
-  const meds = {
-    nenhum: "", circulo: `<circle cx="50" cy="60" r="${R}" fill="${mf}" stroke="${c3}" stroke-width="3"/>`, anel: `<circle cx="50" cy="60" r="${R}" fill="none" stroke="${c3}" stroke-width="3"/>`,
-    losango: `<polygon points="50,${60 - R * 1.2} ${50 + R * 1.2},60 50,${60 + R * 1.2} ${50 - R * 1.2},60" fill="${mf}" stroke="${c3}" stroke-width="3"/>`,
-    escudo: `<path d="M50 ${60 - R} L${50 + R} ${60 - R * 0.7} V${60 + R * 0.1} C${50 + R} ${60 + R * 0.75} ${50 + R * 0.45} ${60 + R * 1.05} 50 ${60 + R * 1.25} C${50 - R * 0.45} ${60 + R * 1.05} ${50 - R} ${60 + R * 0.75} ${50 - R} ${60 + R * 0.1} V${60 - R * 0.7} Z" fill="${mf}" stroke="${c3}" stroke-width="3"/>`,
-    hexagono: `<polygon points="${Array.from({ length: 6 }, (_, i) => { const g = (-90 + i * 60) * Math.PI / 180; return (50 + Math.cos(g) * R * 1.1).toFixed(1) + "," + (60 + Math.sin(g) * R * 1.1).toFixed(1); }).join(" ")}" fill="${mf}" stroke="${c3}" stroke-width="3"/>`
-  };
-  const med = meds[c.med] || "", halo = !c.hn && !small;
-  const bw = { normal: 6, fina: 3, grossa: 10, dupla: 5, nenhuma: 0 }[c.bw] != null ? { normal: 6, fina: 3, grossa: 10, dupla: 5, nenhuma: 0 }[c.bw] : 6;
-  const border = (CH ? `<g fill="none" stroke="url(#${id}gold)" stroke-width="${Math.max(bw, 6) + 3}">${sh}</g>` : "") + (bw ? `<g fill="none" stroke="${c3}" stroke-width="${bw}">${sh}</g>` : "") + (c.bw === "dupla" ? `<g fill="none" stroke="${c3}" stroke-width="2.2" transform="translate(50 60) scale(.84) translate(-50 -60)">${sh}</g>` : "");
-  const icg = ic ? `<g ${halo ? `filter="url(#${id}h)"` : ""}><g fill="${icc}" stroke="${icc}" ${sz !== 1 ? `transform="translate(50 60) scale(${sz}) translate(-50 -60)"` : ""}>${ic}</g></g>` : "";
-  return `<svg class="crest" viewBox="0 ${out ? -22 : 0} 100 ${out ? 142 : 120}" width="${size}" height="${size * (out ? 1.42 : 1.2)}" aria-hidden="true"><defs><clipPath id="${id}">${sh}</clipPath>${gradDef(id + "g", c.gr, c1, c.g2 || c2)}${CH ? `<linearGradient id="${id}gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#f5c542"/><stop offset="1" stop-color="#a8720c"/></linearGradient>` : ""}${halo && ic ? `<filter id="${id}h" x="-30%" y="-30%" width="160%" height="160%"><feMorphology in="SourceAlpha" operator="dilate" radius="2.2" result="d"/><feFlood flood-color="${c.med && c.med !== "nenhum" && c.med !== "anel" ? mf : c1}"/><feComposite in2="d" operator="in" result="h"/><feMerge><feMergeNode in="h"/><feMergeNode in="SourceGraphic"/></feMerge></filter>` : ""}</defs>
-    <g clip-path="url(#${id})"><rect width="100" height="120" fill="${c.gr && c.gr !== "nenhum" ? `url(#${id}g)` : c1}"/><g fill="${c2}" color="${c2}">${pat(c.pat)}</g>${c.c4 && c.pat2 && c.pat2 !== "liso" ? `<g fill="${c.c4}" color="${c.c4}">${pat(c.pat2)}</g>` : ""}</g>
-    ${border}${med}${icg}${stars}${txt}${ano}</svg>`;
-}
 const KIT_PAT_D = {
   liso: "", listras: [34, 46, 58, 70].map(x => `<rect x="${x - 4}" y="0" width="8" height="100"/>`).join(""),
   horizontais: [24, 44, 64, 84].map(y => `<rect x="0" y="${y - 5}" width="100" height="10"/>`).join(""),
@@ -1140,28 +1104,7 @@ const KIT_PAT_D = {
   cruz: `<rect x="44" y="0" width="12" height="100"/><rect x="0" y="34" width="100" height="12"/>`,
   grade: [36, 50, 64].map(x => `<rect x="${x - 0.9}" y="0" width="1.8" height="100"/>`).join("") + [30, 50, 70].map(y => `<rect x="0" y="${y - 0.9}" width="100" height="1.8"/>`).join("")
 };
-function kitLayers(k, id) {
-  const c1 = k.c1 || "#f5c542", c2 = k.c2 || "#111", c3 = k.c3 || null, gc = k.gc || c2;
-  const p2 = c3 && k.pat2 && k.pat2 !== "liso" ? `<g fill="${c3}">${KIT_PAT_D[k.pat2] || ""}</g>` : "";
-  const sleeves = k.cm ? `<g fill="${k.cm}"><polygon points="30,6 6,24 18,42 30,34"/><polygon points="70,6 94,24 82,42 70,34"/></g>` : "";
-  const pc = k.pu ? (k.pc || c3 || c2) : null;
-  const trim = (k.gc && (!k.gl || k.gl === "padrao") ? `<path d="M42 4 C45 10 55 10 58 4 L60 6 C56 14 44 14 40 6 Z" fill="${k.gc}"/>` : "") + (pc ? `<g fill="${pc}"><polygon points="8,24 18,40 21,38 11,22"/><polygon points="92,24 82,40 79,38 89,22"/><rect x="28" y="88" width="44" height="4"/></g>` : "");
-  const gola = { padrao: "", redonda: `<path d="M41 3 C45 11 55 11 59 3 L62 6 C56 16 44 16 38 6 Z" fill="${gc}"/>`, v: `<polygon points="40,4 50,22 60,4 56.5,4 50,16 43.5,4" fill="${gc}"/>`, polo: `<g fill="${gc}"><polygon points="40,3 50,13 46,21 35,10"/><polygon points="60,3 50,13 54,21 65,10"/></g><rect x="49.2" y="13" width="1.6" height="14" fill="${gc}"/><circle cx="50" cy="18" r="1.1" fill="${c1}"/><circle cx="50" cy="23" r="1.1" fill="${c1}"/>` }[k.gl] || "";
-  const grd = k.gr && k.gr !== "nenhum";
-  return { defs: grd ? gradDef(id + "g", k.gr, c1, k.g2 || c2) : "", layers: `<rect width="100" height="100" fill="${grd ? `url(#${id}g)` : c1}"/><g fill="${c2}">${KIT_PAT_D[k.pat] || ""}</g>${p2}${sleeves}${trim}${gola}` };
-}
-function kitSVG(k, size, num, crest) {
-  k = k || {}; const id = "kt" + (CREST_N++);
-  const body = `<path d="M30 8 L42 4 C45 10 55 10 58 4 L70 8 L92 24 L82 40 L72 34 V92 H28 V34 L18 40 L8 24 Z"/>`;
-  const L = kitLayers(k, id), fam = FONT_FAM[k.nf] || FONT_FAM.display;
-  const sp = k.sp && size >= 50 ? `<text x="50" y="40" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="${k.sp.length > 8 ? 7 : 8.5}" fill="${k.num || "#fff"}" opacity=".92">${esc(k.sp)}</text>` : "";
-  const bd = k.bd && crest && size >= 34 ? crestSVG(Object.assign({}, crest, { stars: 0, txt: "", ano: "" }), 12).replace("<svg ", '<svg x="56" y="15" ') : "";
-  const ch = k.__ch && size >= 34 ? `<g transform="translate(86 29) rotate(-28)"><circle r="5.2" fill="#f5c542" stroke="#7a5300" stroke-width="1"/><polygon points="${starPts(0, 0.3, 3.4, 1.4, 5)}" fill="#7a5300"/></g>` : "";
-  return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true"><defs><clipPath id="${id}">${body}</clipPath>${L.defs}</defs>
-    <g clip-path="url(#${id})">${L.layers}</g>
-    <g fill="none" stroke="rgba(0,0,0,.55)" stroke-width="2.5">${body}</g>${bd}${ch}${sp}
-    <text x="50" y="${sp ? 72 : 68}" text-anchor="middle" font-family="${fam}" font-weight="900" font-size="${sp ? 27 : 30}" fill="${k.num || "#fff"}" stroke="${k.nc || "rgba(0,0,0,.45)"}" stroke-width="${k.nc ? 2.6 : 2}" paint-order="stroke">${num || 10}</text></svg>`;
-}
+/*@CLUBE@*/
 // textura da camisa para as bolinhas da simulação (mesmo desenho do editor)
 const KIT_TEX = {};
 function kitTex(k) {
@@ -1173,8 +1116,10 @@ function kitTex(k) {
 }
 function mascotSVG(c, size) {
   c = c || {}; if (!c.masc || c.masc === "nenhum") return ""; const c1 = c.c1 || "#f5c542", mc = c.mc || c.c2 || "#111";
-  const ic = crestIcons(c1)[c.masc]; if (!ic || ic === "LETRA") return "";
-  return `<svg viewBox="22 32 56 56" width="${size}" height="${size}" aria-hidden="true"><circle cx="50" cy="60" r="27" fill="${c1}" stroke="${c.c3 || mc}" stroke-width="2.5"/><g fill="${mc}" stroke="${mc}" transform="translate(50 60) scale(1.15) translate(-50 -60)">${ic}</g></svg>`;
+  const cc = { icon: c.masc, ic: mc, i2: c.i2 || c.c3, ey: c.ey };
+  if (mascKey(c.masc) || SIMB_ART[c.masc]) return `<svg viewBox="-9 -9 118 118" width="${size}" height="${size}" aria-hidden="true">${simbSVG(cc, 50, 50, 100, c1, { out: "#ffffff" })}</svg>`;
+  if (!crestIcons(c1)[c.masc]) return "";
+  return `<svg viewBox="22 32 56 56" width="${size}" height="${size}" aria-hidden="true"><circle cx="50" cy="60" r="27" fill="${c1}" stroke="${c.c3 || mc}" stroke-width="2.5"/>${simbSVG(cc, 50, 60, 48, c1)}</svg>`;
 }
 // retrato ilustrado gerado pelo jogo (sem foto): camisa do clube, cor por posição, variações de cabelo/barba/pele
 function hashStr(s) { let h = 2166136261; s = String(s); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
@@ -1428,8 +1373,9 @@ const RULES = [
   ["Match ball", "Após o 36', quem chegar ao placar do líder +1 vence: 5x5, 4x4, 3x3, 1x1 e 2x2. Empate: shootouts (5 + alternadas).", "#ff4d61"]
 ];
 // ---- novidades da última atualização (aparece na tela inicial até a pessoa fechar; volta quando sair outra) ----
-const NEWS_V = "2026-11-18";
+const NEWS_V = "2026-12-24";
 const NEWS = [
+  ["🛡️", "Estúdio do clube", "Escudos com mascote, nome no anel, na vertical ou na faixa e siglas entrelaçadas. Camisas com gola, patrocínio, nome nas costas, calção e meião. Fica no seu perfil."],
   ["☁️", "Salas na nuvem", "A sala roda no servidor: ninguém precisa ficar com o site aberto. Quem criou a sala pode sair, trocar de tela ou bloquear o celular que o jogo continua, e quem sai vira bot até voltar."],
   ["📊", "Overs com dados reais", "Ataque e defesa de cada jogador seguem o perfil dele no Kings League Scout, e 55 jogadores subiram um pouco de over."],
   ["⏱️", "Gols na hora certa", "Os gols saem nos momentos em que saem na Kings de verdade: mais no escalonado e no dado, 1º tempo do 7x7 mais travado e quem está perdendo pressiona no fim."],
@@ -1597,87 +1543,7 @@ const CREST_LBL = {
 const KIT_NAMES = ["Lisa", "Listras verticais", "Listras horizontais", "Faixa diagonal", "Metade", "Xadrez", "Gola e punhos", "Faixa central", "Ombros", "V no peito", "Listras finas", "Degradê", "Faixas laterais", "Faixa no peito", "Bicolor diagonal", "Chevron duplo", "Quadros grandes", "Mangas", "Bolinhas", "Zigue-zague", "Ondas", "Faixa diagonal dupla", "Xis", "Barra inferior", "Colete", "Listras grossas", "Listras horizontais finas", "Estrela no peito", "Faixa diagonal invertida", "Metade horizontal", "Quadriculado fino", "Camuflado", "Traços finos", "Cruz", "Grade"];
 const KIT_GOLA_LBL = ["Padrão", "Redonda", "Gola V", "Polo"], KIT_FONT_LBL = ["Condensada", "Clássica (serifa)", "Pesada"];
 const PAL = ["#f5c542", "#111318", "#ffffff", "#c81e3a", "#1d3fbf", "#0f5132", "#ff7b00", "#5b2a86", "#00a6a6", "#ff3d8b", "#bde0fe", "#7a0019", "#03045e", "#2a9d8f", "#e9c46a", "#432818", "#9d0208", "#3a0ca3", "#ffba08", "#adb5bd"];
-function crestEditor(force) {
-  const mis = force != null ? [force] : editableMis(); if (!mis.length) return "";
-  if (force == null && (UI.crestMi == null || !mis.includes(UI.crestMi))) UI.crestMi = mis[0];
-  const mi = force != null ? force : UI.crestMi, m = mgrOf(mi), c = m.crest || {};
-  const sel = (f, list, val, labels) => `<select id="c-${f}" data-mi="${mi}">${list.map((k, i) => `<option value="${k}" ${k === val ? "selected" : ""}>${labels ? labels[i] : k}</option>`).join("")}</select>`;
-  const col = (f, label, v) => `<label class="f" for="c-${f}">${label}<input id="c-${f}" type="color" data-mi="${mi}" value="${v}"></label>`;
-  const tog = (f, label, def, on) => `<label class="f" for="c-${f}">${label}<span class="row" style="gap:6px;flex-wrap:nowrap"><input id="c-${f}" type="color" data-mi="${mi}" value="${c[f] || def}" ${on ? "" : 'style="opacity:.45"'}><button class="btn sm ${on ? "gold" : "ghost"}" data-a="ctog" data-f="${f}" data-def="${def}" data-mi="${mi}">${on ? "Ligada" : "Desligada"}</button></span></label>`;
-  return `${studioBox(mi, m)}${looksBox(mi, m)}<div class="sec-title"><h2>Escudo</h2><span class="muted">escolha um pronto ou monte o seu</span></div>
-  <div class="card crested">
-    ${mis.length > 1 ? `<div class="row" style="margin-bottom:10px"><span class="muted">Editando:</span>${mis.map(i => `<button class="btn sm ${i === mi ? "gold" : ""}" data-a="crestmi" data-mi="${i}">${esc(S.managers[i].team)}</button>`).join("")}</div>` : ""}
-    <div class="crestgrid">
-      <div class="crestprev">${crestSVG(c, 130)}<b>${esc(m.team)}</b><div class="row" style="gap:6px;justify-content:center;margin-top:6px">${crestSVG(c, 34)}${crestSVG(c, 22)}</div><button class="btn sm" style="margin-top:8px" data-a="crestrand" data-mi="${mi}">🎲 Escudo aleatório</button></div>
-      <div class="edpane ct-${UI.ctab || "prontos"}"><div class="edtabs" role="tablist">${[["prontos", "Prontos"], ["forma", "Formato"], ["simbolo", "Símbolo"], ["texto", "Sigla e estrelas"], ["torcida", "Mascote e torcida"]].map(([k, n]) => `<button class="${(UI.ctab || "prontos") === k ? "on" : ""}" data-a="edtab" data-g="ctab" data-k="${k}">${n}</button>`).join("")}</div>
-        <div class="presets s-prontos">${CREST_PRESETS.map((p, k) => `<button class="preset" data-a="crestpre" data-k="${k}" data-mi="${mi}" title="${esc(p.n)}">${crestSVG(Object.assign({}, p, { txt: c.txt }), 40)}<span>${esc(p.n)}</span></button>`).join("")}</div>
-        <div class="edsec s-forma"><b>Formato e desenho</b><div class="grid3">
-          <label class="f" for="c-shape">Formato${sel("shape", CREST_SHAPES, c.shape, CREST_LBL.shape)}</label>
-          <label class="f" for="c-pat">Desenho${sel("pat", CREST_PATS, c.pat, CREST_LBL.pat)}</label>
-          <label class="f" for="c-bw">Borda${sel("bw", CREST_BW, c.bw || "normal", CREST_LBL.bw)}</label>
-          ${col("c1", "Cor principal", c.c1 || "#f5c542")}${col("c2", "Cor secundária (desenho)", c.c2 || "#111111")}${col("c3", "Cor da borda", c.c3 || c.c2 || "#ffffff")}
-          ${tog("c4", "Cor terciária (opcional)", "#ffffff", !!c.c4)}
-          <label class="f" for="c-pat2">Desenho da cor terciária${sel("pat2", CREST_PATS, c.pat2 || "liso", ["Nenhum"].concat(CREST_LBL.pat.slice(1)))}</label>
-          <label class="f" for="c-gr">Gradiente no fundo${sel("gr", CREST_GR, c.gr || "nenhum", CREST_LBL.gr)}</label>
-          ${col("g2", "Cor final do gradiente", c.g2 || c.c2 || "#111111")}
-        </div></div>
-        <div class="edsec s-simbolo"><b>Símbolo</b><div class="grid3">
-          <label class="f" for="c-icon">Símbolo${sel("icon", CREST_ICONS, c.icon, CREST_LBL.icon)}</label>
-          <label class="f" for="c-isz">Tamanho do símbolo${sel("isz", CREST_ISZ, c.isz || "m", CREST_LBL.isz)}</label>
-          ${col("ic", "Cor do símbolo", c.ic || c.c2 || "#111111")}
-          <label class="f" for="c-med">Fundo do símbolo${sel("med", CREST_MEDS, c.med || "nenhum", CREST_LBL.med)}</label>
-          ${col("mf", "Cor do fundo do símbolo", c.mf || c.c1 || "#f5c542")}
-          <label class="f" for="c-hn">Contorno do símbolo<select id="c-hn" data-mi="${mi}"><option value="0" ${!c.hn ? "selected" : ""}>Com contorno</option><option value="1" ${c.hn ? "selected" : ""}>Sem contorno</option></select></label>
-        </div></div>
-        <div class="edsec s-texto"><b>Texto e estrelas</b><div class="grid3">
-          <label class="f" for="c-txt">Sigla (até 3)<input id="c-txt" type="text" maxlength="3" data-mi="${mi}" value="${esc(c.txt || "")}" style="text-transform:uppercase"></label>
-          <label class="f" for="c-tpos">Posição da sigla${sel("tpos", CREST_TPOS, c.tpos || "baixo", CREST_LBL.tpos)}</label>
-          <label class="f" for="c-fnt">Fonte${sel("fnt", CREST_FONTS, c.fnt || "display", CREST_LBL.fnt)}</label>
-          ${col("tc", "Cor da sigla", c.tc || c.c2 || "#111111")}
-          <label class="f" for="c-ano">Ano de fundação<input id="c-ano" type="text" inputmode="numeric" maxlength="4" placeholder="ex.: 2026" data-mi="${mi}" value="${esc(c.ano || "")}"></label>
-          <label class="f" for="c-sa">Estrelas<select id="c-sa" data-mi="${mi}"><option value="manual" ${c.sa !== "auto" ? "selected" : ""}>Manuais (eu escolho)</option><option value="auto" ${c.sa === "auto" ? "selected" : ""}>Automáticas: títulos deste save</option></select></label>
-          ${c.sa === "auto" ? `<label class="f" for="c-sac">Contam como estrela<select id="c-sac" data-mi="${mi}"><option value="todos" ${(c.sac || "todos") === "todos" ? "selected" : ""}>Split (dourada) e Cup (prateada)</option><option value="split" ${c.sac === "split" ? "selected" : ""}>Só Split</option><option value="cup" ${c.sac === "cup" ? "selected" : ""}>Só Kings Cup</option></select></label>` : ""}
-          <label class="f" for="c-stars">${c.sa === "auto" ? "Estrelas agora" : "Quantas estrelas"}<select id="c-stars" data-mi="${mi}" ${c.sa === "auto" ? "disabled" : ""}>${[0, 1, 2, 3, 4, 5, 6, 7].map(n => `<option value="${n}" ${(c.stars | 0) === n ? "selected" : ""}>${n}</option>`).join("")}</select></label>
-          <label class="f" for="c-spos">Posição das estrelas<select id="c-spos" data-mi="${mi}"><option value="fora" ${c.spos !== "dentro" ? "selected" : ""}>Em cima, fora do escudo</option><option value="dentro" ${c.spos === "dentro" ? "selected" : ""}>Dentro do escudo</option></select></label>
-          ${col("sc", "Cor das estrelas", c.sc || "#f5c542")}
-          <label class="f" for="c-nch">Selo de campeão<select id="c-nch" data-mi="${mi}"><option value="0" ${!c.nch ? "selected" : ""}>Mostrar quando for campeão</option><option value="1" ${c.nch ? "selected" : ""}>Não mostrar</option></select></label>
-        </div><p class="muted" style="font-size:12px;margin:0">Campeão ganha borda dourada e a fita "CAMPEÃO" no escudo e um selo na manga, só neste save, até outro time vencer a mesma competição.</p></div>
-        <div class="edsec s-torcida"><b>Mascote e torcida</b><div class="grid3">
-          <label class="f" for="c-masc">Mascote (aparece no gol)${sel("masc", ["nenhum"].concat(CREST_ICONS.filter(x => x !== "letra" && x !== "nenhum")), c.masc || "nenhum", ["Nenhum"].concat(CREST_LBL.icon.filter((x, i) => CREST_ICONS[i] !== "letra" && CREST_ICONS[i] !== "nenhum")))}</label>
-          ${col("mc", "Cor do mascote", c.mc || c.c2 || "#111111")}
-          <div class="crestprev" style="min-height:0">${mascotSVG(c, 56) || '<span class="muted" style="font-size:12px">sem mascote</span>'}</div>
-          <label class="f" for="c-tor">Estilo da torcida${sel("tor", TOR_STYLES, c.tor || "mosaico", CREST_LBL.tor)}</label>
-          ${tog("t1", "Cor 1 da torcida (opcional)", c.c1 || "#f5c542", !!c.t1)}
-          ${tog("t2", "Cor 2 da torcida (opcional)", c.c2 || "#111111", !!c.t2)}
-          <label class="f" for="c-fx" style="grid-column:span 2">Faixa da torcida<input id="c-fx" type="text" maxlength="28" placeholder="${esc((m.team || "").toUpperCase())}" data-mi="${mi}" value="${esc(c.fx || "")}"></label>
-        </div></div>
-      </div>
-    </div>
-    <p class="muted" style="font-size:12.5px;margin:8px 0 0">Os escudos oficiais dos times da Kings League são marcas registradas, então os prontos aqui são originais. Dá pra recriar as cores do seu time do coração no editor.</p>
-  </div>
-  <div class="sec-title"><h2>Uniformes</h2><span class="muted">principal no campo e na torcida; o reserva entra quando as cores batem com o do rival</span></div>
-  ${kitEditor(mi, m)}`;
-}
-// estúdio do time: prévia grande (escudo, camisa de frente e de costas, no campo e no placar) + atalhos visuais
-const STUDIO_PALS = [["#f5c542", "#111318"], ["#ffffff", "#111318"], ["#c81e3a", "#ffffff"], ["#1d3fbf", "#ffffff"], ["#0f5132", "#ffffff"], ["#111318", "#ff3d8b"], ["#5b2a86", "#f5c542"], ["#ff7b00", "#111318"], ["#00a6a6", "#03045e"], ["#7a0019", "#f5c542"], ["#bde0fe", "#03045e"], ["#2a9d8f", "#e9c46a"]];
-document.addEventListener("change", e => { const el = e.target; if (!el.classList || !el.classList.contains("stcol")) return; const mi = +el.dataset.mi; if (el.dataset.t === "crest") setCrest(mi, { [el.dataset.f]: el.value }); else { const kk = UI.kitTab; UI.kitTab = 1; setKit(mi, { [el.dataset.f]: el.value }); UI.kitTab = kk; } });
-function studioBox(mi, m) {
-  const c = m.crest || {}, k = tkit(m, m.kit) || {}, k2 = tkit(m, m.kit2 || awayKit(m.kit));
-  const tok = (kk, n, x, gk) => `<g transform="translate(${x} 46)"><circle r="17" fill="${gk ? "#15171c" : kk.c1 || "#f5c542"}" stroke="#fffb" stroke-width="2.5"/><circle r="17" fill="none" stroke="${kk.c2 || "#111"}" stroke-width="5" stroke-dasharray="${gk ? "0" : "6 6"}" opacity=".9"/><text y="6" text-anchor="middle" font-family="Big Shoulders Display,sans-serif" font-weight="900" font-size="17" fill="${gk ? kk.c1 || "#f5c542" : kk.num || "#fff"}">${n}</text></g>`;
-  const pitch = `<svg viewBox="0 0 300 92" class="stpitch" aria-hidden="true"><defs><pattern id="stg" width="30" height="92" patternUnits="userSpaceOnUse"><rect width="15" height="92" fill="#17181b"/><rect x="15" width="15" height="92" fill="#101113"/></pattern></defs><rect width="300" height="92" rx="10" fill="url(#stg)"/><path d="M150 0v92M2 2h296v88H2z" stroke="#fffa" stroke-width="2" fill="none"/><circle cx="150" cy="46" r="18" stroke="#fffa" stroke-width="2" fill="none"/>${tok(k, 10, 60)}${tok(k, 7, 110)}${tok(k2, 9, 190)}${tok(k, 1, 250, true)}</svg>`;
-  const bug = `<div class="tvbug stbug"><div class="tb-l">${CROWN}</div><div class="tb-t" style="--c:${m.color}"><span>${crestSVG(tcrest(m), 22)}</span><b>${esc((m.team || "").slice(0, 3).toUpperCase())}</b></div><div class="tb-s num">2<i>-</i>1</div><div class="tb-t r" style="--c:#4cc9f0"><b>RIV</b></div><div class="tb-c num">17:40</div></div>`;
-  const pats = (typeof KIT_PATS !== "undefined" ? KIT_PATS : []).slice(0, 14);
-  const shapes = typeof CREST_SHAPES !== "undefined" ? CREST_SHAPES : [];
-  return `<div class="sec-title"><h2>Estúdio do time</h2><span class="muted">tudo que você muda aqui aparece na hora no escudo, na camisa, no campo e no placar</span></div>
-  <div class="card studio">
-    <div class="ststage"><div class="stcrest">${crestSVG(c, 150)}<b>${esc(m.team)}</b></div>
-      <div class="stkits"><div>${kitSVG(k, 130, 10, m.crest)}<span>Principal</span></div><div>${kitSVG(k2, 104, 10, m.crest)}<span>Reserva</span></div></div>
-      <div class="stctx">${bug}${pitch}<span class="muted" style="font-size:12px">no campo e no placar da transmissão</span></div></div>
-    <div class="stpick"><b>Cores</b><div class="stcols">${[["crest", "c1", "Escudo 1", c.c1 || "#f5c542"], ["crest", "c2", "Escudo 2", c.c2 || "#111111"], ["kit", "c1", "Camisa", k.c1 || "#f5c542"], ["kit", "c2", "Detalhe", k.c2 || "#111111"], ["kit", "num", "Número", k.num || "#ffffff"]].map(([t, f, l, v]) => `<label>${l}<input type="color" class="stcol" data-t="${t}" data-f="${f}" data-mi="${mi}" value="${v}"></label>`).join("")}</div></div>
-    ${pats.length ? `<div class="stpick"><b>Modelo da camisa</b><div class="stthumbs">${pats.map((pt, i) => `<button class="stth ${k.pat === pt ? "on" : ""}" data-a="studiokit" data-v="${pt}" data-mi="${mi}" title="${esc((typeof KIT_NAMES !== "undefined" && KIT_NAMES[i]) || pt)}">${kitSVG(Object.assign({}, k, { pat: pt }), 44, "", null)}</button>`).join("")}</div></div>` : ""}
-    ${shapes.length ? `<div class="stpick"><b>Formato do escudo</b><div class="stthumbs">${shapes.map(sh => `<button class="stth ${c.shape === sh ? "on" : ""}" data-a="studiocrest" data-v="${sh}" data-mi="${mi}">${crestSVG(Object.assign({}, c, { shape: sh }), 40)}</button>`).join("")}</div></div>` : ""}
-  </div>`;
-}
+/*@EDITOR@*/
 // visuais salvos: vários conjuntos de escudo + uniformes guardados no perfil
 function looksBox(mi, m) {
   const L = getProf().looks || [];
@@ -1692,48 +1558,6 @@ function useLook(mi, x) {
   const m = S.managers[mi], a = { t: "editme", mi, crest, kit }; if (kit2) a.kit2 = kit2;
   if (NET.mode === "client") { m.crest = crest; m.kit = kit; setLocal(mi, "crest", crest); setLocal(mi, "kit", kit); if (kit2) { m.kit2 = kit2; setLocal(mi, "kit2", kit2); } render(true); }
   act(a);
-}
-function kitEditor(mi, m) {
-  const which = UI.kitTab === 2 ? 2 : 1, key = which === 2 ? "kit2" : "kit";
-  const k = m[key] || (which === 2 ? awayKit(m.kit) : {}) || {};
-  const sel = (f, list, val, labels) => `<select id="k-${f}" data-mi="${mi}">${list.map((v, i) => `<option value="${v}" ${v === val ? "selected" : ""}>${labels ? labels[i] : v}</option>`).join("")}</select>`;
-  const tog = (f, label, def, flag) => { const on = !!k[flag || f]; return `<label class="f" for="k-${f}">${label}<span class="row" style="gap:6px;flex-wrap:nowrap"><input id="k-${f}" type="color" data-mi="${mi}" value="${k[f] || def}" ${on ? "" : 'style="opacity:.45"'}><button class="btn sm ${on ? "gold" : "ghost"}" data-a="ktog" data-f="${f}" data-flag="${flag || ""}" data-def="${def}" data-mi="${mi}">${on ? "Ligada" : "Desligada"}</button></span></label>`; };
-  return `<div class="card crested"><div class="row" style="margin-bottom:10px;gap:6px"><button class="btn sm ${which === 1 ? "gold" : ""}" data-a="kittab" data-v="1">Principal</button><button class="btn sm ${which === 2 ? "gold" : ""}" data-a="kittab" data-v="2">Reserva</button></div>
-  <div class="crestgrid">
-    <div class="crestprev"><div class="row" style="gap:6px;justify-content:center">${kitSVG(tkit(m, m.kit), which === 1 ? 120 : 70, 10, m.crest)}${kitSVG(tkit(m, m.kit2 || awayKit(m.kit)), which === 2 ? 120 : 70, 10, m.crest)}</div><b>${esc(m.team)}</b><span class="muted" style="font-size:12px">${which === 1 ? "Principal (casa)" : "Reserva (fora, se as cores baterem)"}</span><button class="btn sm" style="margin-top:8px" data-a="kitrand" data-mi="${mi}">🎲 Camisa aleatória</button></div>
-    <div class="edpane kt-${UI.ktab || "cores"}"><div class="edtabs">${[["cores", "Modelo e cores"], ["gola", "Gola, mangas e número"]].map(([k, n]) => `<button class="${(UI.ktab || "cores") === k ? "on" : ""}" data-a="edtab" data-g="ktab" data-k="${k}">${n}</button>`).join("")}</div>
-      <div class="edsec s-cores"><b>Modelo e cores</b><div class="grid3">
-        <label class="f" for="k-pat">Modelo${sel("pat", KIT_PATS, k.pat, KIT_NAMES)}</label>
-        <label class="f" for="k-c1">Cor da camisa<input id="k-c1" type="color" data-mi="${mi}" value="${k.c1 || "#f5c542"}"></label>
-        <label class="f" for="k-gr">Degradê da camisa${sel("gr", CREST_GR, k.gr || "nenhum", CREST_LBL.gr)}</label>
-        <label class="f" for="k-g2">Cor final do degradê<input id="k-g2" type="color" data-mi="${mi}" value="${k.g2 || k.c2 || "#111111"}"></label>
-        <label class="f" for="k-c2">Cor do detalhe<input id="k-c2" type="color" data-mi="${mi}" value="${k.c2 || "#111111"}"></label>
-        ${tog("c3", "Cor terciária (opcional)", "#ffffff")}
-        <label class="f" for="k-pat2">Desenho da cor terciária${sel("pat2", KIT_PATS, k.pat2 || "liso", ["Nenhum"].concat(KIT_NAMES.slice(1)))}</label>
-        ${tog("pc", "Punhos e barra (opcional)", "#ffffff", "pu")}
-      </div></div>
-      <div class="edsec s-gola"><b>Gola, mangas e número</b><div class="grid3">
-        <label class="f" for="k-gl">Gola${sel("gl", KIT_GOLAS, k.gl || "padrao", KIT_GOLA_LBL)}</label>
-        ${tog("gc", "Cor da gola (opcional)", "#ffffff")}
-        ${tog("cm", "Cor das mangas (opcional)", "#ffffff")}
-        <label class="f" for="k-num">Cor do número<input id="k-num" type="color" data-mi="${mi}" value="${k.num || "#ffffff"}"></label>
-        ${tog("nc", "Contorno do número (opcional)", "#000000")}
-        <label class="f" for="k-nf">Fonte do número${sel("nf", KIT_FONTS, k.nf || "display", KIT_FONT_LBL)}</label>
-        <label class="f" for="k-bd">Escudo no peito<select id="k-bd" data-mi="${mi}"><option value="0" ${!k.bd ? "selected" : ""}>Não</option><option value="1" ${k.bd ? "selected" : ""}>Sim</option></select></label>
-        <label class="f" for="k-sp">Patrocínio (até 12)<input id="k-sp" type="text" maxlength="12" placeholder="ex.: KINGS BET" data-mi="${mi}" value="${esc(k.sp || "")}"></label>
-      </div></div>
-      <div class="row" style="gap:6px"><button class="btn sm" data-a="kitfromcrest" data-mi="${mi}">Usar cores do escudo</button>${which === 2 ? `<button class="btn sm ghost" data-a="kitinvert" data-mi="${mi}">Inverter o principal</button>` : ""}</div>
-    </div></div></div>`;
-}
-function rndOf(a) { return a[Math.floor(Math.random() * a.length)]; }
-function randCrestFull(txt) {
-  const c1 = rndOf(PAL); let c2 = rndOf(PAL); while (c2 === c1) c2 = rndOf(PAL);
-  const third = Math.random() < 0.45;
-  return { shape: rndOf(CREST_SHAPES), pat: rndOf(CREST_PATS), icon: rndOf(CREST_ICONS.filter(i => i !== "nenhum")), c1, c2, c3: Math.random() < 0.5 ? c2 : rndOf(PAL), ic: Math.random() < 0.6 ? c2 : rndOf(PAL), tc: c2, c4: third ? rndOf(PAL) : null, pat2: third ? rndOf(CREST_PATS.slice(1)) : "liso", med: Math.random() < 0.7 ? "nenhum" : rndOf(CREST_MEDS), isz: rndOf(CREST_ISZ), tpos: rndOf(CREST_TPOS), fnt: rndOf(CREST_FONTS), bw: rndOf(["normal", "normal", "fina", "grossa", "dupla"]), txt };
-}
-function randKitFull() {
-  const c1 = rndOf(PAL); let c2 = rndOf(PAL); while (c2 === c1) c2 = rndOf(PAL); const third = Math.random() < 0.4;
-  return { c1, c2, pat: rndOf(KIT_PATS), num: rndOf(["#ffffff", "#111111", c2]), c3: third ? rndOf(PAL) : null, pat2: third && Math.random() < 0.6 ? rndOf(KIT_PATS.slice(1)) : "liso", gc: Math.random() < 0.4 ? rndOf(PAL) : null, pu: Math.random() < 0.3, pc: rndOf(PAL), gl: rndOf(KIT_GOLAS), cm: Math.random() < 0.2 ? rndOf(PAL) : null, nf: rndOf(KIT_FONTS) };
 }
 function setKit(mi, patch) { if (mi === PROF_MI) { const m = mgrOf(mi), key = UI.kitTab === 2 ? "kit2" : "kit"; putProf({ [key]: Object.assign({}, m[key] || (key === "kit2" ? awayKit(m.kit) : {}), patch) }); return render(true); } const m = S.managers[mi], key = UI.kitTab === 2 ? "kit2" : "kit"; const k = Object.assign({}, m[key] || (key === "kit2" ? awayKit(m.kit) : {}), patch); if (NET.mode === "client") { m[key] = k; setLocal(mi, key, k); render(true); } act({ t: "editme", [key]: k, mi }); }
 function setCrest(mi, patch) { if (mi === PROF_MI) { putProf({ crest: Object.assign({}, mgrOf(mi).crest || {}, patch) }); return render(true); } const m = S.managers[mi]; const c = Object.assign({}, m.crest || {}, patch); if (NET.mode === "client") { m.crest = c; setLocal(mi, "crest", c); render(true); } act({ t: "editme", crest: c, mi }); }
@@ -2553,6 +2377,9 @@ document.addEventListener("click", e => {
   if (a === "streamer") { UI.streamer = !UI.streamer; store("kl_streamer", UI.streamer ? "1" : null); toast(UI.streamer ? "Modo streamer ligado: o código da sala fica escondido." : "Modo streamer desligado."); return render(true); }
   if (a === "qr") { UI.qr = true; return render(true); }
   if (a === "qrclose") { if (e && e.target && e.target.closest("[data-stop]") && !e.target.closest("button[data-a=qrclose]")) return; UI.qr = false; return render(true); }
+  if (clubClick(a, b)) return;
+  if (a === "kmais") { UI.kmais = true; return render(true); }
+  if (a === "edsub") { UI.esub = Object.assign({}, UI.esub, { [b.dataset.g]: b.dataset.k }); return render(true); }
   if (a === "edtab") { UI[b.dataset.g] = b.dataset.k; return render(true); }
   if (a === "editmi") { UI.editMi = +b.dataset.mi; return render(); }
   if (a === "crestmi") { UI.crestMi = +b.dataset.mi; return render(); }
@@ -2569,20 +2396,10 @@ document.addEventListener("click", e => {
   if (a === "fasign" || a === "farel") return act({ t: a, id: +b.dataset.id, mi: +b.dataset.mi });
   if (a === "nextseason") return act({ t: "nextseason" });
   if (a === "replay") { if (LV.lastGoal) { LV.replay = { frames: LV.lastGoal.frames, i: 0 }; } return; }
-  if (a === "ktog") { const m = mgrOf(+b.dataset.mi), k = (UI.kitTab === 2 ? m.kit2 || awayKit(m.kit) : m.kit) || {}, f = b.dataset.f, fl = b.dataset.flag; if (fl) return setKit(+b.dataset.mi, k[fl] ? { [fl]: false } : { [fl]: true, [f]: ($("#k-" + f) && $("#k-" + f).value) || b.dataset.def }); return setKit(+b.dataset.mi, { [f]: k[f] ? null : (($("#k-" + f) && $("#k-" + f).value) || b.dataset.def) }); }
-  if (a === "ctog") { const m = mgrOf(+b.dataset.mi), c = m.crest || {}, f = b.dataset.f; const patch = { [f]: c[f] ? null : (($("#c-" + f) && $("#c-" + f).value) || b.dataset.def) }; if (f === "c4" && !c.c4 && (!c.pat2 || c.pat2 === "liso")) patch.pat2 = "faixa"; return setCrest(+b.dataset.mi, patch); }
   if (a === "looksave") { const m = mgrOf(+b.dataset.mi), P0 = getProf(), L = (P0.looks || []).slice(); if (L.length >= 12) return; const n = (($("#look-n") && $("#look-n").value) || "").trim().slice(0, 20) || ("Visual " + (L.length + 1)); L.push({ n, crest: JSON.parse(JSON.stringify(m.crest || {})), kit: JSON.parse(JSON.stringify(m.kit || {})), kit2: m.kit2 ? JSON.parse(JSON.stringify(m.kit2)) : null, at: Date.now() }); putProf({ looks: L }); toast("Visual salvo: " + n); return render(true); }
   if (a === "lookuse") { const x = (getProf().looks || [])[+b.dataset.k]; if (x) { useLook(+b.dataset.mi, x); toast("Usando o visual " + x.n); } return; }
   if (a === "lookdel") { const L = (getProf().looks || []).slice(); L.splice(+b.dataset.k, 1); putProf({ looks: L }); return render(true); }
-  if (a === "crestrand") { const m = mgrOf(+b.dataset.mi); return setCrest(+b.dataset.mi, Object.assign(randCrestFull((m.crest && m.crest.txt) || initials(m.team)), { stars: (m.crest && m.crest.stars) || 0, spos: (m.crest && m.crest.spos) || "fora", ano: (m.crest && m.crest.ano) || "" })); }
-  if (a === "kitrand") { const m = mgrOf(+b.dataset.mi), cur = (UI.kitTab === 2 ? m.kit2 : m.kit) || {}; return setKit(+b.dataset.mi, Object.assign(randKitFull(), { sp: cur.sp || "" })); }
   if (a === "kittab") { UI.kitTab = +b.dataset.v; return render(true); }
-  if (a === "kitinvert") { const m = mgrOf(+b.dataset.mi); const k = m.kit || {}; return setKit(+b.dataset.mi, { c1: k.c2 || "#111111", c2: k.c1 || "#f5c542", pat: k.pat || "liso", num: k.c1 || "#ffffff" }); }
-  if (a === "kitfromcrest") { const m = mgrOf(+b.dataset.mi); const c = m.crest || {}; return setKit(+b.dataset.mi, { c1: c.c1 || "#f5c542", c2: c.c2 || "#111111" }); }
-  if (a === "studiopalx") { const [x, y] = STUDIO_PALS[+b.dataset.k], mi2 = +b.dataset.mi; setCrest(mi2, { c1: x, c2: y, c3: y }); const kk = UI.kitTab; UI.kitTab = 1; setKit(mi2, { c1: x, c2: y, num: y }); UI.kitTab = kk; return; }
-  if (a === "studiokit") { const kk = UI.kitTab; UI.kitTab = 1; setKit(+b.dataset.mi, { pat: b.dataset.v }); UI.kitTab = kk; return; }
-  if (a === "studiocrest") return setCrest(+b.dataset.mi, { shape: b.dataset.v });
-  if (a === "crestpre") { const p = CREST_PRESETS[+b.dataset.k]; return setCrest(+b.dataset.mi, { shape: p.shape, c1: p.c1, c2: p.c2, pat: p.pat, icon: p.icon }); }
   if (a === "ord") { const mi = +b.dataset.mi, k = +b.dataset.k, d = +b.dataset.d; return tacChange(mi, tac => { const o = tac.order.filter(id => tac.slots.includes(id)); const j = k + d; if (j < 0 || j >= o.length) return; [o[k], o[j]] = [o[j], o[k]]; tac.order = o; }); }
   if (a === "watch") return openReplay(b.dataset.id);
   if (a === "vclose") return closeReplay();
@@ -2603,7 +2420,7 @@ document.addEventListener("click", e => {
 function liveMi(ti) { return LIVE ? LIVE.t[ti].mi : -1; }
 document.addEventListener("submit", e => { if (e.target && e.target.id === "lgform") { e.preventDefault(); emailSubmit(); } });
 document.addEventListener("input", e => {
-  if (e.target && (e.target.id === "pf-name" || e.target.id === "pf-team")) { const k = e.target.id === "pf-name" ? "name" : "team", v = e.target.value.slice(0, k === "name" ? 18 : 24); UI._pft = UI._pft || {}; clearTimeout(UI._pft[k]); UI._pft[k] = setTimeout(() => putProf({ [k]: v.trim() }), 400); }
+  if (e.target && (e.target.id === "pf-name" || e.target.id === "pf-team")) { const k = e.target.id === "pf-name" ? "name" : "team", v = e.target.value.slice(0, k === "name" ? 18 : 24); UI._pft = UI._pft || {}; clearTimeout(UI._pft[k]); UI._pft[k] = setTimeout(() => { const P0 = getProf(), p = { [k]: v.trim() }; if (k === "team" && v.trim()) Object.assign(p, renomeia(P0, P0.team || "Meu Time", v)); putProf(p); }, 400); }
   const el = e.target;
   if (el.classList && el.classList.contains("wcamt")) { const d = UI.wcd[+el.dataset.mi] = UI.wcd[+el.dataset.mi] || {}; d[+el.dataset.id] = Math.max(1, Math.floor(+el.value || 1)); clearTimeout(UI._wct); UI._wct = setTimeout(render, 600); }
   if (el.id === "ad-q") { UI.adq = el.value; clearTimeout(UI._adt); UI._adt = setTimeout(() => { render(true); const i = $("#ad-q"); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 300); }
@@ -2627,8 +2444,7 @@ document.addEventListener("change", e => {
   if (id === "mpos") { UI.mpos = el.value; return render(); }
   if (id && id.startsWith("st-")) { const mi = +el.dataset.mi; if (NET.mode === "client" && S.managers[mi]) { const st = Object.assign({}, S.managers[mi].strat, { [el.dataset.k]: el.value }); S.managers[mi].strat = st; setLocal(mi, "strat", st); } return act({ t: "strat", [el.dataset.k]: el.value, mi }); }
   if (["s-fmt", "s-year", "s-staff", "s-trades", "s-hide", "s-career", "s-inj"].includes(id) && isHost()) return act(readSettings());
-  if (id && /^c-/.test(id) && el.dataset.mi != null) { const f = id.slice(2), v = el.value; const val = f === "stars" ? +v : (f === "hn" || f === "nch") ? v === "1" : f === "fx" ? v.replace(/[<>&"']/g, "").slice(0, 28) : f === "txt" ? v.toUpperCase().replace(/[^A-Z0-9À-Ú]/g, "").slice(0, 3) : f === "ano" ? v.replace(/[^0-9]/g, "").slice(0, 4) : v; const patch = { [f]: val }; if (f === "g2" && (mgrOf(+el.dataset.mi).crest || {}).gr in { undefined: 1, nenhum: 1 }) patch.gr = "vertical"; if (f === "pat2" && v !== "liso" && !(mgrOf(+el.dataset.mi).crest || {}).c4) patch.c4 = ($("#c-c4") && $("#c-c4").value) || "#ffffff"; return setCrest(+el.dataset.mi, patch); }
-  if (id && /^k-/.test(id) && el.dataset.mi != null) { const f = id.slice(2), v = el.value; const val = (f === "tr" || f === "bd") ? v === "1" : f === "sp" ? v.replace(/[<>&"']/g, "").slice(0, 12) : v; const patch = { [f]: val }; if (f === "pc") patch.pu = true; if (f === "g2") { const mm = mgrOf(+el.dataset.mi), kk = (UI.kitTab === 2 ? mm.kit2 : mm.kit) || {}; if (!kk.gr || kk.gr === "nenhum") patch.gr = "vertical"; } if (f === "pat2" && v !== "liso") { const m = mgrOf(+el.dataset.mi), k = (UI.kitTab === 2 ? m.kit2 : m.kit) || {}; if (!k.c3) patch.c3 = ($("#k-c3") && $("#k-c3").value) || "#ffffff"; } return setKit(+el.dataset.mi, patch); }
+  if (id && /^[ckp]-/.test(id) && el.dataset.mi != null) return clubChange(el);
   if (id === "t-auto") return tacChange(+el.dataset.mi, tac => { tac.autoSub = el.checked; });
   if (id === "t-gkm") return tacChange(+el.dataset.mi, tac => { tac.gkMode = el.value; });
   if (id === "t-pk") return tacChange(+el.dataset.mi, tac => { tac.pk = el.value ? +el.value : null; });

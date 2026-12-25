@@ -123,10 +123,16 @@ function newGame(code, hostPid, hostName, hostTeam, mode) {
 const CREST_SHAPES = ["escudo", "redondo", "hexagono", "diamante", "flamula", "brasao", "oval", "quadrado", "classico", "angular", "coroado", "losango", "pentagono", "octogono", "gota", "arco", "seta", "medieval", "estrela", "triangulo", "coracao", "retro", "ingles", "bandeira", "pontudo", "selo", "capsula"];
 const CREST_PATS = ["liso", "listras", "diagonal", "metade", "faixa", "xadrez", "horizontais", "cruz", "chevron", "quartos", "aro", "diagonal2", "triangulo", "pontos", "ondas", "raios", "losangos", "faixav", "xis", "moldura", "metadeh", "canto", "zigzag", "tracos", "estrelas", "grade", "meialua", "faixas2", "finas", "diagonalinv", "topo", "base", "terco"];
 const CREST_ICONS = ["coroa", "raio", "estrela", "bola", "chama", "olho", "leao", "foguete", "trofeu", "ancora", "espadas", "coracao", "lua", "sol", "montanha", "onda", "gema", "asas", "caveira", "touro", "trevo", "flor", "arvore", "castelo", "torre", "martelo", "tridente", "flecha", "alvo", "chave", "cometa", "planeta", "ouros", "paus", "naipe", "infinito", "passaro", "peixe", "folha", "pena", "viking", "dado", "gol", "campo", "medalha", "cruz", "floco", "nota", "lobo", "aguia", "cobra", "raio2", "piramide", "letra", "nenhum"];
+CREST_ICONS.push("tigre", "pantera", "leaorei", "urso", "gorila", "javali", "raposa", "coruja", "tubarao", "dragao", "rei", "samurai");
+const CREST_LAYS = ["livre", "anel", "topo", "vertical", "mono", "mascote", "faixa", "diag", "letreiro"]; // composição do escudo
+const CREST_MONOS = ["entrelacado", "empilhado", "lado", "escada", "central"];
+const CREST_ACABS = ["liso", "brilho", "relevo", "metal"];
+const CREST_ORNS = ["nenhum", "louros", "coroa", "asas"];
 const CREST_MEDS = ["nenhum", "circulo", "anel", "losango", "escudo", "hexagono"];
 const CREST_TPOS = ["baixo", "cima", "faixa"];
 const CREST_BW = ["normal", "fina", "grossa", "dupla", "nenhuma"];
-const CREST_FONTS = ["display", "serif", "sans", "script"];
+const CREST_FONTS = ["display", "serif", "sans", "script", "anton", "college", "gotica", "militar", "bungee", "russo", "romana", "veloz"];
+const limpaTxt = (v, n) => String(v || "").replace(/[<>&"'\\`]/g, "").replace(/\s+/g, " ").slice(0, n);
 const CREST_ISZ = ["m", "p", "g", "xg"];
 const CREST_GR = ["nenhum", "vertical", "horizontal", "diagonal", "radial"];
 const TOR_STYLES = ["mosaico", "listras", "xadrez", "bandeiras", "sinalizadores", "ondas"];
@@ -155,7 +161,49 @@ const CREST_PRESETS = [
   { n: "Serpente", shape: "capsula", c1: "#2a9d8f", c2: "#111111", pat: "diagonalinv", icon: "cobra" },
   { n: "Monograma", shape: "arco", c1: "#111318", c2: "#f5c542", pat: "faixav", icon: "letra" }
 ];
-function randCrest(color, team) { const p = pick(CREST_PRESETS); return { shape: p.shape, c1: color || p.c1, c2: p.c2, pat: p.pat, icon: p.icon, txt: initials(team) }; }
+// combinações de cores que funcionam juntas: [principal, secundária, destaque]
+const CLUB_PALS = [["#111318", "#f5c542", "#ffffff"], ["#0b1f4d", "#ffffff", "#e0263c"], ["#c8102e", "#ffffff", "#111318"], ["#0f5132", "#ffffff", "#f5c542"], ["#4b1f8a", "#c9a6ff", "#ffffff"], ["#ff5a1f", "#111318", "#ffffff"], ["#0a7d8c", "#06222b", "#ffd166"], ["#7a0019", "#f0c674", "#ffffff"], ["#ff2e88", "#14101f", "#ffffff"], ["#1660d6", "#0a1a3a", "#7fe0ff"], ["#f4f4f4", "#111318", "#c8102e"], ["#2b2f36", "#b6ff3c", "#ffffff"], ["#9ad7ff", "#0b2a5b", "#ffffff"], ["#e9b10b", "#0a3d2a", "#ffffff"], ["#5a3218", "#f0d9a8", "#111318"], ["#00a86b", "#0b0d12", "#ffffff"]];
+// identidades prontas: escudo + camisa que combinam; as cores vêm da paleta (p1 principal, p2 secundária, p3 destaque)
+const CLUB_IDS = [
+  { n: "Clássico redondo", c: { lay: "anel", shape: "redondo", icon: "bola", fnt: "display", sub: "FUTEBOL CLUBE" }, k: { pat: "listras", gl: "polo" } },
+  { n: "Mascote feroz", c: { lay: "mascote", shape: "angular", icon: "lobo", fnt: "veloz", sub: "ESPORTS" }, k: { pat: "garras", ton: true, gl: "v" } },
+  { n: "Sigla entrelaçada", c: { lay: "mono", shape: "classico", mono: "entrelacado", fnt: "romana", orn: "louros" }, k: { pat: "liso", gl: "polo", om: "fita" } },
+  { n: "Nome na vertical", c: { lay: "vertical", shape: "flamula", fnt: "anton" }, k: { pat: "centro", nv: "centro", np: "peito", gl: "redonda" } },
+  { n: "Nome no topo", c: { lay: "topo", shape: "retro", icon: "estrela", pat: "listras", fnt: "anton", ano: "2026" }, k: { pat: "listrasgrossas", gl: "redonda" } },
+  { n: "Faixa diagonal", c: { lay: "diag", shape: "escudo", icon: "coroa", fnt: "display" }, k: { pat: "faixa", gl: "v" } },
+  { n: "Letreiro e-sports", c: { lay: "letreiro", shape: "escudo", icon: "raio", fnt: "veloz", sub: "GAMING" }, k: { pat: "estilhaco", ton: true, gl: "redonda", om: "sigla" } },
+  { n: "Rei da quadra", c: { lay: "faixa", shape: "ingles", icon: "rei", fnt: "college", orn: "coroa" }, k: { pat: "ombros", gl: "polo" } },
+  { n: "Pantera moderna", c: { lay: "mascote", shape: "hexagono", icon: "pantera", fnt: "russo" }, k: { pat: "topografico", ton: true, gl: "redonda", la: "lisa" } },
+  { n: "Touro no anel", c: { lay: "anel", shape: "redondo", icon: "touro", fnt: "college", sub: "DESDE 2026" }, k: { pat: "peito", gl: "redonda" } },
+  { n: "Dragão neon", c: { lay: "mascote", shape: "losango", icon: "dragao", fnt: "militar" }, k: { pat: "escamas", ton: true, gl: "v", om: "fita" } },
+  { n: "Gótico", c: { lay: "mono", shape: "medieval", mono: "central", fnt: "gotica" }, k: { pat: "finas", gl: "polo" } },
+  { n: "Águia imperial", c: { lay: "topo", shape: "pontudo", icon: "aguia", fnt: "romana", orn: "asas" }, k: { pat: "chevron", gl: "v" } },
+  { n: "Caveira", c: { lay: "faixa", shape: "octogono", icon: "caveira", fnt: "militar" }, k: { pat: "pinceladas", ton: true, gl: "redonda" } },
+  { n: "Samurai", c: { lay: "anel", shape: "redondo", icon: "samurai", fnt: "russo" }, k: { pat: "ondasjp", ton: true, gl: "mandarim" } },
+  { n: "Tubarão", c: { lay: "letreiro", shape: "escudo", icon: "tubarao", fnt: "bungee" }, k: { pat: "ondas", ton: true, gl: "redonda" } },
+  { n: "Metade a metade", c: { lay: "mono", shape: "ingles", mono: "lado", pat: "metade", fnt: "anton" }, k: { pat: "metade", gl: "polo" } },
+  { n: "Letras empilhadas", c: { lay: "mono", shape: "capsula", mono: "empilhado", fnt: "college" }, k: { pat: "laterais", nv: "esq", gl: "redonda" } }
+];
+const claraCor = c => { const n = parseInt(String(c || "#888888").slice(1), 16) || 0; return ((n >> 16 & 255) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114) / 255; };
+const longeCor = (a, b) => { const x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16); return Math.abs((x >> 16 & 255) - (y >> 16 & 255)) + Math.abs((x >> 8 & 255) - (y >> 8 & 255)) + Math.abs((x & 255) - (y & 255)); };
+const lerCor = (f, L) => L.slice().sort((a, b) => Math.abs(claraCor(b) - claraCor(f)) - Math.abs(claraCor(a) - claraCor(f)))[0]; // a cor da lista que mais se lê sobre f
+function palCrest(p) { const [a, b, d] = p, base = a, det = b; return { c1: base, c2: det, c3: det, c4: null, tc: lerCor(base, [b, d]), ic: lerCor(base, [b, d]), i2: d, ey: null, mf: base, ko: claraCor(base) < .5 ? "#ffffff" : "#111318", gr: "nenhum", g2: null, t1: null, t2: null }; }
+function palKit(p) { const [a, b, d] = p; return { c1: a, c2: b, c3: null, pat2: "liso", num: lerCor(a, [b, d, "#ffffff", "#111318"]), nc: null, gc: b, cm: null, pu: true, pc: b, gr: "nenhum", g2: null, sh: a, sh2: b, mi: a, mi2: b }; }
+function palKit2(p) { const [a, b, d] = p, cl = claraCor(a) > .55 ? (claraCor(b) < .35 ? b : "#15171c") : "#f4f4f4", det = longeCor(a, cl) > 160 ? a : b; return Object.assign(palKit([cl, det, d]), { gc: det, pc: det }); }
+function makeId(I, pal, team) { // monta escudo e uniformes completos a partir de uma identidade e uma paleta
+  const nome = limpaTxt(team, 18).toUpperCase(), base = { stars: 0, spos: "fora", icon: "nenhum", pat: "liso", bw: "normal", isz: "m", med: "nenhum", hn: false, tpos: "baixo", ac: "relevo", mono: "entrelacado", orn: "nenhum", sub: "", ano: "" };
+  return { crest: validCrest(Object.assign(base, palCrest(pal), I.c, { nome, txt: siglaDe(team) })), kit: validKit(Object.assign({ ton: false, nvt: nome }, palKit(pal), I.k)), kit2: validKit(Object.assign({ ton: true, nvt: nome }, palKit2(pal), { gl: I.k.gl, pat: I.k.pat, nv: I.k.nv, np: I.k.np, om: I.k.om, la: I.k.la })) };
+}
+function siglaDe(t) { const s = initials(t); return s.length > 1 ? s : String(t || "FC").replace(/[^A-Za-z0-9À-ú]/g, "").slice(0, 3).toUpperCase() || "FC"; }
+// o time mudou de nome: acompanha no escudo e nas camisas o que ainda era o nome antigo
+function renomeia(m, de, para) {
+  const up = x => limpaTxt(x, 18).toUpperCase().trim(), o = {}, c = m.crest;
+  if (c) { o.crest = Object.assign({}, c); if (c.nome && up(c.nome) === up(de)) o.crest.nome = up(para); if (c.txt && c.txt === siglaDe(de)) o.crest.txt = siglaDe(para); }
+  ["kit", "kit2"].forEach(k => { if (m[k] && m[k].nvt && up(m[k].nvt) === up(de)) o[k] = Object.assign({}, m[k], { nvt: up(para) }); });
+  return o;
+}
+function randCrest(color, team) { return randClub(color, team).crest; }
+function randClub(color, team) { const P = color ? CLUB_PALS.slice().sort((x, y) => longeCor(x[0], color) - longeCor(y[0], color)).slice(0, 2) : CLUB_PALS; const q = pick(P); return makeId(pick(CLUB_IDS), color ? [color].concat([q[1], q[2]].map(c => longeCor(c, color) < 120 ? (claraCor(color) > .5 ? "#111318" : "#ffffff") : c)) : q, team); }
 function initials(t) { return String(t || "FC").replace(/\b(FC|EC|SC|Clube|Club|de|da|do|dos|das)\b/gi, "").trim().split(/\s+/).filter(Boolean).map(w => w[0]).join("").slice(0, 3).toUpperCase() || "FC"; }
 function validCrest(c) {
   if (!c || typeof c !== "object") return null;
@@ -165,24 +213,30 @@ function validCrest(c) {
     tpos: CREST_TPOS.includes(c.tpos) ? c.tpos : "baixo", fnt: CREST_FONTS.includes(c.fnt) ? c.fnt : "display", bw: CREST_BW.includes(c.bw) ? c.bw : "normal", ano: String(c.ano || "").replace(/[^0-9]/g, "").slice(0, 4),
     sa: c.sa === "auto" ? "auto" : "manual", sac: ["todos", "split", "cup"].includes(c.sac) ? c.sac : "todos", scup: Math.max(0, Math.min(7, c.scup | 0)), nch: !!c.nch,
     gr: CREST_GR.includes(c.gr) ? c.gr : "nenhum", g2: hex(c.g2) || null, masc: CREST_ICONS.includes(c.masc) && c.masc !== "letra" ? c.masc : "nenhum", mc: hex(c.mc) || null,
-    tor: TOR_STYLES.includes(c.tor) ? c.tor : "mosaico", t1: hex(c.t1) || null, t2: hex(c.t2) || null, fx: String(c.fx || "").replace(/[<>&"']/g, "").slice(0, 28) };
+    tor: TOR_STYLES.includes(c.tor) ? c.tor : "mosaico", t1: hex(c.t1) || null, t2: hex(c.t2) || null, fx: String(c.fx || "").replace(/[<>&"']/g, "").slice(0, 28),
+    lay: CREST_LAYS.includes(c.lay) ? c.lay : "livre", nome: limpaTxt(c.nome, 18).toUpperCase(), sub: limpaTxt(c.sub, 20).toUpperCase(), vt: TXT_V.includes(c.vt) ? c.vt : "auto", mono: CREST_MONOS.includes(c.mono) ? c.mono : "entrelacado", ac: CREST_ACABS.includes(c.ac) ? c.ac : "liso", orn: CREST_ORNS.includes(c.orn) ? c.orn : "nenhum", ko: hex(c.ko) || null, ey: hex(c.ey) || null, i2: hex(c.i2) || null };
   return o;
 }
 function mkMgr(pid, name, team, i, cpu, pers) {
   const color = COLORS[i % COLORS.length];
-  return { pid, name: (name || "Presidente").slice(0, 18), team: (team || "Meu Time FC").slice(0, 24), color, cpu: !!cpu, pers: pers || 1, budget: 0, roster: [], strat: { card: "perdendo", pp: "perdendo" }, tac: null, crest: randCrest(color, team), kit: randKit(color), kit2: null, coach: null, pres: null };
+  return { pid, name: (name || "Presidente").slice(0, 18), team: (team || "Meu Time FC").slice(0, 24), color, cpu: !!cpu, pers: pers || 1, budget: 0, roster: [], strat: { card: "perdendo", pp: "perdendo" }, tac: null, ...randClub(color, team), coach: null, pres: null };
 }
 const KIT_PATS = ["liso", "listras", "horizontais", "faixa", "metade", "xadrez", "gola", "centro", "ombros", "v", "finas", "degrade", "laterais", "peito", "bicolor", "chevron", "quadros", "mangas", "pontos", "zigzag", "ondas", "faixadupla", "xis", "faixabaixo", "colete", "listrasgrossas", "horizfinas", "estrela", "diagonalinv", "metadeh", "quadriculado", "camuflado", "tracos", "cruz", "grade"];
-const KIT_GOLAS = ["padrao", "redonda", "v", "polo"];
-const KIT_FONTS = ["display", "serif", "sans"];
+KIT_PATS.push("garras", "estilhaco", "topografico", "escamas", "pinceladas", "ondasjp", "triangulos", "meiotom", "chamas", "raio", "losangos", "circulos", "pixel", "teia");
+const KIT_GOLAS = ["padrao", "redonda", "v", "polo", "mandarim", "cruzada"];
+const TXT_V = ["auto", "pe", "deitado"]; // nome na vertical: letras em pé ou texto girado
+const KIT_NV = ["nenhum", "esq", "dir", "centro"], KIT_WM = ["nenhum", "sigla", "simbolo"], KIT_OM = ["nenhum", "fita", "dupla", "sigla", "estrelas"], KIT_LA = ["nenhum", "lisa", "dupla", "nome"], KIT_NP = ["centro", "peito", "nenhum"], KIT_FO = ["nenhum", "seta", "onda", "orbe", "tri"], KIT_SPS = ["texto", "placa", "contorno", "inclinado"];
+const KIT_FONTS = ["display", "serif", "sans", "anton", "college", "gotica", "militar", "bungee", "russo", "romana", "veloz"];
 function randKit(color) { return { c1: color || "#f5c542", c2: pick(["#111111", "#ffffff", "#0b0d12", "#f5c542"]), pat: pick(KIT_PATS), num: "#ffffff" }; }
 function awayKit(k) { const dark = !k || /^#(0|1|2)/.test(k.c1); return { c1: dark ? "#f2f2f2" : "#15171c", c2: (k && k.c1) || "#f5c542", pat: "gola", num: dark ? "#111111" : "#ffffff" }; }
+const um = (L, v) => L.includes(v) ? v : L[0];
 function validKit(k) {
   if (!k || typeof k !== "object") return null;
   const hex = v => /^#[0-9a-fA-F]{6}$/.test(v) ? v : null;
   return { c1: hex(k.c1) || "#f5c542", c2: hex(k.c2) || "#111111", pat: KIT_PATS.includes(k.pat) ? k.pat : "liso", num: hex(k.num) || "#ffffff", c3: hex(k.c3) || null,
-    pat2: KIT_PATS.includes(k.pat2) ? k.pat2 : "liso", gc: hex(k.gc) || null, pu: !!k.pu, pc: hex(k.pc) || null, gl: KIT_GOLAS.includes(k.gl) ? k.gl : "padrao", cm: hex(k.cm) || null, nc: hex(k.nc) || null, nf: KIT_FONTS.includes(k.nf) ? k.nf : "display", sp: String(k.sp || "").replace(/[<>&"']/g, "").slice(0, 12),
-    gr: CREST_GR.includes(k.gr) ? k.gr : "nenhum", g2: hex(k.g2) || null, bd: !!k.bd };
+    pat2: KIT_PATS.includes(k.pat2) ? k.pat2 : "liso", gc: hex(k.gc) || null, pu: !!k.pu, pc: hex(k.pc) || null, gl: KIT_GOLAS.includes(k.gl) ? k.gl : "padrao", cm: hex(k.cm) || null, nc: hex(k.nc) || null, nf: KIT_FONTS.includes(k.nf) ? k.nf : "display", sp: limpaTxt(k.sp, 16),
+    gr: CREST_GR.includes(k.gr) ? k.gr : "nenhum", g2: hex(k.g2) || null, bd: !!k.bd, nb: !!k.nb, ton: !!k.ton, nvt: limpaTxt(k.nvt, 18).toUpperCase(), sp2: limpaTxt(k.sp2, 12), spc: hex(k.spc) || null,
+    nv: um(KIT_NV, k.nv), vt: um(TXT_V, k.vt), wm: um(KIT_WM, k.wm), om: um(KIT_OM, k.om), la: um(KIT_LA, k.la), np: um(KIT_NP, k.np), fo: um(KIT_FO, k.fo), sps: um(KIT_SPS, k.sps), sh: hex(k.sh) || null, sh2: hex(k.sh2) || null, mi: hex(k.mi) || null, mi2: hex(k.mi2) || null };
 }
 // quem está fora da sala (caiu ou saiu) é controlado por um bot até voltar
 function isBot(S, i) { const m = S.managers[i]; return !!(m && (m.cpu || (S.away && S.away[i]))); }
@@ -2067,7 +2121,7 @@ function applyAction(S, act, actorMi, isHost, now) {
   if (t === "editme") {
     if (actorMi < 0) return false;
     const m = S.managers[actorMi];
-    if (act.team && S.phase === "lobby") m.team = act.team.slice(0, 24);
+    if (act.team && S.phase === "lobby") { Object.assign(m, renomeia(m, m.team, act.team)); m.team = act.team.slice(0, 24); }
     if (act.color && /^#[0-9a-fA-F]{6}$/.test(act.color)) m.color = act.color;
     if (act.crest) { const c = validCrest(act.crest); if (c) { m.crest = c; autoStars(S, actorMi); } }
     if (act.kit) { const k = validKit(act.kit); if (k) m.kit = k; }
