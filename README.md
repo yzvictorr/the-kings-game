@@ -35,3 +35,6 @@ No **Perfil**, cada um monta a cara do seu time, e ela vai junto para as salas:
 ## Fotos
 - As cartas mostram a foto oficial de cada jogador, e de técnicos e presidentes tiradas do [Kings League Scout](https://klscout.netlify.app/). Os presidentes que só aparecem em foto de grupo no site oficial ganham um recorte só com eles. Quem não tem foto aparece com a silhueta preta, igual ao site oficial da Kings.
 - O administrador ainda pode trocar qualquer foto pela tela ⚙️ Adm.
+
+## Fim da partida
+No fim da partida, o botão **Mandar o resultado no WhatsApp** gera uma imagem com o placar da final, o artilheiro e o craque. Na primeira partida, dicas curtas aparecem na hora certa (dá para desligar).
