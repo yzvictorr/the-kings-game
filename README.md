@@ -23,6 +23,15 @@ Botão na página inicial. Monta dois elencos parelhos, começa uma partida cont
 - Opcionais: mercado de técnicos e presidentes, mercado de trocas e overall escondido.
 - Jogos simultâneos ao vivo, com botão **Pronto** e timer de 1 minuto.
 
+## Estúdio do clube
+No **Perfil**, cada um monta a cara do seu time, e ela vai junto para as salas:
+- **Identidades prontas** e paletas de cores para começar, ou o botão **Sortear**.
+- **Escudo:** várias composições (nome no anel, no topo, na vertical, em fita, na diagonal, letreiro sem escudo, só a sigla), formatos, desenhos de fundo, bordas, estrelas, 18 mascotes e 47 símbolos.
+- **Uniformes** principal e reserva: desenho da camisa, gola, mangas, calção e meias, patrocínio, letra do nome e do número e marca-d'água com a sigla ou o símbolo.
+- **Combinar:** 8 jeitos de juntar a sigla com o símbolo, um segundo desenho por cima do primeiro e até 5 itens extras no escudo e em cada camisa, com posição, tamanho, giro e cor.
+- **Torcida** com as cores do clube e visuais salvos para trocar quando quiser.
+- Quem tinha um escudo salvo do editor antigo continua com ele: as cores e os desenhos são mantidos.
+
 ## Fotos
 - As cartas mostram a foto oficial de cada jogador, e de técnicos e presidentes tiradas do [Kings League Scout](https://klscout.netlify.app/). Os presidentes que só aparecem em foto de grupo no site oficial ganham um recorte só com eles. Quem não tem foto aparece com a silhueta preta, igual ao site oficial da Kings.
 - O administrador ainda pode trocar qualquer foto pela tela ⚙️ Adm.
