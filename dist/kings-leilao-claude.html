@@ -1385,6 +1385,55 @@ html.light .kg-num button{color:#fff!important;background:rgba(255,255,255,.1)!i
 .emo .ico{width:1.12em;height:1.12em;flex:none}
 .emo-flag{display:inline-block;width:1.3em;height:auto;border-radius:2px;vertical-align:-.12em;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
 /* EMO END */
+/* treino guiado */
+#guide{position:fixed;inset:0;z-index:10000;display:grid;align-items:end;justify-items:center;padding:16px 16px max(16px,env(safe-area-inset-bottom));background:linear-gradient(transparent 30%,rgba(0,0,0,.72))}
+.gcardk{width:min(560px,100%);display:grid;gap:10px;padding:20px;border-radius:18px;background:#15171f;color:#f4f1ea;border:2px solid #f5c542;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.gcardk h3{margin:0;font-size:26px}.gcardk p{margin:0;line-height:1.55;font-size:15.5px;color:#d9dbe4}.gcardk p b{color:#fff}
+.gk{font-size:13px;font-weight:700;color:#f5c542}
+/* dicas da primeira partida */
+.tipbar{display:flex;align-items:center;gap:10px;margin:10px 0;padding:10px 10px 10px 14px;border-radius:12px;background:var(--panel,#17191f);color:var(--ink,#fff);border:1.5px solid var(--acc,#f5c542);font-size:15px;line-height:1.4}
+.tipbar p{margin:0!important;flex:1;min-width:0;color:inherit!important;font-size:15px!important;max-width:none!important}.tipbar .tipi{flex:none;font-size:18px;color:var(--acc,#f5c542)}
+.tipbar button{flex:none;min-height:40px;padding:0 14px;border-radius:9px;border:0;background:var(--acc,#f5c542);color:var(--on-acc,#111);font:700 14px var(--body,sans-serif);cursor:pointer}
+.tipbar button.off{background:transparent;color:inherit;opacity:.8;padding:0 8px;font-weight:600}
+@media (max-width:620px){.tipbar{flex-wrap:wrap}.tipbar p{flex-basis:calc(100% - 40px)}.tipbar button{margin-left:auto}.tipbar button.off{margin-left:0}}
+
+/* ================= PÁGINA INICIAL PRÓPRIA DESTE JOGO ================= */
+.top::after,header.top::after,#app::before,#app::after{display:none!important}
+.top+*,.top~main{margin-top:12px}
+.hm{position:relative}.hm *{box-sizing:border-box}
+.hm h1{margin:0;text-wrap:balance;line-height:1.02!important;letter-spacing:0!important}
+.hm p{margin:0;max-width:60ch;line-height:1.55}
+.hm .play{margin-top:0!important}
+
+.hm-kg{display:grid;justify-items:center;gap:18px;text-align:center;padding:26px 0 34px}
+.kgl{width:min(210px,50vw)}.kgl svg{width:100%;height:auto}
+.hm-kg h1{font-size:clamp(36px,5.6vw,72px)!important;line-height:1.12!important;max-width:21ch}
+.hm-kg>p{font-size:17.5px;color:var(--muted)}
+.kgc{display:flex;justify-content:center;perspective:1200px;margin:4px 0 8px}
+.kgc>div{margin:0 -9px;transform:rotate(calc((var(--i) - 2)*7deg)) translateY(calc((var(--i) - 2)*(var(--i) - 2)*7px))}
+.kgc .kc-in{animation:kvira 12s calc(var(--i)*.35s) cubic-bezier(.6,0,.3,1) infinite}
+@keyframes kvira{0%,8%{transform:rotateY(180deg)}14%,62%{transform:rotateY(0)}68%,100%{transform:rotateY(-180deg)}}
+.kgb{justify-content:center;flex-wrap:wrap}
+.kln{padding:10px 0 34px;display:grid;gap:18px}.kln h2{margin:0;font-size:30px!important}
+.kln ol{list-style:none;position:relative;display:flex;gap:4px;margin:0;padding:0}
+.kln li{flex:var(--w) 1 0;min-width:118px;border-top:12px solid var(--c);padding:10px 10px 0 0;display:grid;gap:3px;align-content:start}
+.kln li b{font-size:19px;color:var(--ink)}.kln h3{margin:0;font-size:20px!important}.kln li p{font-size:14.5px;color:var(--muted);line-height:1.4}
+.bola{position:absolute;top:-8px;left:0;width:28px;height:28px;border-radius:50%;background:#fff;border:7px solid #111;box-shadow:0 0 0 2px #fff;animation:kbola 20s linear infinite}
+@keyframes kbola{to{left:calc(100% - 28px)}}
+@media (max-width:820px){.kgc .kc{--kw:92px!important}.kln ol{flex-direction:column;gap:0}.kln li{border-top:0;border-left:12px solid var(--c);padding:10px 0 14px 16px;min-width:0}.bola{left:-8px;top:0;animation-name:kbolav}@keyframes kbolav{to{top:calc(100% - 28px)}}}
+.kgb a.btn{text-decoration:none}.kgc>div{margin:0 1px}
+.hm-si,.hm-pf,.hm-kg{grid-template-columns:minmax(0,1fr)}
+/* resultado no WhatsApp */
+.shtop{display:flex;justify-content:center;margin:14px 0 18px}
+.sharem{background:rgba(6,8,12,.93)}
+.sharem .btn.ghost{color:#fff!important;border-color:rgba(255,255,255,.5)!important;background:transparent!important}
+html body .btn.shwa.shwa.shwa{background:#25d366!important;color:#06210f!important;border-color:#128c4a!important;box-shadow:0 4px 0 #128c4a!important;display:inline-flex;align-items:center;justify-content:center;gap:10px}
+html body .btn.shwa.shwa.shwa:hover{background:#3be07a!important}
+.btn.shwa .ico,.btn.shwa .ic{width:22px;height:22px}
+.sharebox .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.sharebox img{max-height:70vh}
+.shhint{margin:0;color:#fff;font-size:15px;text-align:center}
+@media(max-width:480px){.shtop .btn.shwa{font-size:17px;padding:14px 16px}}
 </style></head><body>
 <div id="app"></div><div id="live" class="live" role="dialog" aria-label="Partida ao vivo"></div><div id="viewer" class="viewer" role="dialog" aria-label="Lances"></div><div id="toast" class="toast" role="status"></div>
 <script>
@@ -3612,6 +3661,9 @@ document.addEventListener("pointerdown", () => { HOLD.down = true; HOLD.at = Dat
 /* ===== UI + rede (v2) ===== */
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// textos das cartas: ficam aqui porque a página inicial já desenha as cartas antes de live.js carregar
+const KC_SHORT = { DOB: "Seus gols valem 2 por 4 minutos", SUS: "Um rival fica 4 minutos fora", SO: "Um shootout a favor", STAR: "O 1º gol dele vale 2", PEN: "Um pênalti a favor", REV: "Se o rival errar, o gol é seu", CUR: "Vira qualquer carta ou rouba a do rival" };
+let KC_N = 0;
 const CROWN = `<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#f5c542" d="M6 22l14 12 12-20 12 20 14-12-6 30H12z"/><rect x="12" y="54" width="40" height="5" rx="2" fill="#f5c542"/><circle cx="6" cy="20" r="4" fill="#f5c542"/><circle cx="32" cy="11" r="4" fill="#f5c542"/><circle cx="58" cy="20" r="4" fill="#f5c542"/></svg>`;
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
 let MYPID = store("kl_pid"); if (!MYPID) { MYPID = "u" + Math.random().toString(36).slice(2, 10); store("kl_pid", MYPID); }
@@ -3651,7 +3703,7 @@ function profSave(now) {
 }
 // acompanha a sala: aplica o escudo/uniformes do perfil ao entrar e guarda o que você muda, títulos e temporadas
 function profSync() {
-  if (!S) return;
+  if (!S || UI.guide) return;
   if (NET.mode === "local") { // offline: o jogador 1 é você; o que mudar nele vai pro perfil
     const m = S.managers && S.managers[0], P0 = getProf(); if (!m || m.cpu) return; let ch = false;
     ["team", "crest", "kit", "kit2"].forEach(k => { if (m[k] == null) return; const v = JSON.parse(JSON.stringify(m[k])); if (JSON.stringify(P0[k]) !== JSON.stringify(v)) { P0[k] = v; ch = true; } });
@@ -3798,7 +3850,7 @@ function commit() {
   S.rev = (S.rev || 0) + 1; S.hostNow = now();
   render();
   if (NET.mode === "host") scheduleWrite();
-  if (NET.mode === "local") saveLocal();
+  if (NET.mode === "local" && !UI.guide) saveLocal(); // o treino guiado não apaga o jogo salvo
 }
 function saveLocal() { try { const j = JSON.stringify(S); sessionStorage.setItem("kl_local2", j); localStorage.setItem("kl_save", j); localStorage.setItem("kl_save_at", String(Date.now())); } catch (e) { } }
 function savedLocal() { try { const raw = JSON.parse(localStorage.getItem("kl_save") || "null"); return raw && raw.mode === "local" && raw.v === 2 ? raw : null; } catch (e) { return null; } }
@@ -4180,6 +4232,49 @@ function startLocal() {
   NET.mode = "local"; NET.code = "LOCL";
   startLoop(); commit();
 }
+/* ---------- PARTIDA-TREINO GUIADA: você contra um bot, elencos prontos; o jogo pausa em cada regra nova e explica ---------- */
+const GUIDE = [
+  { k: "ini", ok: M => true, t: "Seu time já está pronto", d: "Montei os dois elencos para ir direto ao campo. No jogo de verdade você contrata no <b>leilão</b> (lances) ou no <b>draft</b> (um de cada vez) e depois ajusta o time na aba <b>Meu time</b>." },
+  { k: "draw", ok: M => M.pending && M.pending.k === "draw", t: "Carta secreta", d: "Antes do apito cada presidente tira <b>uma carta às cegas</b>. Só você vê a sua, e ela vale uma vez. Toque numa carta da caixa." },
+  { k: "esc", ok: M => !M.pending && M.min < 5, t: "Começa 1 contra 1", d: "É o <b>escalonado</b>: a cada minuto entra mais um de cada lado, até ficar 7x7 no minuto 5. Com o campo vazio sai mais gol." },
+  { k: "win", ok: M => !M.pending && M.min >= 5 && M.min < 17 && M.phase === "full", t: "Agora você decide", d: () => { const T = guideTeam(), c = T && T.cards.find(x => !x.used); return `Liberou! Até o minuto 17 você pode usar:<br><b>Sua carta${c ? `: ${CARDS[c.k].name}` : ""}</b>. ${c ? esc(CARDS[c.k].desc) : ""}<br><b>Pênalti do presidente</b>: você mesmo bate, uma vez por jogo.<br>Os botões ficam embaixo do campo. Se guardar, as cartas voltam a liberar no minuto 23.`; } },
+  { k: "pen", ok: M => M.pending && M.pending.k === "pen" && chooser(M).some(n => !M.t[n.team].cpu), t: "Pênalti!", d: M => M.t[M.pending.team].cpu ? "O rival vai bater. Escolha <b>para onde o seu goleiro pula</b>." : "Escolha o <b>canto</b> e pare a barra de <b>força</b> na faixa certa. Força demais manda para fora." },
+  { k: "dob", ok: M => M.phase === "dob", t: "Gol dobro", d: "Do minuto 17 ao 20 <b>todo gol vale 2</b>. As cartas ficam bloqueadas. Está perdendo? Mude o <b>estilo</b> para atacar mais." },
+  { k: "dice", ok: M => M.phase === "dice", t: "O dado decide", d: M => `No minuto 20 um dado define quantos jogam até o 23. Caiu <b>${M.dice}x${M.dice}</b>. Aqui vale ter um craque descansado em campo.` },
+  { k: "sub", ok: M => !M.pending && M.min >= 23 && M.phase === "full", t: "Segundo tempo", d: "Voltou o 7x7 e as cartas liberam de novo até o 36. Olhe a barra de <b>fôlego</b>: para trocar, toque em quem sai e depois em quem entra. É a última chance de usar carta e pênalti." },
+  { k: "mb", ok: M => M.phase === "mb", t: "Match ball", d: M => `Acabou o tempo normal: ganha <b>quem chegar a ${M.target} primeiro</b>. A cada minuto sai gente de campo, então o fim é sempre aberto.` },
+  { k: "so", ok: M => M.phase === "so", t: "Empate: shootout", d: "Cobrança em movimento: o jogador sai do meio com a bola, contra o goleiro. Vence quem fizer mais." },
+  { k: "fim", ok: M => M.status === "done", t: "Treino completo!", d: "Você já viu todas as regras. Agora crie uma sala, mande o código para os amigos e monte o seu time no leilão.", end: 1 }
+];
+function guideTeam() { const M = Object.values(LIVES)[0]; return M ? M.t.find(T => !T.cpu) : null; }
+function startGuided() {
+  const nm = (store("kl_name") || "Você").slice(0, 18), tm = (getProf().team || store("kl_team") || "Meu Time").slice(0, 24), t = now();
+  UI.guide = { seen: {}, cur: null }; S = newGame("LOCL", MYPID, null, null, "local"); LIVES = {}; UI.watch = null; UI.dismiss = {}; UI.homeErr = "";
+  S.managers.push(mkMgr("local0", nm, tm, 0, false)); const pv = mgrOf(PROF_MI), m0 = S.managers[0]; if (pv.crest) { const c = validCrest(pv.crest); if (c) m0.crest = c; } if (pv.kit) { const k = validKit(pv.kit); if (k) m0.kit = k; }
+  Object.assign(S.settings, { total: 2, fmt: "split", year: false, staff: "nenhum", trades: "nenhum", inj: "nao" });
+  NET.mode = "local"; NET.code = "LOCL"; UI.speed = 2; UI.paused = false;
+  startAuction(S, t); draftFill(S); finishAuction(S);
+  startLoop(); commit(); const f = roundFixtures(S)[0]; S.season.rs = { key: roundKey(S.season), ready: {}, av: {} }; startLive(f, t);
+}
+// divide os melhores jogadores entre os dois times, um de cada vez, para a partida sair parelha
+function draftFill(S) { let g = 0; while (S.managers.some(m => slotsLeft(S, m) > 0) && g++ < 60) S.managers.forEach((m, i) => { if (slotsLeft(S, m) <= 0) return; const tk = taken(S), L = poolP(S).filter(p => !tk.has(p.id) && (hasGK(m) || p.p === "GOL" ? true : slotsLeft(S, m) > 1)); const gk = !hasGK(m) && slotsLeft(S, m) <= S.settings.squad - 1; const pl = L.filter(p => gk ? p.p === "GOL" : p.p !== "GOL").sort((a, b) => cpuNeed(S, m, b) * b.o - cpuNeed(S, m, a) * a.o)[0] || L[0]; if (pl) m.roster.push(pl.id); }); }
+function guideCheck(M) {
+  const G = UI.guide; if (!G || G.cur) return; const st = M.status === "done" ? GUIDE.find(x => x.end) : GUIDE.find(x => !G.seen[x.k] && x.ok(M)); if (!st) return; // acabou o jogo: vai direto para o encerramento
+  G.cur = st; G.seen[st.k] = 1; G.at = now(); M.paused = true; guideDraw(M);
+}
+function guideDraw(M) {
+  let el = document.getElementById("guide"); const st = UI.guide && UI.guide.cur; if (!st) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement("div"); el.id = "guide"; document.body.appendChild(el); }
+  const n = Object.keys(UI.guide.seen).length;
+  el.innerHTML = `<div class="gcardk" role="dialog" aria-modal="true" aria-labelledby="gtit"><span class="gk">Treino guiado${st.end ? "" : ` · dica ${n}`}</span><h3 id="gtit">${st.t}</h3><p>${typeof st.d === "function" ? st.d(M) : st.d}</p><div class="row"><button class="btn gold" data-a="guidenext">${st.end ? "Voltar ao início" : "Entendi, seguir"}</button>${st.end ? "" : `<button class="btn ghost" data-a="guideend">Sair do treino</button>`}</div></div>`;
+  const b = el.querySelector(".gold"); if (b) b.focus({ preventScroll: true });
+}
+function guideNext() {
+  const G = UI.guide; if (!G || !G.cur) return; const M = Object.values(LIVES)[0], end = G.cur.end; G.cur = null; guideDraw(M); if (end || !M) return guideEnd();
+  if (M.pending && M.pending.until) M.pending.until += now() - G.at; // o tempo de leitura não conta no relógio da escolha
+  M.paused = false; guideCheck(M); if (LIVE) renderLive(true);
+}
+function guideEnd() { UI.guide = null; const el = document.getElementById("guide"); if (el) el.remove(); store("kl_guia", "1"); UI.speed = 1; UI.paused = false; leave(); }
 // ---- quem caiu da sala: um bot assume até a pessoa voltar ----
 const AWAY_MS = 30000, HOST_GONE_MS = 18000; // quem fecha o site ou clica em Sair avisa na hora (bot entra em ~1s); 30s é só para quem cai sem avisar // anfitrião sem sinal por ~18s: outro jogador assume (antes eram 45s)
 function awayCheck() {
@@ -4276,7 +4371,7 @@ function hostAction(a) {
   if (a.t === "lff" && LIVE && LIVE.status === "playing") {
     const M = LIVES[LIVE.fid]; if (!M) return;
     let g = 0; while (M.status === "playing" && g++ < 5000) stepMatch(M, now(), true);
-    onLiveDone(M); return;
+    onLiveDone(M); if (UI.guide) guideCheck(M); return;
   }
 }
 function roundKey(se) { return se.stage + "-" + se.round; }
@@ -4309,6 +4404,7 @@ function startLive(f, t) {
   M.speed = UI.speed || 1; M.paused = !!UI.paused; M.holdUntil = (t || now()) + 2500; M._next = 0;
   LIVES[f.id] = M;
   syncLive(); writeLive(); renderLive(); updateRoundBoard();
+  if (UI.guide) guideCheck(M);
 }
 function liveLoop(M, t) {
   if (M.paused) return;
@@ -4325,6 +4421,7 @@ function liveLoop(M, t) {
 }
 function afterStep(M, t) {
   if (M.hold) { M.holdUntil = t + M.hold * (M.speed === 4 ? 0.5 : M.speed === 2 ? 0.75 : 1); M.hold = 0; }
+  if (UI.guide) guideCheck(M);
   if (M.status === "done") return onLiveDone(M);
   writeLive(); if (M === LIVE) renderLive(); updateRoundBoard();
 }
@@ -4952,6 +5049,8 @@ function newsBox() {
   return `<div class="card news"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><h3 style="margin:0">🆕 Novidades da última atualização</h3><button class="btn sm ghost" data-a="newsok">Entendi</button></div>
     <div class="newsl">${NEWS.map(n => `<div><span class="ni">${n[0]}</span><div><b>${esc(n[1])}</b><span class="muted">${esc(n[2])}</span></div></div>`).join("")}</div></div>`;
 }
+// o jogo de 40 minutos numa linha: cada trecho tem a sua regra
+const KLINE = [[0, 5, "1x1 a 7x7", "Entra um de cada lado por minuto.", "#4cc9f0"], [5, 17, "Cartas liberadas", "Use a carta secreta ou cobre o pênalti do presidente, você mesmo.", "#8b5cff"], [17, 20, "Gol dobro", "Todo gol vale 2.", "#ff8c42"], [20, 23, "Dado", "Sai 1x1, 2x2 ou 3x3.", "#2fd47e"], [23, 36, "7x7 de novo", "Última janela para carta e pênalti.", "#8b5cff"], [36, 40, "Match ball", "Quem fizer o próximo gol do líder vence.", "#ff4d61"]];
 function viewHome() {
   const nm = esc(store("kl_name") || ""), tm = esc(store("kl_team") || "");
   if (inviteCode() && !UI.noInvite) return `<section style="min-height:70vh;display:grid;place-items:center;padding:24px 0"><div class="card" style="width:min(520px,100%);display:grid;gap:12px">
@@ -4963,17 +5062,15 @@ function viewHome() {
     <button class="btn gold" data-a="join" ${UI.busy ? "disabled" : ""}>Entrar na sala</button>
     ${UI.homeErr ? `<p style="color:#ff7a7a;margin:0">${esc(UI.homeErr)}</p>` : ""}
     <button class="btn sm" data-a="noinvite">Ver o jogo ou criar outra sala</button></div></section>`;
-  return `<div class="hero"><div class="hero-txt">
-    <span class="eyebrow">Kings League · Brasil, Espanha, México, Itália, Alemanha, França e MENA</span>
-    <h1>Seja presidente<br>de um time da <em>Kings League.</em></h1>
-    <p>Você monta o elenco no leilão ou no draft, com os jogadores de verdade da Kings Brasil ou de qualquer liga do mundo. Depois escolhe formação e cobrador, guarda a carta secreta pra hora certa e joga o campeonato com as regras oficiais contra os amigos. No modo carreira os jogadores evoluem de uma temporada pra outra.</p></div>
-    <div class="hero-side"><div class="kart hlogo">${MARCA}</div>
-    <div class="hero-stats"><div><b class="num">${PLAYERS.length}</b><span>jogadores reais</span></div><div><b class="num">12</b><span>presidentes por sala</span></div><div><b class="num">10</b><span>cartas secretas</span></div></div></div>
-  </div>
-  ${newsBox()}
-  ${profileCard()}
+  const first = !store("kl_guia");
+  return `<section class="hm hm-kg"><div class="kgl">${MARCA}</div>
+    <h1>Você é o presidente. A Kings League é sua.</h1>
+    <div class="kgc" aria-hidden="true">${["DOB", "SUS", "STAR", "PEN", "CUR"].map((k, i) => `<div style="--i:${i}">${kcardHTML(k, { w: 132 })}</div>`).join("")}</div>
+    <p>Monte o elenco no leilão ou no draft, com jogadores reais de sete países. Guarde a carta secreta para a hora certa e jogue com as regras oficiais contra os amigos.</p>
+    <div class="row kgb"><a class="btn gold big" href="#jogar">Criar ou entrar numa sala</a><button class="btn big" data-a="guided">${first ? "Nunca jogou? Partida-treino guiada" : "Partida-treino guiada"}</button></div></section>
+  <section class="hm kln"><h2>40 minutos, uma regra nova a cada virada</h2><ol>${KLINE.map(([a, b, t, d, c]) => `<li style="--w:${Math.max(b - a, 5)};--c:${c}"><b class="num">${a}'</b><h3>${t}</h3><p>${d}</p></li>`).join("")}<i class="bola" aria-hidden="true"></i></ol></section>
   ${resumeBox()}
-  <div class="rules">${RULES.map(r => `<div style="--c:${r[2]}"><b>${r[0]}</b>${r[1]}</div>`).join("")}</div>
+  <div id="jogar"></div>
   <div class="grid3">
     <div class="card" style="display:grid;gap:10px;align-content:start">
       <h2 style="font-size:24px">Criar sala</h2>
@@ -4999,6 +5096,8 @@ function viewHome() {
     </div>
   </div>
   <p class="err" role="status">${esc(UI.homeErr)}</p>
+  ${profileCard()}
+  ${newsBox()}
   ${howOvr()}`;
 }
 function resumeBox() {
@@ -5567,7 +5666,7 @@ function viewSeason() {
   const stageName = { league: se.fmt === "cup" ? "Fase de grupos" : "Fase de liga", playin: "Play-in", quarters: "Quartas de final", semis: "Semifinais", final: "Final", done: "Encerrado" }[se.stage];
   const next = roundFixtures(S).filter(f => !f.res);
   const tabs = [["time", "Meu time"], ["tabela", "Classificação"], ["jogos", "Jogos"], ["elencos", "Elencos"], ["artilharia", "Estatísticas"]].concat(S.settings.career ? [["carreira", "Carreira"]] : []);
-  return `${gameOver(S) ? voteCard() + hallView() : ""}${champ ? evoView() : ""}${S.history && S.history.length ? yearView() : ""}${champ ? `<div class="champ" style="margin-top:20px">${trofeu3d({ html: crestSVG(tcrest(champ), 90), c: champ.color || "#f5c542" })}<div><div class="muted">CAMPEÃO ${se.fmt === "cup" ? "DA KINGS CUP" : "DO SPLIT"}</div><h2>${esc(champ.team)}</h2><div>Presidente ${esc(champ.name)}</div></div>${CROWN.replace("<svg", '<svg style="width:70px;height:70px;margin-left:auto"')}</div>${awardsView()}` : ""}
+  return `${gameOver(S) ? voteCard() + hallView() : ""}${champ ? evoView() : ""}${S.history && S.history.length ? yearView() : ""}${champ ? `<div class="champ" style="margin-top:20px">${trofeu3d({ html: crestSVG(tcrest(champ), 90), c: champ.color || "#f5c542" })}<div><div class="muted">CAMPEÃO ${se.fmt === "cup" ? "DA KINGS CUP" : "DO SPLIT"}</div><h2>${esc(champ.team)}</h2><div>Presidente ${esc(champ.name)}</div></div>${CROWN.replace("<svg", '<svg style="width:70px;height:70px;margin-left:auto"')}</div>${shareTop()}${awardsView()}` : ""}
   <div class="sec-title"><h2>${se.fmt === "cup" ? "Kings Cup" : "Split"}</h2>${S.career ? `<span class="pill you">Carreira · temporada ${S.career.year}</span>` : ""}<span class="phase">${stageName}</span>${se.koInfo ? `<span class="muted" style="font-size:13px">${esc(se.koInfo)}</span>` : ""}</div>
   ${se.fmt === "cup" ? `<div class="row" style="margin-bottom:10px;gap:8px"><span class="pill">Desafios: Grupo A <b class="num">${se.desafio[0]}</b> x <b class="num">${se.desafio[1]}</b> Grupo B</span>${Object.keys(se.dwin).length ? `<span class="muted" style="font-size:13px">Carta extra (vale para 1 jogo do mata-mata): ${Object.keys(se.dwin).map(i => { const left = se.dwin[i] - ((se.dfix && se.dfix[i]) || []).length; return esc(S.managers[+i].team) + (left > 0 ? "" : " (já usou)"); }).join(", ")}</span>` : ""}</div>` : ""}
   ${!champ ? `<div class="card" style="display:grid;gap:10px">
@@ -5947,7 +6046,7 @@ function render(force) {
   if (S && NET.mode === "client" && myMi() < 0 && S.phase !== "lobby") { const bots = S.managers.map((m, i) => [m, i]).filter(([m]) => m.cpu); body = `<div class="card unhbox" style="margin-bottom:12px;display:grid;gap:10px"><div><b>Você entrou com o campeonato em andamento.</b> ${bots.length ? "Escolha um time de bot para assumir: você fica com o elenco, o dinheiro e a posição dele na tabela." : "Não há times de bot para assumir agora; você pode assistir."}</div>${bots.length ? `<div class="row" style="gap:8px">${bots.map(([m, i]) => `<button class="btn sm" data-a="takebot" data-mi="${i}">${crestSVG(tcrest(m), 16)} Assumir o ${esc(m.team)}</button>`).join("")}</div>` : ""}<div class="muted" style="font-size:12.5px">Já é presidente de um time desta sala e voltou por outro aparelho? Entre com o mesmo nome de presidente: assim que o aparelho antigo ficar uns 30 segundos fora, você reassume o seu time sozinho.</div></div>` + body; }
   if (!UI.page) body = adminNotice() + body;
   const keepScroll = {}; document.querySelectorAll("#app .scroll[id]").forEach(x => { keepScroll[x.id] = x.scrollTop; }); const winY = window.scrollY;
-  $("#app").innerHTML = header() + `<main class="wrap">${body}</main><footer class="foot"><div class="wrap">${CROWN}<span><b>The Kings Game</b></span><span class="spacer"></span><span>Dados: kingsleague.pro e <a href="https://klscout.netlify.app/" target="_blank" rel="noopener">Kings League Scout</a></span></div></footer>` + loginModal() + helpModal();
+  $("#app").innerHTML = header() + `<main class="wrap">${window.tipBar ? tipBar() : ""}${body}</main><footer class="foot"><div class="wrap">${CROWN}<span><b>The Kings Game</b></span><span class="spacer"></span><span>Dados: kingsleague.pro e <a href="https://klscout.netlify.app/" target="_blank" rel="noopener">Kings League Scout</a></span></div></footer>` + loginModal() + helpModal();
   Object.entries(keepScroll).forEach(([id, top]) => { const x = document.getElementById(id); if (x) x.scrollTop = top; }); if (UI.page === "admin" && Math.abs(window.scrollY - winY) > 2) window.scrollTo(0, winY);
   if (aid) { const el = document.getElementById(aid); if (el) { if (keepVal != null) el.value = keepVal; el.focus(); try { if (ss != null && el.setSelectionRange) el.setSelectionRange(ss, ss); } catch (e) { } } }
   tickClocks(); renderChat(); try { profSync(); } catch (e) { }
@@ -6010,10 +6109,13 @@ document.addEventListener("click", e => {
   if (a === "resumelocal") { const sv = savedLocal(); if (sv) loadLocal(sv); return; }
   if (a === "dellocal") { try { localStorage.removeItem("kl_save"); localStorage.removeItem("kl_save_at"); } catch (e) { } return render(); }
   if (a === "exportsave") return exportSave();
+  if (a === "guided") return startGuided();
+  if (a === "guidenext") return guideNext();
+  if (a === "guideend") return guideEnd();
   if (a === "local") return startLocal();
   if (a === "lpadd") { const lp = $("#lp"); if (lp.children.length < 12) { const i = document.createElement("input"); i.className = "lp-name"; i.type = "text"; i.maxLength = 18; i.id = "lp" + lp.children.length; i.placeholder = "Jogador " + (lp.children.length + 1); lp.appendChild(i); i.focus(); } return; }
   if (a === "newsok") { store("kl_news", NEWS_V); return render(true); }
-  if (a === "leave") return leave();
+  if (a === "leave") return UI.guide ? guideEnd() : leave();
   if (a === "copyinvite") { const url = location.origin + location.pathname + "?sala=" + S.code; try { navigator.clipboard.writeText(url).then(() => toast("Link copiado!"), () => prompt("Copie o link:", url)); } catch (e) { prompt("Copie o link:", url); } return; }
   if (a === "rejoin") { if (NET.joinInfo) { NET.lastJoin = Date.now(); sendIntent({ t: "join", name: NET.joinInfo.name, team: NET.joinInfo.team }); toast("Pedido reenviado."); render(); } return; }
   if (a === "kick") return act({ t: "kick", mi: +b.dataset.mi });
@@ -6090,6 +6192,7 @@ document.addEventListener("click", e => {
   if (a === "watch") return openReplay(b.dataset.id);
   if (a === "vclose") return closeReplay();
   if (a === "showlive") { const ms = Object.values(LIVES); const M = ms.find(x => x.status === "playing" && myLiveTeams(x)) || ms.find(x => x.status === "playing") || ms[0]; if (M) setWatch(M.fid); return; }
+  if (UI.guide && (a === "hidelive" || a === "closelive")) return guideEnd();
   if (a === "hidelive" || a === "closelive") { UI.dismiss = UI.dismiss || {}; if (UI.watch) UI.dismiss[UI.watch] = true; UI.watch = null; LIVE = null; return renderLive(true); }
   // ao vivo
   if (a === "lcard") return act({ t: "m", a: { t: "mcard", ti: +b.dataset.ti, idx: +b.dataset.idx }, mi: liveMi(+b.dataset.ti) });
@@ -6184,7 +6287,15 @@ document.addEventListener("click", e => {
 
 /* ==== TUTO START ==== */
 const TUTO_CFG = {"key": "tuto1_kings", "name": "The Kings Game", "anchor": "[data-a=\"help\"]", "small": ".sm", "steps": [{"i": "👑", "t": "Kings League com os amigos", "d": "Cada amigo é presidente de um time da Kings League Brasil. Joguem pelo celular, cada um no seu."}, {"i": "🔨", "t": "Leilão ou draft", "d": "Monte o elenco no <b>leilão</b> (lances ao vivo) ou no <b>draft</b>. Escolha também o seu técnico."}, {"i": "🃏", "t": "Cartas secretas", "d": "Antes do jogo cada presidente tira uma carta da caixa: pênalti, gol em dobro, expulsão... Use na hora certa."}, {"i": "⚽", "t": "Jogo ao vivo", "d": "Partidas no estilo Kings: escolha a formação, faça trocas e bata o <b>pênalti do presidente</b> com a barra de força."}, {"i": "🏆", "t": "Campeão do Split", "d": "Pontos corridos e mata-mata. Os números de cada jogador somam de uma temporada para a outra."}]};
-/* ==== TUTORIAL RÁPIDO (aparece na primeira visita; botão "Tutorial" para ver de novo) ==== */
+// dicas da primeira partida: aparece a primeira que ainda não foi vista e cuja condição vale agora
+const TUTO_TIPS = [
+  { k: "auc", w: S => S.phase === "auction", t: "Leilão: cubra o lance ou passe. <b>Guarde saldo</b> para preencher todas as vagas e não esqueça do goleiro." },
+  { k: "draft", w: S => S.phase === "draft", t: "Draft: um jogador por vez. A ordem inverte a cada rodada, então quem escolhe por último pega dois seguidos." },
+  { k: "staff", w: S => S.phase === "staff", t: "Aqui se disputa o técnico e o presidente. O técnico traz formação e estilo prontos." },
+  { k: "trade", w: S => S.phase === "trade", t: "Janela de trocas: proponha jogador por jogador. Os bots só aceitam o que for bom para eles." },
+  { k: "ready", w: S => S.phase === "season", t: "Ajuste a escalação em <b>Meu time</b> e aperte <b>Pronto</b>. Na partida, a carta e o pênalti do presidente liberam no minuto 5." }
+];
+/* ==== TUTORIAL RÁPIDO (abre pelo botão "Tutorial") ==== */
 (function () {
   const C = TUTO_CFG; let i = 0, el = null;
   const LS = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
@@ -6208,15 +6319,26 @@ const TUTO_CFG = {"key": "tuto1_kings", "name": "The Kings Game", "anchor": "[da
   document.addEventListener("click", ev => {
     const t = ev.target.closest && ev.target.closest("[data-tu]");
     if (t) { ev.preventDefault(); ev.stopPropagation(); const a = t.dataset.tu;
-      if (a === "open") return open(); if (a === "close") return close(); if (a === "next") i = Math.min(C.steps.length - 1, i + 1); if (a === "prev") i = Math.max(0, i - 1); if (a === "go") i = +t.dataset.k; return draw(); }
+      if (a === "tipok" || a === "tipoff") { if (a === "tipoff") LS.set(C.key + "_fim", "1"); else done(cur); cur = null; const b = t.closest(".tipbar"); if (b) b.remove(); return; } if (a === "open") return open(); if (a === "close") return close(); if (a === "next") i = Math.min(C.steps.length - 1, i + 1); if (a === "prev") i = Math.max(0, i - 1); if (a === "go") i = +t.dataset.k; return draw(); }
     if (el && el.style.display !== "none" && ev.target === el) close();
   }, true);
   document.addEventListener("keydown", ev => { if (!el || el.style.display === "none") return; if (ev.key === "Escape") close(); if (ev.key === "ArrowRight" && i < C.steps.length - 1) { i++; draw(); } if (ev.key === "ArrowLeft" && i) { i--; draw(); } });
   // botão "Tutorial" ao lado do botão de regras
   const mark = () => { document.querySelectorAll(C.anchor).forEach(b => { if (b.dataset.tuok) return; b.dataset.tuok = "1"; const n = document.createElement("button"); n.className = b.className + " tuto-open"; n.dataset.tu = "open"; n.type = "button"; n.title = "Tutorial rápido"; n.innerHTML = C.small && b.matches(C.small) ? "🎓" : "🎓 Tutorial"; b.insertAdjacentElement("afterend", n); }); };
   new MutationObserver(mark).observe(document.documentElement, { childList: true, subtree: true });
-  const home = () => { try { return typeof S === "undefined" || !S || S.phase === "lobby"; } catch (e) { return true; } };
-  window.addEventListener("load", () => { mark(); setTimeout(() => { if (!LS.get(C.key) && home() && !/[?&]embed/.test(location.search)) open(); }, 900); });
+  window.addEventListener("load", mark); // o tutorial só abre pelo botão; quem está começando recebe dicas durante a primeira partida
+  if (LS.get(C.key) && !LS.get(C.key + "_v2")) LS.set(C.key + "_fim", "1"); // já conhecia o jogo antes das dicas existirem
+  LS.set(C.key + "_v2", "1");
+  let cur = null, curAt = 0; const seen = () => { try { return JSON.parse(LS.get(C.key + "_d") || "[]"); } catch (e) { return []; } }, done = k => { const s = seen(); if (k && !s.includes(k)) LS.set(C.key + "_d", JSON.stringify(s.concat(k))); };
+  window.tipBar = () => {
+    if (LS.get(C.key + "_fim") || typeof S === "undefined" || !S || /[?&]embed/.test(location.search)) return "";
+    if (/^(final|done|dmend)$/.test(S.phase)) { if (seen().length) LS.set(C.key + "_fim", "1"); return ""; } // acabou a primeira partida
+    const sn = seen(), t = TUTO_TIPS.find(x => { try { return !sn.includes(x.k) && x.w(S, MYPID); } catch (e) { return false; } });
+    if (cur && (!t || t.k !== cur) && Date.now() - curAt > 4000) done(cur);
+    if (!t) { cur = null; return ""; }
+    if (t.k !== cur) { cur = t.k; curAt = Date.now(); }
+    return `<aside class="tipbar" aria-label="Dica da primeira partida"><span class="tipi">💡</span><p>${t.t}</p><button data-tu="tipok" type="button">Entendi</button><button data-tu="tipoff" type="button" class="off">Sem dicas</button></aside>`;
+  };
 })();
 /* ==== TUTO END ==== */
 /* EMO START · troca emojis por ícones desenhados (mesmo traço dos ícones do jogo); bandeiras viram imagem */
@@ -6234,7 +6356,7 @@ const TUTO_CFG = {"key": "tuto1_kings", "name": "The Kings Game", "anchor": "[da
     return w;
   }
   function fix(root) {
-    if (!root || root.nodeType !== 1 && root.nodeType !== 3) return;
+    if (!root || root.nodeType !== 1 && root.nodeType !== 3 || root.nodeType === 3 && !root.parentNode) return;
     const tw = document.createTreeWalker(root.nodeType === 3 ? root.parentNode : root, NodeFilter.SHOW_TEXT, { acceptNode: n => { RE.lastIndex = 0; if (!RE.test(n.nodeValue)) return NodeFilter.FILTER_REJECT; const el = n.parentElement; return !el || el.closest(SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; } });
     const list = []; while (tw.nextNode()) list.push(tw.currentNode);
     for (const n of list) {
@@ -6782,8 +6904,6 @@ function shortName(n) { const s = n.replace(/'/g, "").split(" "); const w = s.le
 
 (window.claude && window.claude.hot && window.claude.hot.ready) ? window.claude.hot.ready(boot) : boot((window.claude && window.claude.hot && window.claude.hot.data) || {});
 /* ==== KLV2: caixa de cartas, cartas em relevo, pênalti e shootout de habilidade ==== */
-const KC_SHORT = { DOB: "Seus gols valem 2 por 4 minutos", SUS: "Um rival fica 4 minutos fora", SO: "Um shootout a favor", STAR: "O 1º gol dele vale 2", PEN: "Um pênalti a favor", REV: "Se o rival errar, o gol é seu", CUR: "Vira qualquer carta ou rouba a do rival" };
-let KC_N = 0;
 function kcIcon(k) {
   const P0 = {
     DOB: `<text x="50" y="66" text-anchor="middle" font-family="'Big Shoulders Display',Impact,sans-serif" font-weight="900" font-size="54">x2</text>`,
@@ -7112,6 +7232,23 @@ function vezTxt() {
   const mi = draftPicker(S), m = S.managers && S.managers[mi]; if (!m || mi === myMi()) return null;
   return { who: m.team || m.name, txt: "está escolhendo no draft", av: typeof crestSVG === "function" ? crestSVG(tcrest(m), 34) : "", c: m.color || "#f5c542", dl: S.deadline };
 }
+// imagem do resultado: campeão, campanha de cada time, placar da final e destaques
+function shareData() {
+  const se = S && S.season; if (!se || se.champion == null) return null; const M = S.managers, w = M[se.champion], cup = se.fmt === "cup", ts = topScorers(S);
+  const lv = { 5: "Campeão", 4: "Vice", 3: "Semifinal", 2: "Quartas", 1: "Play-in", 0: cup ? "Grupos" : "Liga" }, svg = m => crestSVG(tcrest(m), 90);
+  const fin = se.fixtures.filter(f => f.stage === "Final" && f.res).pop(), aw = [], mv = {};
+  if (ts[0]) aw.push({ ic: "⚽", t: "Artilheiro", who: P(ts[0].id).n, why: `${ts[0].n} gols` });
+  se.fixtures.forEach(f => { if (f.res && f.res.mvp) mv[f.res.mvp] = (mv[f.res.mvp] || 0) + 1; }); const mb = Object.entries(mv).sort((a, b) => b[1] - a[1])[0];
+  if (mb) aw.push({ ic: "⭐", t: "Craque da temporada", who: P(+mb[0]).n, why: `melhor em ${mb[1]} ${mb[1] === 1 ? "jogo" : "jogos"}` });
+  const at = standings(S).sort((a, b) => b.gf - a.gf)[0]; if (at) aw.push({ ic: "🔥", t: "Melhor ataque", who: M[at.i].team, why: `${at.gf} gols` });
+  return { logo: MARCA, title: "The Kings Game", file: "kings-resultado", mode: cup ? "Kings Cup" : "Split", kick: cup ? "Campeão da Kings Cup" : "Campeão do Split", winner: { name: w.team, av: svg(w) }, reason: "Presidente " + w.name, line: `${w.team} (${w.name}) é campeão!`, unit: "campanha", head: "A campanha de cada time", awards: aw,
+    rows: finalOrder(S).map(i => { const l = reachLv(S, i); return { name: M[i].team + (M[i].cpu ? "" : ` (${M[i].name})`), v: l + .4, label: lv[l], color: M[i].color, av: svg(M[i]) }; }),
+    art: fin ? { t: "A final", async draw(c, b, T) {
+      const s = Math.min(110, b.h * .5), cx = b.x + b.w / 2, cy = b.y + b.h * .4, A = [fin.h, fin.a]; c.textAlign = "center"; c.fillStyle = T.ink; c.font = `400 60px ${T.disp}`; c.fillText(`${fin.res.s[0]} × ${fin.res.s[1]}`, cx, cy + 22);
+      for (let t = 0; t < 2; t++) { const x = b.x + b.w * (t ? .84 : .16), im = await shSvgImg(svg(M[A[t]])); if (im) c.drawImage(im, x - s / 2, cy - s / 2, s, s); c.textAlign = "center"; c.fillStyle = T.ink; c.font = `700 21px ${T.body}`; c.fillText(shClip(c, M[A[t]].team, b.w * .36), x, cy + s / 2 + 30); }
+      if (fin.res.so) { c.font = `700 20px ${T.body}`; c.fillText(`shootouts ${fin.res.so[0]} × ${fin.res.so[1]}`, cx, cy + 56); }
+    } } : null };
+}
 /* ==== /SHOWG ==== */
 /* ==== SHOW: suspense antes das revelações, "vez de fulano", placar de TV e troféu 3D ==== */
 const SHOW = { rk: null, ac: null };
@@ -7294,17 +7431,18 @@ function awBox(list) {
 function endBar(o) {
   o = o || {}; const h = typeof isHost === "function" && isHost();
   let aw = ""; try { aw = typeof awardsData === "function" ? awBox(awardsData()) : ""; } catch (e) { }
-  return aw + `<div class="endbar2">${h ? `<button class="btn gold big" data-a="rematch">${typeof ico === "function" ? ico("setas") : ""} Revanche</button><button class="btn" data-a="again">${esc(o.again || "Mudar as configurações")}</button>` : `<button class="btn gold big" data-a="askrematch">Pedir revanche</button><span class="small muted">o anfitrião começa com um toque</span>`}<button class="btn" data-a="sharecard">${typeof ico === "function" ? ico("balao") : ""} Compartilhar o resultado</button></div>`;
+  return aw + `<div class="endbar2">${h ? `<button class="btn gold big" data-a="rematch">${typeof ico === "function" ? ico("setas") : ""} Revanche</button><button class="btn" data-a="again">${esc(o.again || "Mudar as configurações")}</button>` : `<button class="btn gold big" data-a="askrematch">Pedir revanche</button><span class="small muted">o anfitrião começa com um toque</span>`}</div>`;
 }
 document.addEventListener("click", e => {
-  const b = e.target.closest && e.target.closest('[data-a="rematch"],[data-a="askrematch"],[data-a="sharecard"],[data-a="sharedl"],[data-a="sharego"],[data-a="shareclose"]'); if (!b) return;
+  const b = e.target.closest && e.target.closest('[data-a="rematch"],[data-a="askrematch"],[data-a="sharecard"],[data-a="sharedl"],[data-a="sharego"],[data-a="shareclose"],[data-a="sharecopy"]'); if (!b) return;
   const a = b.dataset.a; e.stopPropagation(); e.preventDefault();
   if (a === "rematch" && typeof act === "function") act({ t: "rematch" });
   if (a === "askrematch" && typeof act === "function") { act({ t: "chat", txt: "🔁 Bora revanche!" }); b.disabled = true; b.textContent = "Pedido enviado"; }
   if (a === "sharecard") shareCard();
+  if (a === "sharecopy" && SHOW.card) shCopy(b);
   if (a === "shareclose") { const m = document.querySelector(".sharem"); if (m) m.remove(); }
   if (a === "sharedl" && SHOW.card) { const l = document.createElement("a"); l.href = URL.createObjectURL(SHOW.card.blob); l.download = SHOW.card.name; document.body.appendChild(l); l.click(); l.remove(); }
-  if (a === "sharego" && SHOW.card) { const f = new File([SHOW.card.blob], SHOW.card.name, { type: "image/png" }); navigator.share({ files: [f], title: SHOW.card.title, text: SHOW.card.text }).catch(() => { }); }
+  if (a === "sharego" && SHOW.card) { const f = new File([SHOW.card.blob], SHOW.card.name, { type: "image/png" }); navigator.share({ files: [f], title: SHOW.card.title, text: SHOW.card.text }).then(() => { const m = document.querySelector(".sharem"); if (m) m.remove(); }).catch(() => { }); }
 }, true);
 function shSvgImg(svg) {
   return new Promise(res => {
@@ -7313,65 +7451,91 @@ function shSvgImg(svg) {
   });
 }
 function shCssv(n, d) { const v = getComputedStyle(document.documentElement).getPropertyValue(n).trim(); return v || d; }
+/* botão de destaque logo abaixo do campeão, em toda tela final */
+function shareTop() { return `<div class="shtop"><button class="btn big shwa" data-a="sharecard">${typeof ico === "function" ? ico("balao") : ""} Mandar o resultado no WhatsApp</button></div>`; }
+// imagem do resultado (1080 × 1350): campeão, classificação, um painel próprio de cada jogo (D.art), prêmios e o endereço para jogar
 async function shareCard() {
   let D; try { D = typeof shareData === "function" ? shareData() : null; } catch (e) { D = null; }
   if (!D) return;
-  const W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const c = cv.getContext("2d");
-  const paper = shCssv("--paper", "#0c0d10"), panel = shCssv("--panel", "#14161c"), ink = shCssv("--ink", "#f4f1ea"), acc = shCssv("--acc", "#f7c948"), acc2 = shCssv("--acc2", "#3fa9f5");
-  const disp = shCssv("--display", "Anton, sans-serif"), body = shCssv("--body", "Archivo, sans-serif");
+  const W = 1080, H = 1350, X = 70, IW = W - X * 2, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const c = cv.getContext("2d");
+  const paper = shCssv("--paper", "#0c0d10"), ink = shCssv("--ink", "#f4f1ea"), acc = D.acc || shCssv("--acc", "#f7c948"), acc2 = shCssv("--acc2", "#3fa9f5"), onAcc = D.acc ? "#fff" : shCssv("--on-acc", "#111");
+  const disp = shCssv("--display", "Anton, sans-serif"), body = shCssv("--body", "Archivo, sans-serif"), light = document.documentElement.classList.contains("light");
   try { await Promise.all([document.fonts.load(`90px ${disp}`), document.fonts.load(`700 30px ${body}`)]); } catch (e) { }
-  const light = document.documentElement.classList.contains("light");
+  const T = { ink, acc, acc2, disp, body, light, onAcc, soft: light ? "rgba(0,0,0,.09)" : "rgba(255,255,255,.1)", box: light ? "rgba(255,255,255,.78)" : "rgba(0,0,0,.38)" };
+  const tx = (t, x, y, font, col, al, a) => { c.font = font; c.fillStyle = col || ink; c.textAlign = al || "left"; c.globalAlpha = a == null ? 1 : a; c.fillText(t, x, y); c.globalAlpha = 1; };
+  const panel = (x, y, w, h, t) => { c.fillStyle = T.box; shRR(c, x, y, w, h, 24); c.fill(); if (t) { c.font = `800 21px ${body}`; tx(shClip(c, t.toUpperCase(), w - 56), x + 28, y + 40, `800 21px ${body}`, light ? ink : acc); } };
   // fundo: cor do tema, dois focos de luz, listras e granulado
   c.fillStyle = paper; c.fillRect(0, 0, W, H);
-  const g1 = c.createRadialGradient(140, 120, 0, 140, 120, 760); g1.addColorStop(0, shAl(c, acc, .33)); g1.addColorStop(1, "transparent"); c.fillStyle = g1; c.fillRect(0, 0, W, H);
-  const g2 = c.createRadialGradient(W - 80, H - 200, 0, W - 80, H - 200, 700); g2.addColorStop(0, shAl(c, acc2, .27)); g2.addColorStop(1, "transparent"); c.fillStyle = g2; c.fillRect(0, 0, W, H);
-  c.save(); c.globalAlpha = light ? .05 : .04; c.fillStyle = ink; for (let x = -H; x < W; x += 46) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x + 22, 0); c.lineTo(x + 22 + H, H); c.lineTo(x + H, H); c.fill(); } c.restore();
-  c.save(); for (let i = 0; i < 9000; i++) { c.globalAlpha = Math.random() * .06; c.fillStyle = Math.random() < .5 ? "#000" : "#fff"; c.fillRect(Math.random() * W, Math.random() * H, 2, 2); } c.restore();
-  // moldura
-  c.strokeStyle = acc; c.lineWidth = 6; c.globalAlpha = .9; shRR(c, 30, 30, W - 60, H - 60, 34); c.stroke(); c.globalAlpha = 1;
-  // logo
-  const logo = await shSvgImg(D.logo); if (logo) { const lw = 430, lh = lw * (logo.height / logo.width || .48); c.drawImage(logo, (W - lw) / 2, 58, lw, lh); }
-  // faixa
-  let y = 300; c.font = `800 24px ${body}`; c.textAlign = "center"; const band = `RESULTADO FINAL  ·  ${new Date().toLocaleDateString("pt-BR")}${D.mode ? "  ·  " + D.mode.toUpperCase() : ""}`; const bw = c.measureText(band).width + 60;
-  c.fillStyle = acc; shRR(c, (W - bw) / 2, y - 34, bw, 50, 25); c.fill(); c.fillStyle = shCssv("--on-acc", "#111"); c.fillText(band, W / 2, y);
-  // troféu com a camisa do campeão
-  y = 360; shTrophy(c, W / 2, y, 1.65); const av = await shSvgImg(D.winner && D.winner.av);
-  c.save(); c.beginPath(); c.arc(W / 2, y + 92, 58, 0, Math.PI * 2); c.fillStyle = "#fffbea"; c.fill(); c.lineWidth = 6; c.strokeStyle = "#c8901a"; c.stroke(); c.clip(); if (av) c.drawImage(av, W / 2 - 50, y + 42, 100, 100); c.restore();
-  // nome do campeão
-  y = 700; c.fillStyle = ink; c.font = `400 ${shFit(c, D.winner.name.toUpperCase(), disp, 120, W - 160)}px ${disp}`; c.fillText(D.winner.name.toUpperCase(), W / 2, y);
-  c.font = `600 30px ${body}`; c.globalAlpha = .85; shWrap(c, D.reason || "", W / 2, y + 56, W - 200, 38, 2); c.globalAlpha = 1;
-  // classificação
-  y = 820; const rows = (D.rows || []).slice(0, 6), mx = Math.max(1, ...rows.map(r => +r.v || 0));
-  c.fillStyle = light ? "rgba(255,255,255,.75)" : "rgba(0,0,0,.35)"; shRR(c, 80, y, W - 160, 70 + rows.length * 66, 26); c.fill();
-  c.textAlign = "left"; c.font = `800 22px ${body}`; c.fillStyle = acc; c.fillText((D.unit ? "CLASSIFICAÇÃO · " + D.unit : "CLASSIFICAÇÃO").toUpperCase(), 116, y + 46);
-  for (let i = 0; i < rows.length; i++) {
-    const r = rows[i], ry = y + 74 + i * 66;
-    c.font = `400 40px ${disp}`; c.fillStyle = i === 0 ? acc : ink; c.textAlign = "center"; c.fillText(String(i + 1), 132, ry + 38); c.textAlign = "left";
-    const im = await shSvgImg(r.av); if (im) c.drawImage(im, 166, ry, 50, 50);
-    c.font = `700 30px ${body}`; c.fillStyle = ink; c.fillText(shClip(c, r.name, 330), 232, ry + 36);
-    const bx = 580, bw2 = 250, frac = Math.max(.04, (+r.v || 0) / mx); c.fillStyle = light ? "rgba(0,0,0,.08)" : "rgba(255,255,255,.08)"; shRR(c, bx, ry + 14, bw2, 22, 11); c.fill(); c.fillStyle = r.color || acc; shRR(c, bx, ry + 14, bw2 * frac, 22, 11); c.fill();
-    c.font = `400 34px ${disp}`; c.fillStyle = ink; c.textAlign = "right"; c.fillText(r.label != null ? String(r.label) : String(r.v), W - 116, ry + 38); c.textAlign = "left";
+  const g1 = c.createRadialGradient(140, 120, 0, 140, 120, 820); g1.addColorStop(0, shAl(c, acc, .36)); g1.addColorStop(1, shAl(c, acc, 0)); c.fillStyle = g1; c.fillRect(0, 0, W, H);
+  const g2 = c.createRadialGradient(W - 80, H - 200, 0, W - 80, H - 200, 760); g2.addColorStop(0, shAl(c, acc2, .28)); g2.addColorStop(1, shAl(c, acc2, 0)); c.fillStyle = g2; c.fillRect(0, 0, W, H);
+  c.save(); c.globalAlpha = .045; c.fillStyle = ink; for (let x = -H; x < W; x += 46) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x + 22, 0); c.lineTo(x + 22 + H, H); c.lineTo(x + H, H); c.fill(); } c.restore();
+  c.save(); for (let i = 0; i < 6000; i++) { c.globalAlpha = Math.random() * .06; c.fillStyle = Math.random() < .5 ? "#000" : "#fff"; c.fillRect(Math.random() * W, Math.random() * H, 2, 2); } c.restore();
+  c.strokeStyle = acc; c.lineWidth = 6; shRR(c, 26, 26, W - 52, H - 52, 34); c.stroke();
+  // topo: logo e data
+  const logo = await shSvgImg(D.logo); if (logo) { const r = logo.height / logo.width || .48, lw = Math.min(360, 170 / r); c.drawImage(logo, X, 52, lw, lw * r); }
+  tx(new Date().toLocaleDateString("pt-BR"), W - X, 112, `800 28px ${body}`, ink, "right"); if (D.mode) { c.font = `700 24px ${body}`; tx(shClip(c, D.mode, 420), W - X, 148, `700 24px ${body}`, ink, "right", .75); }
+  // campeão
+  const av = await shSvgImg(D.winner.av), hy = 246;
+  if (D.trophy !== 0) shTrophy(c, X + 104, hy, 1.62);
+  c.save(); c.beginPath(); c.arc(X + 104, hy + 92, 60, 0, Math.PI * 2); c.fillStyle = "#fffbea"; c.shadowColor = "rgba(0,0,0,.35)"; c.shadowBlur = 18; c.fill(); c.shadowBlur = 0; c.lineWidth = 6; c.strokeStyle = D.trophy === 0 ? acc : "#c8901a"; c.stroke(); c.clip(); if (av) c.drawImage(av, X + 52, hy + 40, 104, 104); c.restore();
+  const nx = X + 244, nw = W - X - nx, kick = (D.kick || "Campeão").toUpperCase(); c.font = `800 24px ${body}`; const kw = c.measureText(kick).width + 36;
+  c.fillStyle = acc; shRR(c, nx, hy + 4, kw, 42, 21); c.fill(); tx(kick, nx + 18, hy + 34, `800 24px ${body}`, onAcc);
+  const nm = D.winner.name.toUpperCase(), ns = shFit(c, nm, disp, 104, nw); c.font = `400 ${ns}px ${disp}`; tx(shClip(c, nm, nw), nx, hy + 152, `400 ${ns}px ${disp}`, ink);
+  c.font = `600 28px ${body}`; c.fillStyle = ink; c.textAlign = "left"; c.globalAlpha = .88; shWrap(c, D.reason || "", nx, hy + 200, nw, 36, 2); c.globalAlpha = 1;
+  // classificação: linhas com barra até 6 pessoas; duas colunas quando a sala é grande
+  const all = D.rows || [], big = all.length > 6 || D.two, y = 508, foot = H - 122;
+  const cols = big ? 2 : 1, per = Math.ceil(all.length / cols), roomy = all.length <= 4 && !big, rh = big ? Math.min(56, Math.floor(400 / per)) : roomy ? 66 : all.length > 5 ? 50 : 56, ph = 62 + per * rh + 12;
+  panel(X, y, IW, ph, D.unit ? D.head || "Classificação · " + D.unit : "Classificação");
+  const mx = Math.max(1, ...all.map(r => +r.v || 0));
+  for (let i = 0; i < all.length; i++) {
+    const r = all[i], col = Math.floor(i / per), cw = IW / cols, x0 = X + col * cw, ry = y + 58 + (i % per) * rh, cy = ry + rh / 2, isz = Math.min(rh - 8, 50), x1 = x0 + cw - 28;
+    if (!D.nopos) tx(String(i + 1), x0 + 46, cy + 12, `400 ${big ? 28 : 36}px ${disp}`, i === 0 ? (light ? ink : acc) : ink, "center");
+    const ax = x0 + (D.nopos ? 26 : 72), im = await shSvgImg(r.av); if (im) c.drawImage(im, ax, cy - isz / 2, isz, isz);
+    const lb = r.label != null ? String(r.label) : String(r.v), lf = `400 ${big ? 24 : 32}px ${disp}`; c.font = lf; const lw = c.measureText(lb).width;
+    if (big) { c.fillStyle = shAl(c, r.color || acc, .24); shRR(c, x1 - lw - 20, cy - 19, lw + 32, 38, 19); c.fill(); tx(lb, x1 - 4, cy + 9, lf, ink, "right"); }
+    else tx(lb, x1, cy + 12, lf, ink, "right");
+    const nmx = ax + isz + 14, bw = big ? 0 : 240, bx = x1 - Math.max(lw, 120) - 24 - bw; c.font = `700 ${big ? 24 : 29}px ${body}`;
+    tx(shClip(c, r.name, (big ? x1 - lw - 30 : bx - 16) - nmx), nmx, cy + 10, `700 ${big ? 24 : 29}px ${body}`, ink);
+    if (!big) { c.fillStyle = T.soft; shRR(c, bx, cy - 10, bw, 20, 10); c.fill(); c.fillStyle = r.color || acc; shRR(c, bx, cy - 10, Math.max(20, bw * Math.max(0, +r.v || 0) / mx), 20, 10); c.fill(); }
   }
-  // gráfico da partida, ocupando o espaço que sobra
-  const top = y + 70 + rows.length * 66 + 28, bot = H - 120, tl = D.tl;
-  if (tl && tl.length > 1 && bot - top > 170 && typeof S !== "undefined" && S) {
-    c.fillStyle = light ? "rgba(255,255,255,.75)" : "rgba(0,0,0,.35)"; shRR(c, 80, top, W - 160, bot - top, 26); c.fill();
-    c.textAlign = "left"; c.font = `800 22px ${body}`; c.fillStyle = acc; c.fillText("COMO FOI A PARTIDA", 116, top + 44);
-    const L = 120, R = W - 120, T = top + 70, B = bot - 36, n = tl.length; let m2 = 1; tl.forEach(r => Object.values(r).forEach(v => m2 = Math.max(m2, v || 0)));
-    c.strokeStyle = light ? "rgba(0,0,0,.08)" : "rgba(255,255,255,.08)"; c.lineWidth = 2; for (let k = 0; k <= 3; k++) { const yy = T + (B - T) * k / 3; c.beginPath(); c.moveTo(L, yy); c.lineTo(R, yy); c.stroke(); }
-    S.players.forEach(p => { if (!tl.some(r => r[p.pid] != null)) return; c.strokeStyle = p.color; c.lineWidth = 6; c.lineJoin = "round"; c.lineCap = "round"; c.beginPath(); tl.forEach((r, i) => { const xx = L + (R - L) * i / (n - 1), yy = B - (B - T) * (r[p.pid] || 0) / m2; i ? c.lineTo(xx, yy) : c.moveTo(xx, yy); }); c.stroke(); const lx = R, ly = B - (B - T) * (tl[n - 1][p.pid] || 0) / m2; c.fillStyle = p.color; c.beginPath(); c.arc(lx, ly, 9, 0, Math.PI * 2); c.fill(); });
-    c.font = `600 20px ${body}`; c.fillStyle = ink; c.globalAlpha = .6; c.textAlign = "center"; c.fillText(`${n} rodadas`, W / 2, bot - 8); c.globalAlpha = 1;
+  // painel do jogo à esquerda, prêmios à direita
+  const top = y + ph + 20, h = foot - top; let aw = (D.awards || []).slice(0, Math.max(1, Math.floor((h - 56) / 84)));
+  const tl = D.tl && D.tl.length > 1 && D.tl.some(r => Object.values(r).some(v => v > 0)) ? D.tl : null, art = D.art || (tl ? { t: "Como foi a partida", draw: (c, b, T) => shLine(c, b, T, tl) } : null);
+  if (h > 150) {
+    const aW = art && aw.length ? 390 : IW, gW = aw.length ? IW - aW - 20 : IW;
+    if (art) { panel(X, top, gW, h, art.t); c.save(); try { await art.draw(c, { x: X + 28, y: top + 60, w: gW - 56, h: h - 84 }, T); } catch (e) { console.warn("painel da imagem", e); } c.restore(); c.globalAlpha = 1; }
+    if (aw.length) {
+      const ax = X + IW - aW; panel(ax, top, aW, h, "Prêmios da partida"); const sh = Math.min(104, (h - 64) / aw.length);
+      aw.forEach((a, i) => { const ay = top + 58 + i * sh + (sh - 76) / 2; tx(a.ic, ax + 28, ay + 48, `42px ${body}`, ink); c.font = `800 18px ${body}`; tx(shClip(c, a.t.toUpperCase(), aW - 118), ax + 92, ay + 18, `800 18px ${body}`, ink, "left", .72); c.font = `400 30px ${disp}`; tx(shClip(c, a.who, aW - 118), ax + 92, ay + 49, `400 30px ${disp}`, ink); let ws = 18; do { c.font = `600 ${ws}px ${body}`; } while (c.measureText(a.why || "").width > aW - 118 && ws-- > 15); ws = Math.max(15, ws); c.font = `600 ${ws}px ${body}`; tx(shClip(c, a.why || "", aW - 118), ax + 92, ay + 73, `600 ${ws}px ${body}`, ink, "left", .8); });
+    }
   }
-  // rodapé
-  c.textAlign = "center"; c.font = `700 26px ${body}`; c.fillStyle = ink; c.globalAlpha = .75; c.fillText("Jogue com os amigos: " + location.host, W / 2, H - 70); c.globalAlpha = 1;
-  const blob = await new Promise(r => cv.toBlob(r, "image/png")); if (!blob) return;
-  const name = (D.file || "resultado") + ".png", url = URL.createObjectURL(blob);
-  SHOW.card = { blob, name, title: D.title || "Resultado", text: `${D.winner.name} venceu! ${D.reason || ""}`.trim() };
-  const canShare = navigator.canShare && navigator.canShare({ files: [new File([blob], name, { type: "image/png" })] });
+  // rodapé: convite com o endereço do jogo
+  c.fillStyle = acc; shRR(c, X, H - 104, IW, 58, 29); c.fill(); c.font = `800 27px ${body}`; tx(shClip(c, "Bora jogar? " + location.host, IW - 60), W / 2, H - 66, `800 27px ${body}`, onAcc, "center");
+  let blob = null; try { blob = await new Promise(r => cv.toBlob(r, "image/png")); } catch (e) { } if (!blob) { if (typeof toast === "function") toast("Não deu para gerar a imagem."); return; }
+  shShow(blob, (D.file || "resultado") + ".png", D.title || "Resultado", `🏆 ${D.title}: ${D.line || D.winner.name + " venceu!"}\nBora jogar? ${location.origin}`);
+}
+// mostra a imagem pronta. No celular abre a lista de apps (WhatsApp); no computador copia para colar na conversa
+function shShow(blob, name, title, text) {
+  SHOW.card = { blob, name, title, text }; const url = URL.createObjectURL(blob), mob = matchMedia("(pointer:coarse)").matches;
+  let can = false; try { can = !!(navigator.canShare && navigator.canShare({ files: [new File([blob], name, { type: "image/png" })] })); } catch (e) { }
+  const cp = !mob && !!(navigator.clipboard && window.ClipboardItem), go = can && (mob || !cp);
   const old = document.querySelector(".sharem"); if (old) old.remove();
-  const m = document.createElement("div"); m.className = "sharem"; m.innerHTML = `<div class="sharebox"><img src="${url}" alt="Resultado"><div class="row">${canShare ? `<button class="btn gold big" data-a="sharego">Compartilhar</button>` : ""}<button class="btn ${canShare ? "" : "gold big"}" data-a="sharedl">Baixar a imagem</button><button class="btn ghost" data-a="shareclose">Fechar</button></div></div>`;
+  const m = document.createElement("div"); m.className = "sharem"; m.innerHTML = `<div class="sharebox"><img src="${url}" alt="Imagem do resultado"><div class="row">${go ? `<button class="btn big shwa" data-a="sharego">Mandar no WhatsApp</button>` : cp ? `<button class="btn big shwa" data-a="sharecopy">Copiar a imagem</button>` : ""}<button class="btn ${go || cp ? "" : "big shwa"}" data-a="sharedl">Baixar</button><button class="btn ghost" data-a="shareclose">Fechar</button></div><p class="shhint" role="status">${go ? "Escolha o WhatsApp na lista e depois o grupo." : cp ? "Depois é só colar na conversa do WhatsApp com Ctrl+V." : "Baixe a imagem e mande no grupo."}</p></div>`;
   m.addEventListener("click", ev => { if (ev.target === m) m.remove(); }); document.body.appendChild(m);
 }
+async function shCopy(b) {
+  const h = document.querySelector(".sharem .shhint");
+  try { await navigator.clipboard.write([new ClipboardItem({ "image/png": SHOW.card.blob })]); b.textContent = "Copiada!"; if (h) h.textContent = "Agora abra o WhatsApp e cole na conversa com Ctrl+V."; }
+  catch (e) { if (h) h.textContent = "O navegador não deixou copiar. Use o botão Baixar."; }
+}
+// gráfico de linhas da partida
+function shLine(c, b, T, tl) {
+  const n = tl.length, R = b.x + b.w - 12, B = b.y + b.h - 10; let m = 1; tl.forEach(r => Object.values(r).forEach(v => m = Math.max(m, v || 0)));
+  c.strokeStyle = T.soft; c.lineWidth = 2; for (let k = 0; k <= 3; k++) { const y = b.y + (B - b.y) * k / 3; c.beginPath(); c.moveTo(b.x, y); c.lineTo(R, y); c.stroke(); }
+  const Y = v => B - (B - b.y) * Math.max(0, v || 0) / m;
+  S.players.forEach(p => { if (!tl.some(r => r[p.pid] != null)) return; c.strokeStyle = c.fillStyle = p.color; c.lineWidth = 6; c.lineJoin = c.lineCap = "round"; c.beginPath(); tl.forEach((r, i) => { const x = b.x + (R - b.x) * i / (n - 1); i ? c.lineTo(x, Y(r[p.pid])) : c.moveTo(x, Y(r[p.pid])); }); c.stroke(); c.beginPath(); c.arc(R, Y(tl[n - 1][p.pid]), 10, 0, Math.PI * 2); c.fill(); });
+}
+function shAwards() { try { return (typeof awardsData === "function" ? awardsData() : []).map(a => ({ ic: a.ic, t: a.t, why: a.why, who: (S.players.find(p => p.pid === a.pid) || {}).name })).filter(a => a.who); } catch (e) { return []; } }
 function shAl(c, col, a) { c.fillStyle = "#000"; c.fillStyle = col; const v = c.fillStyle; if (v[0] === "#") { const n = parseInt(v.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; } return v.replace(/rgba?\(([^)]*?)(,\s*[\d.]+)?\)/, (m, x) => `rgba(${x.split(",").slice(0, 3).join(",")},${a})`); }
 function shRR(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 function shFit(c, t, f, max, w) { let s = max; c.font = `400 ${s}px ${f}`; while (s > 40 && c.measureText(t).width > w) { s -= 4; c.font = `400 ${s}px ${f}`; } return s; }

@@ -12,6 +12,9 @@ Jogo de leilão e draft com jogadores da **Kings League**: Brasil, Espanha, Méx
 - **Shootout:** 5 segundos saindo do meio-campo. O atacante dribla, chuta num canto ou dá cavadinha na hora que quiser; o goleiro decide quando sair e que lado fechar. As duas jogadas são feitas ao mesmo tempo e o replay mostra quem acertou o tempo.
 - **Táticas:** antes do jogo dá pra trocar a formação pelos botões (os jogadores vão para as vagas que combinam mais com eles), arrastar ou tocar para trocar de posição com o banco, e ver a força de ataque, meio e defesa mudando na hora.
 
+## Partida-treino guiada
+Botão na página inicial. Monta dois elencos parelhos, começa uma partida contra um robô e pausa em cada regra nova (carta secreta, escalonado, pênalti, gol dobro, dado, match ball e shootout) para explicar o que dá para fazer.
+
 ## Modos
 - **Leilão** (ordem aleatória, com botão Passar) ou **Draft**: 6 wild cards com propostas fechadas, duelos, sorteio da ordem e draft em cobrinha.
 - **Split**: grupo único. Os 7 primeiros vão ao mata-mata, com o 1º direto na semi.

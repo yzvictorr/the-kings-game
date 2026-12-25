@@ -56,6 +56,9 @@ document.addEventListener("pointerdown", () => { HOLD.down = true; HOLD.at = Dat
 /* ===== UI + rede (v2) ===== */
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// textos das cartas: ficam aqui porque a página inicial já desenha as cartas antes de live.js carregar
+const KC_SHORT = { DOB: "Seus gols valem 2 por 4 minutos", SUS: "Um rival fica 4 minutos fora", SO: "Um shootout a favor", STAR: "O 1º gol dele vale 2", PEN: "Um pênalti a favor", REV: "Se o rival errar, o gol é seu", CUR: "Vira qualquer carta ou rouba a do rival" };
+let KC_N = 0;
 const CROWN = `<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#f5c542" d="M6 22l14 12 12-20 12 20 14-12-6 30H12z"/><rect x="12" y="54" width="40" height="5" rx="2" fill="#f5c542"/><circle cx="6" cy="20" r="4" fill="#f5c542"/><circle cx="32" cy="11" r="4" fill="#f5c542"/><circle cx="58" cy="20" r="4" fill="#f5c542"/></svg>`;
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
 let MYPID = store("kl_pid"); if (!MYPID) { MYPID = "u" + Math.random().toString(36).slice(2, 10); store("kl_pid", MYPID); }
@@ -95,7 +98,7 @@ function profSave(now) {
 }
 // acompanha a sala: aplica o escudo/uniformes do perfil ao entrar e guarda o que você muda, títulos e temporadas
 function profSync() {
-  if (!S) return;
+  if (!S || UI.guide) return;
   if (NET.mode === "local") { // offline: o jogador 1 é você; o que mudar nele vai pro perfil
     const m = S.managers && S.managers[0], P0 = getProf(); if (!m || m.cpu) return; let ch = false;
     ["team", "crest", "kit", "kit2"].forEach(k => { if (m[k] == null) return; const v = JSON.parse(JSON.stringify(m[k])); if (JSON.stringify(P0[k]) !== JSON.stringify(v)) { P0[k] = v; ch = true; } });
@@ -242,7 +245,7 @@ function commit() {
   S.rev = (S.rev || 0) + 1; S.hostNow = now();
   render();
   if (NET.mode === "host") scheduleWrite();
-  if (NET.mode === "local") saveLocal();
+  if (NET.mode === "local" && !UI.guide) saveLocal(); // o treino guiado não apaga o jogo salvo
 }
 function saveLocal() { try { const j = JSON.stringify(S); sessionStorage.setItem("kl_local2", j); localStorage.setItem("kl_save", j); localStorage.setItem("kl_save_at", String(Date.now())); } catch (e) { } }
 function savedLocal() { try { const raw = JSON.parse(localStorage.getItem("kl_save") || "null"); return raw && raw.mode === "local" && raw.v === 2 ? raw : null; } catch (e) { return null; } }
@@ -624,6 +627,49 @@ function startLocal() {
   NET.mode = "local"; NET.code = "LOCL";
   startLoop(); commit();
 }
+/* ---------- PARTIDA-TREINO GUIADA: você contra um bot, elencos prontos; o jogo pausa em cada regra nova e explica ---------- */
+const GUIDE = [
+  { k: "ini", ok: M => true, t: "Seu time já está pronto", d: "Montei os dois elencos para ir direto ao campo. No jogo de verdade você contrata no <b>leilão</b> (lances) ou no <b>draft</b> (um de cada vez) e depois ajusta o time na aba <b>Meu time</b>." },
+  { k: "draw", ok: M => M.pending && M.pending.k === "draw", t: "Carta secreta", d: "Antes do apito cada presidente tira <b>uma carta às cegas</b>. Só você vê a sua, e ela vale uma vez. Toque numa carta da caixa." },
+  { k: "esc", ok: M => !M.pending && M.min < 5, t: "Começa 1 contra 1", d: "É o <b>escalonado</b>: a cada minuto entra mais um de cada lado, até ficar 7x7 no minuto 5. Com o campo vazio sai mais gol." },
+  { k: "win", ok: M => !M.pending && M.min >= 5 && M.min < 17 && M.phase === "full", t: "Agora você decide", d: () => { const T = guideTeam(), c = T && T.cards.find(x => !x.used); return `Liberou! Até o minuto 17 você pode usar:<br><b>Sua carta${c ? `: ${CARDS[c.k].name}` : ""}</b>. ${c ? esc(CARDS[c.k].desc) : ""}<br><b>Pênalti do presidente</b>: você mesmo bate, uma vez por jogo.<br>Os botões ficam embaixo do campo. Se guardar, as cartas voltam a liberar no minuto 23.`; } },
+  { k: "pen", ok: M => M.pending && M.pending.k === "pen" && chooser(M).some(n => !M.t[n.team].cpu), t: "Pênalti!", d: M => M.t[M.pending.team].cpu ? "O rival vai bater. Escolha <b>para onde o seu goleiro pula</b>." : "Escolha o <b>canto</b> e pare a barra de <b>força</b> na faixa certa. Força demais manda para fora." },
+  { k: "dob", ok: M => M.phase === "dob", t: "Gol dobro", d: "Do minuto 17 ao 20 <b>todo gol vale 2</b>. As cartas ficam bloqueadas. Está perdendo? Mude o <b>estilo</b> para atacar mais." },
+  { k: "dice", ok: M => M.phase === "dice", t: "O dado decide", d: M => `No minuto 20 um dado define quantos jogam até o 23. Caiu <b>${M.dice}x${M.dice}</b>. Aqui vale ter um craque descansado em campo.` },
+  { k: "sub", ok: M => !M.pending && M.min >= 23 && M.phase === "full", t: "Segundo tempo", d: "Voltou o 7x7 e as cartas liberam de novo até o 36. Olhe a barra de <b>fôlego</b>: para trocar, toque em quem sai e depois em quem entra. É a última chance de usar carta e pênalti." },
+  { k: "mb", ok: M => M.phase === "mb", t: "Match ball", d: M => `Acabou o tempo normal: ganha <b>quem chegar a ${M.target} primeiro</b>. A cada minuto sai gente de campo, então o fim é sempre aberto.` },
+  { k: "so", ok: M => M.phase === "so", t: "Empate: shootout", d: "Cobrança em movimento: o jogador sai do meio com a bola, contra o goleiro. Vence quem fizer mais." },
+  { k: "fim", ok: M => M.status === "done", t: "Treino completo!", d: "Você já viu todas as regras. Agora crie uma sala, mande o código para os amigos e monte o seu time no leilão.", end: 1 }
+];
+function guideTeam() { const M = Object.values(LIVES)[0]; return M ? M.t.find(T => !T.cpu) : null; }
+function startGuided() {
+  const nm = (store("kl_name") || "Você").slice(0, 18), tm = (getProf().team || store("kl_team") || "Meu Time").slice(0, 24), t = now();
+  UI.guide = { seen: {}, cur: null }; S = newGame("LOCL", MYPID, null, null, "local"); LIVES = {}; UI.watch = null; UI.dismiss = {}; UI.homeErr = "";
+  S.managers.push(mkMgr("local0", nm, tm, 0, false)); const pv = mgrOf(PROF_MI), m0 = S.managers[0]; if (pv.crest) { const c = validCrest(pv.crest); if (c) m0.crest = c; } if (pv.kit) { const k = validKit(pv.kit); if (k) m0.kit = k; }
+  Object.assign(S.settings, { total: 2, fmt: "split", year: false, staff: "nenhum", trades: "nenhum", inj: "nao" });
+  NET.mode = "local"; NET.code = "LOCL"; UI.speed = 2; UI.paused = false;
+  startAuction(S, t); draftFill(S); finishAuction(S);
+  startLoop(); commit(); const f = roundFixtures(S)[0]; S.season.rs = { key: roundKey(S.season), ready: {}, av: {} }; startLive(f, t);
+}
+// divide os melhores jogadores entre os dois times, um de cada vez, para a partida sair parelha
+function draftFill(S) { let g = 0; while (S.managers.some(m => slotsLeft(S, m) > 0) && g++ < 60) S.managers.forEach((m, i) => { if (slotsLeft(S, m) <= 0) return; const tk = taken(S), L = poolP(S).filter(p => !tk.has(p.id) && (hasGK(m) || p.p === "GOL" ? true : slotsLeft(S, m) > 1)); const gk = !hasGK(m) && slotsLeft(S, m) <= S.settings.squad - 1; const pl = L.filter(p => gk ? p.p === "GOL" : p.p !== "GOL").sort((a, b) => cpuNeed(S, m, b) * b.o - cpuNeed(S, m, a) * a.o)[0] || L[0]; if (pl) m.roster.push(pl.id); }); }
+function guideCheck(M) {
+  const G = UI.guide; if (!G || G.cur) return; const st = M.status === "done" ? GUIDE.find(x => x.end) : GUIDE.find(x => !G.seen[x.k] && x.ok(M)); if (!st) return; // acabou o jogo: vai direto para o encerramento
+  G.cur = st; G.seen[st.k] = 1; G.at = now(); M.paused = true; guideDraw(M);
+}
+function guideDraw(M) {
+  let el = document.getElementById("guide"); const st = UI.guide && UI.guide.cur; if (!st) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement("div"); el.id = "guide"; document.body.appendChild(el); }
+  const n = Object.keys(UI.guide.seen).length;
+  el.innerHTML = `<div class="gcardk" role="dialog" aria-modal="true" aria-labelledby="gtit"><span class="gk">Treino guiado${st.end ? "" : ` · dica ${n}`}</span><h3 id="gtit">${st.t}</h3><p>${typeof st.d === "function" ? st.d(M) : st.d}</p><div class="row"><button class="btn gold" data-a="guidenext">${st.end ? "Voltar ao início" : "Entendi, seguir"}</button>${st.end ? "" : `<button class="btn ghost" data-a="guideend">Sair do treino</button>`}</div></div>`;
+  const b = el.querySelector(".gold"); if (b) b.focus({ preventScroll: true });
+}
+function guideNext() {
+  const G = UI.guide; if (!G || !G.cur) return; const M = Object.values(LIVES)[0], end = G.cur.end; G.cur = null; guideDraw(M); if (end || !M) return guideEnd();
+  if (M.pending && M.pending.until) M.pending.until += now() - G.at; // o tempo de leitura não conta no relógio da escolha
+  M.paused = false; guideCheck(M); if (LIVE) renderLive(true);
+}
+function guideEnd() { UI.guide = null; const el = document.getElementById("guide"); if (el) el.remove(); store("kl_guia", "1"); UI.speed = 1; UI.paused = false; leave(); }
 // ---- quem caiu da sala: um bot assume até a pessoa voltar ----
 const AWAY_MS = 30000, HOST_GONE_MS = 18000; // quem fecha o site ou clica em Sair avisa na hora (bot entra em ~1s); 30s é só para quem cai sem avisar // anfitrião sem sinal por ~18s: outro jogador assume (antes eram 45s)
 function awayCheck() {
@@ -720,7 +766,7 @@ function hostAction(a) {
   if (a.t === "lff" && LIVE && LIVE.status === "playing") {
     const M = LIVES[LIVE.fid]; if (!M) return;
     let g = 0; while (M.status === "playing" && g++ < 5000) stepMatch(M, now(), true);
-    onLiveDone(M); return;
+    onLiveDone(M); if (UI.guide) guideCheck(M); return;
   }
 }
 function roundKey(se) { return se.stage + "-" + se.round; }
@@ -753,6 +799,7 @@ function startLive(f, t) {
   M.speed = UI.speed || 1; M.paused = !!UI.paused; M.holdUntil = (t || now()) + 2500; M._next = 0;
   LIVES[f.id] = M;
   syncLive(); writeLive(); renderLive(); updateRoundBoard();
+  if (UI.guide) guideCheck(M);
 }
 function liveLoop(M, t) {
   if (M.paused) return;
@@ -769,6 +816,7 @@ function liveLoop(M, t) {
 }
 function afterStep(M, t) {
   if (M.hold) { M.holdUntil = t + M.hold * (M.speed === 4 ? 0.5 : M.speed === 2 ? 0.75 : 1); M.hold = 0; }
+  if (UI.guide) guideCheck(M);
   if (M.status === "done") return onLiveDone(M);
   writeLive(); if (M === LIVE) renderLive(); updateRoundBoard();
 }
@@ -1396,6 +1444,8 @@ function newsBox() {
   return `<div class="card news"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><h3 style="margin:0">🆕 Novidades da última atualização</h3><button class="btn sm ghost" data-a="newsok">Entendi</button></div>
     <div class="newsl">${NEWS.map(n => `<div><span class="ni">${n[0]}</span><div><b>${esc(n[1])}</b><span class="muted">${esc(n[2])}</span></div></div>`).join("")}</div></div>`;
 }
+// o jogo de 40 minutos numa linha: cada trecho tem a sua regra
+const KLINE = [[0, 5, "1x1 a 7x7", "Entra um de cada lado por minuto.", "#4cc9f0"], [5, 17, "Cartas liberadas", "Use a carta secreta ou cobre o pênalti do presidente, você mesmo.", "#8b5cff"], [17, 20, "Gol dobro", "Todo gol vale 2.", "#ff8c42"], [20, 23, "Dado", "Sai 1x1, 2x2 ou 3x3.", "#2fd47e"], [23, 36, "7x7 de novo", "Última janela para carta e pênalti.", "#8b5cff"], [36, 40, "Match ball", "Quem fizer o próximo gol do líder vence.", "#ff4d61"]];
 function viewHome() {
   const nm = esc(store("kl_name") || ""), tm = esc(store("kl_team") || "");
   if (inviteCode() && !UI.noInvite) return `<section style="min-height:70vh;display:grid;place-items:center;padding:24px 0"><div class="card" style="width:min(520px,100%);display:grid;gap:12px">
@@ -1407,17 +1457,15 @@ function viewHome() {
     <button class="btn gold" data-a="join" ${UI.busy ? "disabled" : ""}>Entrar na sala</button>
     ${UI.homeErr ? `<p style="color:#ff7a7a;margin:0">${esc(UI.homeErr)}</p>` : ""}
     <button class="btn sm" data-a="noinvite">Ver o jogo ou criar outra sala</button></div></section>`;
-  return `<div class="hero"><div class="hero-txt">
-    <span class="eyebrow">Kings League · Brasil, Espanha, México, Itália, Alemanha, França e MENA</span>
-    <h1>Seja presidente<br>de um time da <em>Kings League.</em></h1>
-    <p>Você monta o elenco no leilão ou no draft, com os jogadores de verdade da Kings Brasil ou de qualquer liga do mundo. Depois escolhe formação e cobrador, guarda a carta secreta pra hora certa e joga o campeonato com as regras oficiais contra os amigos. No modo carreira os jogadores evoluem de uma temporada pra outra.</p></div>
-    <div class="hero-side"><div class="kart hlogo">${MARCA}</div>
-    <div class="hero-stats"><div><b class="num">${PLAYERS.length}</b><span>jogadores reais</span></div><div><b class="num">12</b><span>presidentes por sala</span></div><div><b class="num">10</b><span>cartas secretas</span></div></div></div>
-  </div>
-  ${newsBox()}
-  ${profileCard()}
+  const first = !store("kl_guia");
+  return `<section class="hm hm-kg"><div class="kgl">${MARCA}</div>
+    <h1>Você é o presidente. A Kings League é sua.</h1>
+    <div class="kgc" aria-hidden="true">${["DOB", "SUS", "STAR", "PEN", "CUR"].map((k, i) => `<div style="--i:${i}">${kcardHTML(k, { w: 132 })}</div>`).join("")}</div>
+    <p>Monte o elenco no leilão ou no draft, com jogadores reais de sete países. Guarde a carta secreta para a hora certa e jogue com as regras oficiais contra os amigos.</p>
+    <div class="row kgb"><a class="btn gold big" href="#jogar">Criar ou entrar numa sala</a><button class="btn big" data-a="guided">${first ? "Nunca jogou? Partida-treino guiada" : "Partida-treino guiada"}</button></div></section>
+  <section class="hm kln"><h2>40 minutos, uma regra nova a cada virada</h2><ol>${KLINE.map(([a, b, t, d, c]) => `<li style="--w:${Math.max(b - a, 5)};--c:${c}"><b class="num">${a}'</b><h3>${t}</h3><p>${d}</p></li>`).join("")}<i class="bola" aria-hidden="true"></i></ol></section>
   ${resumeBox()}
-  <div class="rules">${RULES.map(r => `<div style="--c:${r[2]}"><b>${r[0]}</b>${r[1]}</div>`).join("")}</div>
+  <div id="jogar"></div>
   <div class="grid3">
     <div class="card" style="display:grid;gap:10px;align-content:start">
       <h2 style="font-size:24px">Criar sala</h2>
@@ -1443,6 +1491,8 @@ function viewHome() {
     </div>
   </div>
   <p class="err" role="status">${esc(UI.homeErr)}</p>
+  ${profileCard()}
+  ${newsBox()}
   ${howOvr()}`;
 }
 function resumeBox() {
@@ -2011,7 +2061,7 @@ function viewSeason() {
   const stageName = { league: se.fmt === "cup" ? "Fase de grupos" : "Fase de liga", playin: "Play-in", quarters: "Quartas de final", semis: "Semifinais", final: "Final", done: "Encerrado" }[se.stage];
   const next = roundFixtures(S).filter(f => !f.res);
   const tabs = [["time", "Meu time"], ["tabela", "Classificação"], ["jogos", "Jogos"], ["elencos", "Elencos"], ["artilharia", "Estatísticas"]].concat(S.settings.career ? [["carreira", "Carreira"]] : []);
-  return `${gameOver(S) ? voteCard() + hallView() : ""}${champ ? evoView() : ""}${S.history && S.history.length ? yearView() : ""}${champ ? `<div class="champ" style="margin-top:20px">${trofeu3d({ html: crestSVG(tcrest(champ), 90), c: champ.color || "#f5c542" })}<div><div class="muted">CAMPEÃO ${se.fmt === "cup" ? "DA KINGS CUP" : "DO SPLIT"}</div><h2>${esc(champ.team)}</h2><div>Presidente ${esc(champ.name)}</div></div>${CROWN.replace("<svg", '<svg style="width:70px;height:70px;margin-left:auto"')}</div>${awardsView()}` : ""}
+  return `${gameOver(S) ? voteCard() + hallView() : ""}${champ ? evoView() : ""}${S.history && S.history.length ? yearView() : ""}${champ ? `<div class="champ" style="margin-top:20px">${trofeu3d({ html: crestSVG(tcrest(champ), 90), c: champ.color || "#f5c542" })}<div><div class="muted">CAMPEÃO ${se.fmt === "cup" ? "DA KINGS CUP" : "DO SPLIT"}</div><h2>${esc(champ.team)}</h2><div>Presidente ${esc(champ.name)}</div></div>${CROWN.replace("<svg", '<svg style="width:70px;height:70px;margin-left:auto"')}</div>${shareTop()}${awardsView()}` : ""}
   <div class="sec-title"><h2>${se.fmt === "cup" ? "Kings Cup" : "Split"}</h2>${S.career ? `<span class="pill you">Carreira · temporada ${S.career.year}</span>` : ""}<span class="phase">${stageName}</span>${se.koInfo ? `<span class="muted" style="font-size:13px">${esc(se.koInfo)}</span>` : ""}</div>
   ${se.fmt === "cup" ? `<div class="row" style="margin-bottom:10px;gap:8px"><span class="pill">Desafios: Grupo A <b class="num">${se.desafio[0]}</b> x <b class="num">${se.desafio[1]}</b> Grupo B</span>${Object.keys(se.dwin).length ? `<span class="muted" style="font-size:13px">Carta extra (vale para 1 jogo do mata-mata): ${Object.keys(se.dwin).map(i => { const left = se.dwin[i] - ((se.dfix && se.dfix[i]) || []).length; return esc(S.managers[+i].team) + (left > 0 ? "" : " (já usou)"); }).join(", ")}</span>` : ""}</div>` : ""}
   ${!champ ? `<div class="card" style="display:grid;gap:10px">
@@ -2391,7 +2441,7 @@ function render(force) {
   if (S && NET.mode === "client" && myMi() < 0 && S.phase !== "lobby") { const bots = S.managers.map((m, i) => [m, i]).filter(([m]) => m.cpu); body = `<div class="card unhbox" style="margin-bottom:12px;display:grid;gap:10px"><div><b>Você entrou com o campeonato em andamento.</b> ${bots.length ? "Escolha um time de bot para assumir: você fica com o elenco, o dinheiro e a posição dele na tabela." : "Não há times de bot para assumir agora; você pode assistir."}</div>${bots.length ? `<div class="row" style="gap:8px">${bots.map(([m, i]) => `<button class="btn sm" data-a="takebot" data-mi="${i}">${crestSVG(tcrest(m), 16)} Assumir o ${esc(m.team)}</button>`).join("")}</div>` : ""}<div class="muted" style="font-size:12.5px">Já é presidente de um time desta sala e voltou por outro aparelho? Entre com o mesmo nome de presidente: assim que o aparelho antigo ficar uns 30 segundos fora, você reassume o seu time sozinho.</div></div>` + body; }
   if (!UI.page) body = adminNotice() + body;
   const keepScroll = {}; document.querySelectorAll("#app .scroll[id]").forEach(x => { keepScroll[x.id] = x.scrollTop; }); const winY = window.scrollY;
-  $("#app").innerHTML = header() + `<main class="wrap">${body}</main><footer class="foot"><div class="wrap">${CROWN}<span><b>The Kings Game</b></span><span class="spacer"></span><span>Dados: kingsleague.pro e <a href="https://klscout.netlify.app/" target="_blank" rel="noopener">Kings League Scout</a></span></div></footer>` + loginModal() + helpModal();
+  $("#app").innerHTML = header() + `<main class="wrap">${window.tipBar ? tipBar() : ""}${body}</main><footer class="foot"><div class="wrap">${CROWN}<span><b>The Kings Game</b></span><span class="spacer"></span><span>Dados: kingsleague.pro e <a href="https://klscout.netlify.app/" target="_blank" rel="noopener">Kings League Scout</a></span></div></footer>` + loginModal() + helpModal();
   Object.entries(keepScroll).forEach(([id, top]) => { const x = document.getElementById(id); if (x) x.scrollTop = top; }); if (UI.page === "admin" && Math.abs(window.scrollY - winY) > 2) window.scrollTo(0, winY);
   if (aid) { const el = document.getElementById(aid); if (el) { if (keepVal != null) el.value = keepVal; el.focus(); try { if (ss != null && el.setSelectionRange) el.setSelectionRange(ss, ss); } catch (e) { } } }
   tickClocks(); renderChat(); try { profSync(); } catch (e) { }
@@ -2454,10 +2504,13 @@ document.addEventListener("click", e => {
   if (a === "resumelocal") { const sv = savedLocal(); if (sv) loadLocal(sv); return; }
   if (a === "dellocal") { try { localStorage.removeItem("kl_save"); localStorage.removeItem("kl_save_at"); } catch (e) { } return render(); }
   if (a === "exportsave") return exportSave();
+  if (a === "guided") return startGuided();
+  if (a === "guidenext") return guideNext();
+  if (a === "guideend") return guideEnd();
   if (a === "local") return startLocal();
   if (a === "lpadd") { const lp = $("#lp"); if (lp.children.length < 12) { const i = document.createElement("input"); i.className = "lp-name"; i.type = "text"; i.maxLength = 18; i.id = "lp" + lp.children.length; i.placeholder = "Jogador " + (lp.children.length + 1); lp.appendChild(i); i.focus(); } return; }
   if (a === "newsok") { store("kl_news", NEWS_V); return render(true); }
-  if (a === "leave") return leave();
+  if (a === "leave") return UI.guide ? guideEnd() : leave();
   if (a === "copyinvite") { const url = location.origin + location.pathname + "?sala=" + S.code; try { navigator.clipboard.writeText(url).then(() => toast("Link copiado!"), () => prompt("Copie o link:", url)); } catch (e) { prompt("Copie o link:", url); } return; }
   if (a === "rejoin") { if (NET.joinInfo) { NET.lastJoin = Date.now(); sendIntent({ t: "join", name: NET.joinInfo.name, team: NET.joinInfo.team }); toast("Pedido reenviado."); render(); } return; }
   if (a === "kick") return act({ t: "kick", mi: +b.dataset.mi });
@@ -2534,6 +2587,7 @@ document.addEventListener("click", e => {
   if (a === "watch") return openReplay(b.dataset.id);
   if (a === "vclose") return closeReplay();
   if (a === "showlive") { const ms = Object.values(LIVES); const M = ms.find(x => x.status === "playing" && myLiveTeams(x)) || ms.find(x => x.status === "playing") || ms[0]; if (M) setWatch(M.fid); return; }
+  if (UI.guide && (a === "hidelive" || a === "closelive")) return guideEnd();
   if (a === "hidelive" || a === "closelive") { UI.dismiss = UI.dismiss || {}; if (UI.watch) UI.dismiss[UI.watch] = true; UI.watch = null; LIVE = null; return renderLive(true); }
   // ao vivo
   if (a === "lcard") return act({ t: "m", a: { t: "mcard", ti: +b.dataset.ti, idx: +b.dataset.idx }, mi: liveMi(+b.dataset.ti) });
@@ -2628,7 +2682,15 @@ document.addEventListener("click", e => {
 
 /* ==== TUTO START ==== */
 const TUTO_CFG = {"key": "tuto1_kings", "name": "The Kings Game", "anchor": "[data-a=\"help\"]", "small": ".sm", "steps": [{"i": "👑", "t": "Kings League com os amigos", "d": "Cada amigo é presidente de um time da Kings League Brasil. Joguem pelo celular, cada um no seu."}, {"i": "🔨", "t": "Leilão ou draft", "d": "Monte o elenco no <b>leilão</b> (lances ao vivo) ou no <b>draft</b>. Escolha também o seu técnico."}, {"i": "🃏", "t": "Cartas secretas", "d": "Antes do jogo cada presidente tira uma carta da caixa: pênalti, gol em dobro, expulsão... Use na hora certa."}, {"i": "⚽", "t": "Jogo ao vivo", "d": "Partidas no estilo Kings: escolha a formação, faça trocas e bata o <b>pênalti do presidente</b> com a barra de força."}, {"i": "🏆", "t": "Campeão do Split", "d": "Pontos corridos e mata-mata. Os números de cada jogador somam de uma temporada para a outra."}]};
-/* ==== TUTORIAL RÁPIDO (aparece na primeira visita; botão "Tutorial" para ver de novo) ==== */
+// dicas da primeira partida: aparece a primeira que ainda não foi vista e cuja condição vale agora
+const TUTO_TIPS = [
+  { k: "auc", w: S => S.phase === "auction", t: "Leilão: cubra o lance ou passe. <b>Guarde saldo</b> para preencher todas as vagas e não esqueça do goleiro." },
+  { k: "draft", w: S => S.phase === "draft", t: "Draft: um jogador por vez. A ordem inverte a cada rodada, então quem escolhe por último pega dois seguidos." },
+  { k: "staff", w: S => S.phase === "staff", t: "Aqui se disputa o técnico e o presidente. O técnico traz formação e estilo prontos." },
+  { k: "trade", w: S => S.phase === "trade", t: "Janela de trocas: proponha jogador por jogador. Os bots só aceitam o que for bom para eles." },
+  { k: "ready", w: S => S.phase === "season", t: "Ajuste a escalação em <b>Meu time</b> e aperte <b>Pronto</b>. Na partida, a carta e o pênalti do presidente liberam no minuto 5." }
+];
+/* ==== TUTORIAL RÁPIDO (abre pelo botão "Tutorial") ==== */
 (function () {
   const C = TUTO_CFG; let i = 0, el = null;
   const LS = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
@@ -2652,15 +2714,26 @@ const TUTO_CFG = {"key": "tuto1_kings", "name": "The Kings Game", "anchor": "[da
   document.addEventListener("click", ev => {
     const t = ev.target.closest && ev.target.closest("[data-tu]");
     if (t) { ev.preventDefault(); ev.stopPropagation(); const a = t.dataset.tu;
-      if (a === "open") return open(); if (a === "close") return close(); if (a === "next") i = Math.min(C.steps.length - 1, i + 1); if (a === "prev") i = Math.max(0, i - 1); if (a === "go") i = +t.dataset.k; return draw(); }
+      if (a === "tipok" || a === "tipoff") { if (a === "tipoff") LS.set(C.key + "_fim", "1"); else done(cur); cur = null; const b = t.closest(".tipbar"); if (b) b.remove(); return; } if (a === "open") return open(); if (a === "close") return close(); if (a === "next") i = Math.min(C.steps.length - 1, i + 1); if (a === "prev") i = Math.max(0, i - 1); if (a === "go") i = +t.dataset.k; return draw(); }
     if (el && el.style.display !== "none" && ev.target === el) close();
   }, true);
   document.addEventListener("keydown", ev => { if (!el || el.style.display === "none") return; if (ev.key === "Escape") close(); if (ev.key === "ArrowRight" && i < C.steps.length - 1) { i++; draw(); } if (ev.key === "ArrowLeft" && i) { i--; draw(); } });
   // botão "Tutorial" ao lado do botão de regras
   const mark = () => { document.querySelectorAll(C.anchor).forEach(b => { if (b.dataset.tuok) return; b.dataset.tuok = "1"; const n = document.createElement("button"); n.className = b.className + " tuto-open"; n.dataset.tu = "open"; n.type = "button"; n.title = "Tutorial rápido"; n.innerHTML = C.small && b.matches(C.small) ? "🎓" : "🎓 Tutorial"; b.insertAdjacentElement("afterend", n); }); };
   new MutationObserver(mark).observe(document.documentElement, { childList: true, subtree: true });
-  const home = () => { try { return typeof S === "undefined" || !S || S.phase === "lobby"; } catch (e) { return true; } };
-  window.addEventListener("load", () => { mark(); setTimeout(() => { if (!LS.get(C.key) && home() && !/[?&]embed/.test(location.search)) open(); }, 900); });
+  window.addEventListener("load", mark); // o tutorial só abre pelo botão; quem está começando recebe dicas durante a primeira partida
+  if (LS.get(C.key) && !LS.get(C.key + "_v2")) LS.set(C.key + "_fim", "1"); // já conhecia o jogo antes das dicas existirem
+  LS.set(C.key + "_v2", "1");
+  let cur = null, curAt = 0; const seen = () => { try { return JSON.parse(LS.get(C.key + "_d") || "[]"); } catch (e) { return []; } }, done = k => { const s = seen(); if (k && !s.includes(k)) LS.set(C.key + "_d", JSON.stringify(s.concat(k))); };
+  window.tipBar = () => {
+    if (LS.get(C.key + "_fim") || typeof S === "undefined" || !S || /[?&]embed/.test(location.search)) return "";
+    if (/^(final|done|dmend)$/.test(S.phase)) { if (seen().length) LS.set(C.key + "_fim", "1"); return ""; } // acabou a primeira partida
+    const sn = seen(), t = TUTO_TIPS.find(x => { try { return !sn.includes(x.k) && x.w(S, MYPID); } catch (e) { return false; } });
+    if (cur && (!t || t.k !== cur) && Date.now() - curAt > 4000) done(cur);
+    if (!t) { cur = null; return ""; }
+    if (t.k !== cur) { cur = t.k; curAt = Date.now(); }
+    return `<aside class="tipbar" aria-label="Dica da primeira partida"><span class="tipi">💡</span><p>${t.t}</p><button data-tu="tipok" type="button">Entendi</button><button data-tu="tipoff" type="button" class="off">Sem dicas</button></aside>`;
+  };
 })();
 /* ==== TUTO END ==== */
 /* EMO START · troca emojis por ícones desenhados (mesmo traço dos ícones do jogo); bandeiras viram imagem */
@@ -2678,7 +2751,7 @@ const TUTO_CFG = {"key": "tuto1_kings", "name": "The Kings Game", "anchor": "[da
     return w;
   }
   function fix(root) {
-    if (!root || root.nodeType !== 1 && root.nodeType !== 3) return;
+    if (!root || root.nodeType !== 1 && root.nodeType !== 3 || root.nodeType === 3 && !root.parentNode) return;
     const tw = document.createTreeWalker(root.nodeType === 3 ? root.parentNode : root, NodeFilter.SHOW_TEXT, { acceptNode: n => { RE.lastIndex = 0; if (!RE.test(n.nodeValue)) return NodeFilter.FILTER_REJECT; const el = n.parentElement; return !el || el.closest(SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; } });
     const list = []; while (tw.nextNode()) list.push(tw.currentNode);
     for (const n of list) {
