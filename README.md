@@ -37,4 +37,6 @@ No **Perfil**, cada um monta a cara do seu time, e ela vai junto para as salas:
 - O administrador ainda pode trocar qualquer foto pela tela ⚙️ Adm.
 
 ## Fim da partida
+Quando a temporada tem campeão, o título aparece em tela cheia, com o escudo do clube no troféu 3D. Quem está vendo a partida ao vivo só recebe a cena depois do apito. Um toque pula.
+
 No fim da partida, o botão **Mandar o resultado no WhatsApp** gera uma imagem com o placar da final, o artilheiro e o craque. Na primeira partida, dicas curtas aparecem na hora certa (dá para desligar).

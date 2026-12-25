@@ -2274,7 +2274,18 @@ function render(force) {
   Object.entries(keepScroll).forEach(([id, top]) => { const x = document.getElementById(id); if (x) x.scrollTop = top; }); if (UI.page === "admin" && Math.abs(window.scrollY - winY) > 2) window.scrollTo(0, winY);
   if (aid) { const el = document.getElementById(aid); if (el) { if (keepVal != null) el.value = keepVal; el.focus(); try { if (ss != null && el.setSelectionRange) el.setSelectionRange(ss, ss); } catch (e) { } } }
   tickClocks(); renderChat(); try { profSync(); } catch (e) { }
+  momCampeao();
   if (UI.qr && S) { $("#app").insertAdjacentHTML("beforeend", qrModalK()); drawQRK(); }
+}
+/* cena do título: só para quem estava na temporada quando ela acabou, e depois de fechar a partida ao vivo */
+function momCampeao() {
+  const se = S && S.season; if (!se) { UI.momK = null; return; }
+  const k = S.code + "-" + (S.games || 0) + "-" + (S.career ? S.career.year : 0) + "-" + se.fmt + "-" + (S.history || []).length;
+  if (se.champion == null) { UI.momK = k; return; }
+  if (!UI.momK || UI.momK === "ok") return; const lv = document.getElementById("live");
+  if (lv && lv.classList.contains("on")) { clearTimeout(UI.momT); UI.momT = setTimeout(momCampeao, 1500); return; }
+  const m = S.managers[se.champion]; UI.momK = "ok";
+  momento({ k: "titulo", kick: se.fmt === "cup" ? "Campeão da Kings Cup" : "Campeão do Split", t: esc(m.team), s: "Presidente " + esc(m.name), tf: { html: crestSVG(tcrest(m), 90), c: m.color || "#f5c542" }, c: m.color || "#f5c542" });
 }
 /* ---------- chat da sala ---------- */
 const QUICK = ["Boa!", "Que golaço!", "Roubado!", "Bora!", "Sem chance 😂", "GG"];

@@ -968,15 +968,6 @@ function trofeu3d(o) {
     ${front ? `<div class="tf-med">${o.img ? `<img src="${o.img}" alt="">` : o.html || ""}</div>` : ""}</div>`;
   return `<div class="tf" style="--c:${o.c || "var(--acc)"}"><div class="tf-glow"></div><div class="tf-rot">${sl}${face(true)}${face(false)}</div><div class="tf-sh"></div></div>`;
 }
-// coloca o troféu na vinheta de campeão (os jogos que têm a vinheta)
-(function () {
-  try {
-    if (typeof vinCamp !== "function") return;
-    const mo = new MutationObserver(() => { const k = document.querySelector(".vinheta .vin-kit:not(.tfok)"); if (!k) return; k.classList.add("tfok"); let o = {}; try { o = typeof trofeuDe === "function" ? trofeuDe() || {} : { html: k.innerHTML }; } catch (e) { o = { html: k.innerHTML }; } if (!o.img && !o.html) o.html = k.innerHTML; k.innerHTML = trofeu3d(o); });
-    mo.observe(document.body, { childList: true });
-  } catch (e) { }
-})();
-
 /* ---- sala de espera viva: quem chega entra com animação; contagem regressiva quando a partida começa ---- */
 SHOW.seenP = new Set(); SHOW.ph = null;
 (function () {
