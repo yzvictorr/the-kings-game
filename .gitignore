@@ -1,6 +1,9 @@
 node_modules/
 __pycache__/
 *.png
+# os ícones do site precisam ir para o GitHub
+!docs/*.png
+!src/icons/*.png
 *.mp4
 .DS_Store
 publicar.bat
