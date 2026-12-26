@@ -27,6 +27,7 @@ const TEAM_CORES = {json.dumps(ligas['cores'], ensure_ascii=False)}, LIGAS_INFO 
 {app}
 {src('live.js')}
 {src('momento.js')}
+{src('volta.js')}
 </script></body></html>'''
 head = src('head.html')
 site_boot = '''<script>

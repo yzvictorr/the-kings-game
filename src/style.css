@@ -1465,3 +1465,5 @@ html body .btn.shwa.shwa.shwa:hover{background:#3be07a!important}
 .cits button{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:520px){.ctabs{grid-template-columns:repeat(4,1fr)!important}.ctabs button{font-size:13.5px!important}}
 /* ==== /estúdio do clube ==== */
+/* celular: o topo ganhou o botão da Central, então o Perfil vira só o escudo */
+@media (max-width:480px){.top .brand>div{display:none}.top .btn[data-a="profile"]{font-size:0!important;gap:0;min-width:38px!important;padding:0 8px!important;justify-content:center}}

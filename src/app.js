@@ -1357,7 +1357,7 @@ function drawQRK() {
 function header() {
   const me = S ? S.managers[myMi()] : null;
   return `<div class="top"><div class="wrap">
-    <div class="brand">${KLOGO}<div>The Kings Game<small>${S && S.settings ? "KINGS LEAGUE " + ligasOf(S).map(l => LIGA_NOMES[l].toUpperCase()).join(" · ") : "KINGS LEAGUE"}</small></div></div>
+    <div class="brand">${KLOGO}<div>The Kings Game<small>${S && S.settings ? "KINGS LEAGUE " + ligasOf(S).map(l => LIGA_NOMES[l].toUpperCase()).join(" · ") : "KINGS LEAGUE"}</small></div></div>${centralBt()}
     <div class="spacer"></div>
     ${S && NET.mode !== "local" ? `<span class="chip">Sala <b>${codeK(S.code)}</b></span><button class="btn sm ghost icb ${UI.streamer ? "on" : ""}" data-a="streamer" title="Modo streamer (esconde o código da sala)">${ico(UI.streamer ? "olhox" : "olho")}</button>` : ""}
     ${S && NET.mode === "local" ? `<span class="chip">Um aparelho só</span>` : ""}

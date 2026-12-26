@@ -4,6 +4,8 @@ Jogo de leilão e draft com jogadores da **Kings League**: Brasil, Espanha, Méx
 
 🌐 **Jogar:** https://thekingsgame.vercel.app
 
+🧱 **Todos os jogos da turma:** https://central-da-resenha.vercel.app (o botão no topo da página inicial leva até lá)
+
 
 ## Partida ao vivo (regras da Kings)
 
