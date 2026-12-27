@@ -4,6 +4,8 @@ const MARCA = `<svg class="marca" role="img" aria-label="The Kings Game" xmlns="
 
 /* ---------- ícones desenhados (traço único, 24×24) no lugar dos emojis ---------- */
 const ICO = {
+  sol: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/>',
+  lua: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',
   qr2: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4h-4"/>',
   camisa: '<path d="M8 3l-5 3 2 5 3-1v11h8V10l3 1 2-5-5-3c-.5 1.5-2 2.5-4 2.5S8.5 4.5 8 3z"/>',
   olho: '<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
@@ -2493,11 +2495,14 @@ document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target &&
 
 /* ---------- modo claro (guardado no aparelho) ---------- */
 (function () { try { if (localStorage.getItem("cg_light") === "1") document.documentElement.classList.add("light"); } catch (e) { } })();
+// a barra do navegador no celular acompanha o tema
+function corBarra() { const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = document.documentElement.classList.contains("light") ? "#fffdf8" : "#0a0b0e"; }
+corBarra();
 function thmBtn() { const on = document.documentElement.classList.contains("light"); return `<button class="btn sm ghost icb thm" data-a="lighttog" title="${on ? "Modo escuro" : "Modo claro"}">${ico(on ? "lua" : "sol")}</button>`; }
 document.addEventListener("click", e => {
   const b = e.target.closest && e.target.closest('[data-a="lighttog"]'); if (!b) return; e.stopPropagation(); e.preventDefault();
   const html = document.documentElement; delete html.dataset.wl; html.classList.add("thm-anim"); const on = html.classList.toggle("light"); setTimeout(() => html.classList.remove("thm-anim"), 450);
-  try { localStorage.setItem("cg_light", on ? "1" : "0"); } catch (_) { }
+  try { localStorage.setItem("cg_light", on ? "1" : "0"); } catch (_) { } corBarra();
   document.querySelectorAll('[data-a="lighttog"]').forEach(x => { x.innerHTML = ico(on ? "lua" : "sol"); x.title = on ? "Modo escuro" : "Modo claro"; });
 }, true);
 

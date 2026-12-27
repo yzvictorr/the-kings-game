@@ -43,5 +43,8 @@ Quando a temporada tem campeão, o título aparece em tela cheia, com o escudo d
 
 No fim da partida, o botão **Mandar o resultado no WhatsApp** gera uma imagem com o placar da final, o artilheiro e o craque. Na primeira partida, dicas curtas aparecem na hora certa (dá para desligar).
 
+## Modo claro e escuro
+Modo claro e modo escuro: o botão fica no topo, também no celular e durante a partida. A escolha fica guardada no aparelho.
+
 ## Logo
 A coroa dourada na frente das cartas pretas, nas cores do jogo. O desenho fica em `src/app.js` (`MARCA` e `KLOGO`) e os ícones em `src/icons/` e `docs/`.
