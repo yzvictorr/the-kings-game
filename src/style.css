@@ -373,7 +373,7 @@ input[type=color]{width:100%;height:40px;padding:2px;border-radius:10px;border:1
 .mbchip b{font-size:14px;color:var(--gold)}.mbchip span{max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mbchip.empty{border-style:dashed;opacity:.6}.mbpos{font-size:9.5px;color:var(--muted);letter-spacing:.06em}
 
-.acccard{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.acccard .btn{flex:none}.acccard .act{flex:1 1 230px}.acccard{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
 .chip.acc{display:inline-flex;align-items:center;gap:6px}.chip.acc img{width:20px;height:20px;border-radius:50%}
 .g-ico{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#fff;color:#4285f4;font-weight:900;font-size:12px;margin-right:4px}
 
@@ -1471,3 +1471,8 @@ html body .btn.shwa.shwa.shwa:hover{background:#3be07a!important}
 @media (max-width:760px){.top:has([data-a="leave"]) .chip~.chip,.top:has([data-a="exportsave"]) .chip{display:none}}
 @media (max-width:760px){.top:has([data-a="leave"]) :is([data-a="streamer"]:not(.on),[data-a="profile"],.tuto-open){display:none}.top:has([data-a="leave"]) .wrap{gap:6px}}
 @media (max-width:400px){.top:has([data-a="leave"]) [data-a="help"]{display:none}}
+#gd .hcards>div{background:none}#gd .hcards .muted{color:inherit}
+@media(max-width:400px){.top .cenbt{min-width:34px;padding:0 7px}.top:not(:has([data-a="leave"])) .btn.sm{min-width:34px!important;padding:0 6px!important}.top .wrap{gap:4px}}
+/* janela de login: link com cara de botão e modo claro */
+.modal.login a.btn{text-decoration:none;justify-content:center;text-align:center}
+html.light .modal.login{background:var(--panel);color:var(--ink);border-color:var(--edge)}html.light .modal.login>div{background:none!important;box-shadow:none!important;border-color:transparent!important}html.light .modal.login .tabs2{background:rgba(20,20,30,.07)!important}html.light .modal.login .tabs2 button.on{background:#fff}html.light .orline:before,html.light .orline:after{background:rgba(20,20,30,.2)}

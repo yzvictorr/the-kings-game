@@ -65,32 +65,71 @@ const CROWN = `<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#f5c542" 
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
 let MYPID = store("kl_pid"); if (!MYPID) { MYPID = "u" + Math.random().toString(36).slice(2, 10); store("kl_pid", MYPID); }
 const ANON_PID = MYPID; // identidade deste aparelho sem login
-// ---- conta (login com Google, opcional) ----
-const ACC = { user: null, prof: null, saveT: null, last: "" };
+// ---- conta: a da resenha (Central) e a antiga do Kings (Google ou e-mail, no Firebase) ----
+// O perfil fica guardado em cada conta que estiver ligada. Quem junta a antiga com a da resenha passa a ter tudo só com o login da Central.
+// fd e rd: perfil que veio de cada uma. fok e rok: só salva numa conta depois de ter lido, para nunca gravar por cima do que não carregou.
+const ACC = { user: null, prof: null, saveT: null, last: "", lastR: "", fd: null, fok: false, rd: null, rok: false };
+const temConta = () => !!(ACC.user || ACC.rok), juntas = () => !!(ACC.user && ACC.rok && ACC.rd && ACC.rd.fb === ACC.user.uid);
+const quemSou = () => ACC.user ? "g" + ACC.user.uid : (ctTok() && store("kl_rpid")) || ANON_PID; // com login, você é o mesmo presidente em qualquer aparelho
 function accountInit() {
+  if (!S) MYPID = quemSou(); if (window.KL_SITE) resEntra();
   let n = 0; const t = setInterval(() => { if (window.klAuth) { clearInterval(t); window.klAuth.onChange(onUser); } else if (++n > 60) clearInterval(t); }, 250);
 }
 async function onUser(u) {
-  ACC.user = u;
+  ACC.user = u; ACC.fd = null; ACC.fok = false; ACC.last = "";
   if (PLAYERS_ORIG) applyOvr(); // o administrador vê os ajustes secretos; os outros, não
-  if (!S) MYPID = u ? "g" + u.uid : ANON_PID; // com login, você é o mesmo presidente em qualquer aparelho
+  if (!S) MYPID = quemSou();
   ACC.prof = null;
-  if (u) {
-    try { const db = await window.claude.use("db"); const d = db ? await db.doc("users/" + u.uid).get() : null; ACC.prof = d && d.exists ? d.data() : null; } catch (e) { }
-    const P0 = ACC.prof = Object.assign({ name: (u.name || "").split(" ")[0].slice(0, 18), team: "", crest: null, kit: null, kit2: null, rooms: [], titles: [], seasons: [] }, ACC.prof || {});
-    if (P0.name) store("kl_name", P0.name); if (P0.team) store("kl_team", P0.team);
-    try { const l = JSON.parse(store("kl_rooms") || "[]"); (P0.rooms || []).forEach(r => { if (!l.some(x => x.c === r.c)) l.push(r); }); l.sort((a, b) => b.at - a.at); store("kl_rooms", JSON.stringify(l.slice(0, 5))); } catch (e) { }
-    ACC.last = JSON.stringify(P0);
+  if (u) for (let k = 0; k < 3 && !ACC.fok && ACC.user === u; k++) {
+    try { const db = await window.claude.use("db"); if (!db) break; const d = await db.doc("users/" + u.uid).get(); if (ACC.user !== u) return; ACC.fd = d && d.exists ? d.data() || null : null; ACC.fok = !(d && d.exists && !ACC.fd) && !(d && !d.exists && d.metadata && d.metadata.fromCache); } catch (e) { }
+    if (!ACC.fok) await new Promise(r => setTimeout(r, 1500 * (k + 1)));
   }
-  render();
+  if (ACC.user !== u) return;
+  if (UI.trazer && podeJuntar()) return juntaContas();
+  montaProf(); render();
+}
+async function resEntra() {
+  const tok = ctTok(); if (!tok) return; let j = null;
+  for (let k = 0; k < 3 && !j; k++) { try { j = await ctPede("perfil", { t: tok, k: "kings" }); } catch (e) { await new Promise(r => setTimeout(r, 1500 * (k + 1))); } }
+  if (!j || ctTok() !== tok) return;
+  if (!j.ok) { if (j.err === "login") { ctLS(CONTA.k, null); contaSaiu(); render(); } return; }
+  ACC.rok = true; ACC.rd = j.d || null; montaProf(); render();
+}
+// o conta.js chama: login que acabou de chegar da Central e saída da conta
+async function loginDone(tok) { srvSend({ t: "conta", tok }); await resEntra(); render(true); }
+function contaSaiu() { ACC.rok = false; ACC.rd = null; ACC.lastR = ""; store("kl_rpid", ""); if (!ACC.user) { ACC.prof = null; UI.lprof = null; } if (!S) MYPID = quemSou(); }
+// junta perfis do mais antigo para o mais novo: o visual é o do último que tiver, e salas, títulos e temporadas somam
+function somaProf(L) {
+  const P0 = { name: "", team: "", crest: null, kit: null, kit2: null, rooms: [], titles: [], seasons: [] }, une = (k, id) => { const M = new Map(); L.forEach(x => (x[k] || []).forEach(y => { const v = M.get(y[id]); if (!v || (y.at || 0) >= (v.at || 0)) M.set(y[id], y); })); return [...M.values()].sort((a, b) => (a.at || 0) - (b.at || 0)); };
+  L.forEach(x => Object.keys(x).forEach(k => { if (x[k] != null && x[k] !== "" && !["rooms", "titles", "seasons", "at"].includes(k)) P0[k] = x[k]; }));
+  P0.titles = une("titles", "k"); P0.seasons = une("seasons", "k").slice(-60); P0.rooms = une("rooms", "c").reverse().slice(0, 5); return JSON.parse(JSON.stringify(P0));
+}
+function montaProf() {
+  if (!temConta()) { ACC.prof = null; return; }
+  const u = ACC.user, L = !u ? [ACC.rd || {}] : juntas() ? [ACC.fd || {}, ACC.rd].sort((a, b) => (a.at || 0) - (b.at || 0)) : [ACC.fd || {}];
+  if (!L.some(x => x.crest || x.kit || (x.titles || []).length)) L.unshift(localProf()); // conta nova: começa com o que já estava neste aparelho
+  usaProf(somaProf(L));
+}
+function usaProf(P0) {
+  const u = ACC.user; if (!P0.name) P0.name = String((u && u.name) || ctEu().n || "").split(" ")[0].slice(0, 18);
+  if (!u) { P0.pid = P0.pid || "r" + crypto.randomUUID().replace(/-/g, "").slice(0, 16); store("kl_rpid", P0.pid); }
+  ACC.prof = P0; if (!S) MYPID = quemSou();
+  if (P0.name) store("kl_name", P0.name); if (P0.team) store("kl_team", P0.team);
+  try { const l = JSON.parse(store("kl_rooms") || "[]"); P0.rooms.forEach(r => { if (!l.some(x => x.c === r.c)) l.push(r); }); l.sort((a, b) => b.at - a.at); store("kl_rooms", JSON.stringify(l.slice(0, 5))); } catch (e) { }
+  if (!u) profSave();
+}
+const podeJuntar = () => !!(ACC.user && ACC.fok && ACC.rok && !(ACC.rd && ACC.rd.fb));
+function juntaContas() {
+  if (!podeJuntar()) return; UI.trazer = false; const P0 = somaProf([ACC.rd || {}, ACC.fd || {}]); P0.fb = ACC.user.uid; P0.pid = "g" + ACC.user.uid;
+  ACC.rd = P0; store("kl_rpid", P0.pid); usaProf(P0); profSave(true); toast("Contas juntas! Agora basta entrar pela Central."); render(true);
 }
 const PROF_MI = -9; // editor do perfil usa este "time" fictício
 function localProf() { try { return Object.assign({ name: store("kl_name") || "", team: store("kl_team") || "", crest: null, kit: null, kit2: null, titles: [], seasons: [], looks: [] }, JSON.parse(store("kl_prof") || "{}")); } catch (e) { return { name: store("kl_name") || "", team: store("kl_team") || "" }; } }
-function getProf() { if (ACC.user) return ACC.prof || (ACC.prof = { name: "", team: "", titles: [], seasons: [], rooms: [] }); return UI.lprof || (UI.lprof = localProf()); }
+function getProf() { if (temConta()) return ACC.prof || (ACC.prof = { name: "", team: "", titles: [], seasons: [], rooms: [] }); return UI.lprof || (UI.lprof = localProf()); }
 function putProf(patch) {
   const P0 = getProf(); Object.assign(P0, patch);
   if (patch.name != null) store("kl_name", P0.name); if (patch.team != null) store("kl_team", P0.team);
-  if (ACC.user) profSave(); else { try { store("kl_prof", JSON.stringify(P0)); } catch (e) { } }
+  if (temConta()) profSave(); else { try { store("kl_prof", JSON.stringify(P0)); } catch (e) { } }
 }
 // visual salvo antes do estúdio do clube: completa o que faltava, sem mudar cores nem desenho
 function migraProf(P0) {
@@ -99,9 +138,16 @@ function migraProf(P0) {
 }
 function mgrOf(mi) { if (mi === PROF_MI) { const P0 = getProf(); if (!P0.crest || !P0.kit) { const p = {}; const q = randClub(P0.crest && P0.crest.c1 || null, P0.team || "Meu Time"); if (!P0.crest) { p.crest = q.crest; if (!P0.kit2) p.kit2 = q.kit2; } if (!P0.kit) p.kit = q.kit; putProf(p); } migraProf(P0); return P0; } return S.managers[mi]; }
 function profSave(now) {
-  if (!ACC.user || !ACC.prof) return;
+  if (!temConta() || !ACC.prof) return;
   clearTimeout(ACC.saveT);
-  ACC.saveT = setTimeout(async () => { try { const j = JSON.stringify(ACC.prof); if (j === ACC.last) return; const db = await window.claude.use("db"); if (db) { await db.doc("users/" + ACC.user.uid).set(Object.assign({}, ACC.prof, { at: Date.now() })); ACC.last = j; } } catch (e) { } }, now ? 0 : 2500);
+  ACC.saveT = setTimeout(async () => {
+    const P0 = ACC.prof, u = ACC.user, tok = ctTok(); if (!P0) return; const j = JSON.stringify(P0);
+    if (u && ACC.fok && j !== ACC.last) try { const db = await window.claude.use("db"); if (db) { await db.doc("users/" + u.uid).set(Object.assign({}, P0, { at: Date.now() })); ACC.last = j; } } catch (e) { }
+    if (ACC.rok && tok && (!u || juntas()) && ACC.user === u && j !== ACC.lastR) try {
+      const r = await ctPede("perfil", { t: tok, k: "kings", d: P0 }); if (!r.ok || ctTok() !== tok) return;
+      ACC.lastR = j; ACC.rd = r.d; if (ACC.prof === P0) { P0.titles = r.d.titles; P0.seasons = r.d.seasons; } // títulos que outro aparelho guardou
+    } catch (e) { }
+  }, now ? 0 : 2500);
 }
 // acompanha a sala: aplica o escudo/uniformes do perfil ao entrar e guarda o que você muda, títulos e temporadas
 function profSync() {
@@ -109,7 +155,7 @@ function profSync() {
   if (NET.mode === "local") { // offline: o jogador 1 é você; o que mudar nele vai pro perfil
     const m = S.managers && S.managers[0], P0 = getProf(); if (!m || m.cpu) return; let ch = false;
     ["team", "crest", "kit", "kit2"].forEach(k => { if (m[k] == null) return; const v = JSON.parse(JSON.stringify(m[k])); if (JSON.stringify(P0[k]) !== JSON.stringify(v)) { P0[k] = v; ch = true; } });
-    if (ch) { if (P0.team) store("kl_team", P0.team); if (ACC.user) profSave(); else { try { store("kl_prof", JSON.stringify(P0)); } catch (e) { } } }
+    if (ch) { if (P0.team) store("kl_team", P0.team); if (temConta()) profSave(); else { try { store("kl_prof", JSON.stringify(P0)); } catch (e) { } } }
     return;
   }
   const mi = myMi(); if (mi < 0) return; const m = S.managers[mi], P0 = getProf();
@@ -124,14 +170,14 @@ function profSync() {
   P0.rooms = P0.rooms || []; if (!P0.rooms.length || P0.rooms[0].c !== S.code) { P0.rooms = [{ c: S.code, at: Date.now(), t: m.team }].concat(P0.rooms.filter(r => r.c !== S.code)).slice(0, 5); ch = true; }
   ((S.hall && S.hall.titles) || []).forEach(t => { if (t.pid !== MYPID) return; const key = S.code + "-" + t.at; P0.titles = P0.titles || []; if (!P0.titles.some(x => x.k === key)) { P0.titles.push({ k: key, comp: t.comp, team: t.team, season: t.season || null, code: S.code, at: t.at }); ch = true; } });
   if (S.phase === "done" && S.season) { const key = S.code + "-" + (S.games || 0) + "-" + (S.career ? S.career.year : 0) + "-" + S.season.fmt; P0.seasons = P0.seasons || []; if (!P0.seasons.some(x => x.k === key)) { P0.seasons.push({ k: key, team: m.team, comp: S.season.fmt === "cup" ? "Kings Cup" : "Split", champ: S.season.champion === mi, at: Date.now() }); if (P0.seasons.length > 60) P0.seasons.shift(); ch = true; } }
-  if (ch) { if (ACC.user) profSave(); else { try { store("kl_prof", JSON.stringify(P0)); } catch (e) { } } }
+  if (ch) { if (temConta()) profSave(); else { try { store("kl_prof", JSON.stringify(P0)); } catch (e) { } } }
 }
 function accountChip() {
   const P0 = getProf(), me = S && S.managers ? S.managers[myMi()] : null;
   const pbtn = `<button class="btn sm ghost" data-a="profile" title="Seu escudo, uniformes, nome e conta">${ACC.user && ACC.user.photo ? `<img class="avatar" src="${esc(ACC.user.photo)}" alt="" referrerpolicy="no-referrer">` : `<span class="mcrest">${crestSVG(mgrOf(PROF_MI).crest, 16)}</span>`} Perfil</button>`;
   const hb = `<button class="btn sm ghost" data-a="help" title="Regras de cada modo">📖 <span class="hlbl">Como jogar</span></button>`;
   const adm = isAdmin() ? `<button class="btn sm ghost" data-a="adminpage" title="Tela do administrador: overall, fotos, aviso e padrões">⚙️ Adm</button>` : "";
-  if (!window.klAuth || ACC.user || S) return hb + adm + pbtn;
+  if (!window.klAuth || temConta() || ctTok() || S) return hb + adm + pbtn;
   return hb + pbtn + `<button class="btn sm" data-a="login">Entrar</button>`;
 }
 const AUTH_ERR = { "auth/invalid-email": "E-mail inválido.", "auth/missing-password": "Digite a senha.", "auth/weak-password": "A senha precisa de pelo menos 6 caracteres.", "auth/email-already-in-use": "Já existe uma conta com esse e-mail. Use Entrar.", "auth/invalid-credential": "E-mail ou senha incorretos.", "auth/wrong-password": "E-mail ou senha incorretos.", "auth/user-not-found": "Não achei conta com esse e-mail. Use Criar conta.", "auth/too-many-requests": "Muitas tentativas. Espere um pouco e tente de novo.", "auth/popup-closed-by-user": "A janela do Google foi fechada antes de terminar.", "auth/cancelled-popup-request": "A janela do Google foi fechada antes de terminar.", "auth/unauthorized-domain": "Este endereço do site ainda não está liberado para login.", "auth/network-request-failed": "Sem conexão. Confira a internet.", "auth/operation-not-allowed": "Esse tipo de login ainda não está ativado no Firebase.", "auth/web-storage-unsupported": "Seu navegador está bloqueando o login (modo privado ou navegador de app). Tente pelo Safari/Chrome normal ou use e-mail e senha." };
@@ -156,22 +202,14 @@ const HELP = [
     <ul><li><b>Atacante:</b> ◀ ▶ driblar, chutar num canto ou <b>cavadinha</b>. Chute de longe é fácil de pegar; drible na hora que o goleiro chega deixa ele no chão; cavadinha vence o goleiro que saiu, mas não o que ficou na linha.</li><li><b>Goleiro:</b> <b>sair do gol</b> fecha o ângulo e pode roubar a bola, mas abre o drible e a cavadinha; <b>fechar</b> um lado cobre aquele canto.</li><li>Se o tempo acabar sem chute, a chance foi perdida. Teclado: ← → driblar, A / D chutar, W cavadinha · goleiro: ↑ sair, ← → fechar.</li></ul>`],
   ["taticas", "Táticas", () => `<ul><li><b>Formação:</b> toque num dos desenhos. Os jogadores vão para a vaga que combina mais com eles; o botão <b>Auto</b> monta a melhor escalação.</li><li><b>Posições:</b> toque ou arraste um jogador até outro (no campo ou no banco) para trocar. Verde = posição dele, amarelo = secundária, vermelho = fora de posição.</li><li>As barras de <b>Ataque, Meio e Defesa</b> mostram a força com aquela escalação e aquele estilo.</li><li><b>Estilos:</b> ${Object.values(STYLES).map(x => x.n).join(", ")}. Contra-ataque castiga Posse e Pressão alta; Bola longa passa por cima da Pressão alta; Pressão alta rouba de quem tem Posse; Retranca defende muito e ataca pouco.</li><li><b>Química:</b> duplas do mesmo clube da vida real rendem um pouco mais.</li></ul>`]
 ];
-function helpModal() {
-  if (!UI.helpOpen) return "";
-  const cur = HELP.find(h => h[0] === UI.helpTab) || HELP[0];
-  return `<div class="modal-bg" data-a="helpclose"></div><div class="modal helpm" role="dialog" aria-modal="true" aria-label="Como jogar">
-    <button class="btn sm ghost mclose" data-a="helpclose" aria-label="Fechar">✕</button>
-    <div class="login-hd">${CROWN}<div><h2>Como jogar</h2><span class="muted">Escolha um modo para ver as regras.</span></div></div>
-    <div class="htabs">${HELP.map(h => `<button class="${h === cur ? "on" : ""}" data-a="helptab" data-v="${h[0]}">${h[1]}</button>`).join("")}</div>
-    <div class="hbody">${typeof cur[2] === "function" ? cur[2]() : cur[2]}</div></div>`;
-}
 function loginModal() {
   if (!UI.loginOpen || !window.klAuth || ACC.user) return "";
   const L = UI.lg = UI.lg || { mode: "in", msg: "", busy: false };
   const iOS = /iPhone|iPad|iPod/i.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   return `<div class="modal-bg" data-a="loginclose"></div><div class="modal login" role="dialog" aria-modal="true" aria-label="Entrar">
     <button class="btn sm ghost mclose" data-a="loginclose" aria-label="Fechar">✕</button>
-    <div class="login-hd">${CROWN}<div><h2>The Kings Game</h2><span class="muted">Entre para guardar seu escudo, uniformes, salas e títulos em qualquer aparelho.</span></div></div>
+    <div class="login-hd">${CROWN}<div><h2>The Kings Game</h2><span class="muted">${ctTok() ? "Entre com a sua conta antiga do Kings uma vez. Escudo, uniformes, salas e títulos vêm para a conta da resenha." : "Entre para guardar seu escudo, uniformes, salas e títulos em qualquer aparelho."}</span></div></div>
+    ${ctTok() ? "" : `<a class="btn gold big" href="${ctEntra(inviteCode())}">Entrar com a conta da resenha</a><p class="muted" style="font-size:13px;margin:0">Um login só para todos os jogos, e suas partidas contam no ranking.</p><div class="orline"><span>ou com a conta antiga do Kings</span></div>`}
     ${inAppBrowser() ? `<div class="unhbox">Você abriu pelo navegador de um app (Instagram, WhatsApp...). O Google não deixa entrar por aqui: abra o link no Safari ou no Chrome, ou use e-mail e senha.</div>` : ""}
     <button class="btn gbtn big" data-a="logingoogle" ${L.busy ? "disabled" : ""}><span class="g-ico">G</span> Continuar com Google</button>
     <div class="orline"><span>ou com e-mail</span></div>
@@ -198,11 +236,12 @@ async function emailSubmit() {
 function viewProfile() {
   const P0 = getProf(), mp = mgrOf(PROF_MI), me = S && S.managers ? myMi() : -1;
   const t = (P0.titles || []), se = (P0.seasons || []);
-  const acc = !window.klAuth ? `<p class="muted" style="margin:0">Neste modo o perfil fica salvo só neste aparelho.</p>`
+  const acc = ACC.rok && !ACC.user ? `<p class="muted" style="margin:0">Escudo, uniformes, salas e títulos ficam salvos na sua conta da resenha.</p>`
+    : !window.klAuth ? `<p class="muted" style="margin:0">Neste modo o perfil fica salvo só neste aparelho.</p>`
     : ACC.user ? `<div class="muted" style="font-size:12px">ID da conta: <code>${esc(ACC.user.uid)}</code> <button class="btn sm ghost" data-a="copyuid">Copiar</button></div><div class="row" style="gap:10px">${ACC.user.photo ? `<img class="avatar lg" src="${esc(ACC.user.photo)}" alt="" referrerpolicy="no-referrer">` : ""}<div style="flex:1"><b>${esc(ACC.user.name || P0.name || "Conta")}</b><div class="muted" style="font-size:13px">${esc(ACC.user.email || "")} · tudo salvo na sua conta</div></div>${S ? "" : `<button class="btn sm ghost" data-a="logout">Sair da conta</button>`}</div>`
     : `<div class="row" style="gap:10px"><div style="flex:1"><b>Você está sem conta</b><div class="muted" style="font-size:13px">O perfil fica salvo só neste navegador. Entre para levar para qualquer aparelho.</div></div><button class="btn gold" data-a="login">Entrar ou criar conta</button></div>`;
   return `<div class="sec-title"><h2>Meu perfil</h2><button class="btn sm ghost" data-a="profileclose">← Voltar ${S ? "para o jogo" : ""}</button></div>
-  <div class="card" style="display:grid;gap:12px">${acc}
+  ${cartaoJuntar()}<div class="card" style="display:grid;gap:12px">${window.KL_SITE && !(S && ctTok()) ? contaLinha() : ""}${acc}
     <div class="grid2" style="gap:10px">
       <label class="f" for="pf-name">Nome de presidente<input id="pf-name" type="text" maxlength="18" value="${esc(P0.name || "")}"></label>
       <label class="f" for="pf-team">Nome do time<input id="pf-team" type="text" maxlength="24" value="${esc(P0.team || "")}"></label>
@@ -213,7 +252,14 @@ function viewProfile() {
   </div>
   ${crestEditor(PROF_MI)}`;
 }
+// oferece juntar a conta antiga do Kings com a da resenha. Nunca junta sozinho: num celular emprestado, a conta aberta pode ser de outra pessoa
+function cartaoJuntar() {
+  if (podeJuntar()) { const F = ACC.fd || {}, n = (F.titles || []).length; return `<div class="card acccard"><div class="act"><b>Juntar com a conta do Kings de ${esc(ACC.user.name || F.name || ACC.user.email || "quem está neste aparelho")}?</b><div class="muted" style="font-size:13px">O escudo, os uniformes, as salas e ${n ? `${n} título${n === 1 ? "" : "s"}` : "os títulos"} dela passam para a conta da resenha de ${esc(ctEu().n || "agora")}. Depois disso, um login só basta.</div></div><button class="btn gold" data-a="juntar">Juntar</button>${S ? "" : `<button class="btn ghost" data-a="logout">Não é minha</button>`}</div>`; }
+  if (ACC.rok && !ACC.user && !(ACC.rd && ACC.rd.fb) && window.klAuth && !S && !store("kl_semantiga")) return `<div class="card acccard"><div class="act"><b>Já tinha conta aqui no Kings?</b><div class="muted" style="font-size:13px">Entre com ela uma vez para trazer escudo, uniformes, salas e títulos.</div></div><button class="btn gold" data-a="trazer">Trazer minha conta</button><button class="btn ghost" data-a="semantiga">Nunca tive</button></div>`;
+  return "";
+}
 function profileCard() {
+  if (window.KL_SITE && (ctTok() || ACC.user)) return `<div class="card acccard">${contaLinha()}</div>`;
   if (!window.klAuth || ACC.user) return "";
   return `<div class="card acccard"><div style="flex:1"><b>Entre para guardar seu perfil</b><div class="muted" style="font-size:13px">Escudo, uniformes, nome do time, salas e títulos salvos na sua conta, em qualquer aparelho. Sem conta também dá pra jogar normalmente.</div></div><button class="btn gold" data-a="login">Entrar ou criar conta</button></div>`;
 }
@@ -559,7 +605,7 @@ function srvConnect(code, hello, onS) {
   NET.ws = ws;
   ws.onopen = () => {
     NET.wsOk = true; NET.wsTry = 0; NET.wsLost = 0;
-    ws.send(JSON.stringify(Object.assign({ t: "hello", pid: MYPID, vis: !document.hidden }, hello || {})));
+    ws.send(JSON.stringify(Object.assign({ t: "hello", pid: MYPID, tok: ctTok() || undefined, vis: !document.hidden }, hello || {})));
     if (NET.queue.length) srvSend({ t: "in", q: NET.queue }); // reenvia o que pode ter ficado no caminho (o servidor ignora repetidos)
     render();
   };
@@ -693,7 +739,7 @@ function awayCheck() {
   if (ch) { commit(); writeLive(); }
 }
 function heartbeat() {
-  if (NET.srv) { srvSend({ t: "hb", vis: !document.hidden }); return; }
+  if (NET.srv) { const v = !document.hidden; if (NET.visWs !== NET.ws || NET.visUlt !== v) { NET.visWs = NET.ws; NET.visUlt = v; srvSend({ t: "vis", vis: v }); } srvSend({ t: "hb" }); return; } // o "hb" puro é respondido pelo Cloudflare sem acordar a sala
   try { NET.db.doc(`games/${NET.code}/in/${MYPID}`).set({ pid: MYPID, q: NET.queue || [], hb: Date.now(), host: NET.mode === "host", vis: !document.hidden }).catch(() => { }); } catch (e) { }
   if (NET.mode === "client" && S && S.hostPid && S.hostPid !== MYPID && (Date.now() - Math.max(NET.lastSync || 0, NET.liveNowAt || 0) > 7000 || NET.hostGone)) hostWatch();
 }
@@ -1380,23 +1426,6 @@ const RULES = [
   ["Match ball", "Após o 36', quem chegar ao placar do líder +1 vence: 5x5, 4x4, 3x3, 1x1 e 2x2. Empate: shootouts (5 + alternadas).", "#ff4d61"]
 ];
 // ---- novidades da última atualização (aparece na tela inicial até a pessoa fechar; volta quando sair outra) ----
-const NEWS_V = "2026-12-24";
-const NEWS = [
-  ["🛡️", "Estúdio do clube", "Escudos com mascote, nome no anel, na vertical ou na faixa e siglas entrelaçadas. Camisas com gola, patrocínio, nome nas costas, calção e meião. Fica no seu perfil."],
-  ["☁️", "Salas na nuvem", "A sala roda no servidor: ninguém precisa ficar com o site aberto. Quem criou a sala pode sair, trocar de tela ou bloquear o celular que o jogo continua, e quem sai vira bot até voltar."],
-  ["📊", "Overs com dados reais", "Ataque e defesa de cada jogador seguem o perfil dele no Kings League Scout, e 55 jogadores subiram um pouco de over."],
-  ["⏱️", "Gols na hora certa", "Os gols saem nos momentos em que saem na Kings de verdade: mais no escalonado e no dado, 1º tempo do 7x7 mais travado e quem está perdendo pressiona no fim."],
-  ["🧤", "Goleiro também faz gol", "Principalmente no dado e de longe. E os artilheiros da vida real têm mais chance de marcar."],
-  ["🎯", "Pênalti com o aproveitamento de cada um", "Batedores e goleiros usam os números reais de pênalti e shootout."],
-  ["🃏", "Coringa rouba depois", "Quando o rival ativa uma carta e você tem o Coringa guardado, aparece um aviso para roubar a carta dele ou guardar o seu Coringa."],
-  ["🪪", "Ficha completa nas cartas", "Nacionalidade, altura, pé e os jogos, gols, assistências e MVPs de cada um na liga dele."],
-  ["🔗", "Endereço novo", "O site agora é thekingsgame.vercel.app."],
-];
-function newsBox() {
-  if (store("kl_news") === NEWS_V) return "";
-  return `<div class="card news"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><h3 style="margin:0">🆕 Novidades da última atualização</h3><button class="btn sm ghost" data-a="newsok">Entendi</button></div>
-    <div class="newsl">${NEWS.map(n => `<div><span class="ni">${n[0]}</span><div><b>${esc(n[1])}</b><span class="muted">${esc(n[2])}</span></div></div>`).join("")}</div></div>`;
-}
 // o jogo de 40 minutos numa linha: cada trecho tem a sua regra
 const KLINE = [[0, 5, "1x1 a 7x7", "Entra um de cada lado por minuto.", "#4cc9f0"], [5, 17, "Cartas liberadas", "Use a carta secreta ou cobre o pênalti do presidente, você mesmo.", "#8b5cff"], [17, 20, "Gol dobro", "Todo gol vale 2.", "#ff8c42"], [20, 23, "Dado", "Sai 1x1, 2x2 ou 3x3.", "#2fd47e"], [23, 36, "7x7 de novo", "Última janela para carta e pênalti.", "#8b5cff"], [36, 40, "Match ball", "Quem fizer o próximo gol do líder vence.", "#ff4d61"]];
 function viewHome() {
@@ -1407,6 +1436,7 @@ function viewHome() {
     <input id="j-code" type="hidden" value="${esc(inviteCode())}">
     <label class="f" for="j-name">Seu nome (presidente)<input id="j-name" type="text" maxlength="18" value="${nm}" enterkeyhint="next"></label>
     <label class="f" for="j-team">Nome do seu time<input id="j-team" type="text" maxlength="24" value="${tm}" enterkeyhint="go"></label>
+    ${window.KL_SITE ? contaLinha() : ""}
     <button class="btn gold" data-a="join" ${UI.busy ? "disabled" : ""}>Entrar na sala</button>
     ${UI.homeErr ? `<p style="color:#ff7a7a;margin:0">${esc(UI.homeErr)}</p>` : ""}
     <button class="btn sm" data-a="noinvite">Ver o jogo ou criar outra sala</button></div></section>`;
@@ -1418,7 +1448,7 @@ function viewHome() {
     <div class="row kgb"><a class="btn gold big" href="#jogar">Criar ou entrar numa sala</a><button class="btn big" data-a="guided">${first ? "Nunca jogou? Partida-treino guiada" : "Partida-treino guiada"}</button></div></section>
   <section class="hm kln"><h2>40 minutos, uma regra nova a cada virada</h2><ol>${KLINE.map(([a, b, t, d, c]) => `<li style="--w:${Math.max(b - a, 5)};--c:${c}"><b class="num">${a}'</b><h3>${t}</h3><p>${d}</p></li>`).join("")}<i class="bola" aria-hidden="true"></i></ol></section>
   ${resumeBox()}
-  <div id="jogar"></div>
+  ${window.KL_SITE ? cartaoJuntar() : ""}<div id="jogar"></div>
   <div class="grid3">
     <div class="card" style="display:grid;gap:10px;align-content:start">
       <h2 style="font-size:24px">Criar sala</h2>
@@ -1445,7 +1475,6 @@ function viewHome() {
   </div>
   <p class="err" role="status">${esc(UI.homeErr)}</p>
   ${profileCard()}
-  ${newsBox()}
   ${howOvr()}`;
 }
 function resumeBox() {
@@ -1892,7 +1921,7 @@ function viewSeason() {
   const stageName = { league: se.fmt === "cup" ? "Fase de grupos" : "Fase de liga", playin: "Play-in", quarters: "Quartas de final", semis: "Semifinais", final: "Final", done: "Encerrado" }[se.stage];
   const next = roundFixtures(S).filter(f => !f.res);
   const tabs = [["time", "Meu time"], ["tabela", "Classificação"], ["jogos", "Jogos"], ["elencos", "Elencos"], ["artilharia", "Estatísticas"]].concat(S.settings.career ? [["carreira", "Carreira"]] : []);
-  return `${gameOver(S) ? voteCard() + hallView() : ""}${champ ? evoView() : ""}${S.history && S.history.length ? yearView() : ""}${champ ? `<div class="champ" style="margin-top:20px">${trofeu3d({ html: crestSVG(tcrest(champ), 90), c: champ.color || "#f5c542" })}<div><div class="muted">CAMPEÃO ${se.fmt === "cup" ? "DA KINGS CUP" : "DO SPLIT"}</div><h2>${esc(champ.team)}</h2><div>Presidente ${esc(champ.name)}</div></div>${CROWN.replace("<svg", '<svg style="width:70px;height:70px;margin-left:auto"')}</div>${shareTop()}${awardsView()}` : ""}
+  return `${gameOver(S) ? voteCard() + hallView() : ""}${champ ? evoView() : ""}${S.history && S.history.length ? yearView() : ""}${champ ? `<div class="champ" style="margin-top:20px">${trofeu3d({ html: crestSVG(tcrest(champ), 90), c: champ.color || "#f5c542" })}<div><div class="muted">CAMPEÃO ${se.fmt === "cup" ? "DA KINGS CUP" : "DO SPLIT"}</div><h2>${esc(champ.team)}</h2><div>Presidente ${esc(champ.name)}</div></div>${CROWN.replace("<svg", '<svg style="width:70px;height:70px;margin-left:auto"')}</div>${contaPontos()}${shareTop()}${awardsView()}` : ""}
   <div class="sec-title"><h2>${se.fmt === "cup" ? "Kings Cup" : "Split"}</h2>${S.career ? `<span class="pill you">Carreira · temporada ${S.career.year}</span>` : ""}<span class="phase">${stageName}</span>${se.koInfo ? `<span class="muted" style="font-size:13px">${esc(se.koInfo)}</span>` : ""}</div>
   ${se.fmt === "cup" ? `<div class="row" style="margin-bottom:10px;gap:8px"><span class="pill">Desafios: Grupo A <b class="num">${se.desafio[0]}</b> x <b class="num">${se.desafio[1]}</b> Grupo B</span>${Object.keys(se.dwin).length ? `<span class="muted" style="font-size:13px">Carta extra (vale para 1 jogo do mata-mata): ${Object.keys(se.dwin).map(i => { const left = se.dwin[i] - ((se.dfix && se.dfix[i]) || []).length; return esc(S.managers[+i].team) + (left > 0 ? "" : " (já usou)"); }).join(", ")}</span>` : ""}</div>` : ""}
   ${!champ ? `<div class="card" style="display:grid;gap:10px">
@@ -2272,7 +2301,7 @@ function render(force) {
   if (S && NET.mode === "client" && myMi() < 0 && S.phase !== "lobby") { const bots = S.managers.map((m, i) => [m, i]).filter(([m]) => m.cpu); body = `<div class="card unhbox" style="margin-bottom:12px;display:grid;gap:10px"><div><b>Você entrou com o campeonato em andamento.</b> ${bots.length ? "Escolha um time de bot para assumir: você fica com o elenco, o dinheiro e a posição dele na tabela." : "Não há times de bot para assumir agora; você pode assistir."}</div>${bots.length ? `<div class="row" style="gap:8px">${bots.map(([m, i]) => `<button class="btn sm" data-a="takebot" data-mi="${i}">${crestSVG(tcrest(m), 16)} Assumir o ${esc(m.team)}</button>`).join("")}</div>` : ""}<div class="muted" style="font-size:12.5px">Já é presidente de um time desta sala e voltou por outro aparelho? Entre com o mesmo nome de presidente: assim que o aparelho antigo ficar uns 30 segundos fora, você reassume o seu time sozinho.</div></div>` + body; }
   if (!UI.page) body = adminNotice() + body;
   const keepScroll = {}; document.querySelectorAll("#app .scroll[id]").forEach(x => { keepScroll[x.id] = x.scrollTop; }); const winY = window.scrollY;
-  $("#app").innerHTML = header() + `<main class="wrap">${window.tipBar ? tipBar() : ""}${body}</main><footer class="foot"><div class="wrap">${CROWN}<span><b>The Kings Game</b></span><span class="spacer"></span><span>Dados: kingsleague.pro e <a href="https://klscout.netlify.app/" target="_blank" rel="noopener">Kings League Scout</a></span></div></footer>` + loginModal() + helpModal();
+  $("#app").innerHTML = header() + `<main class="wrap">${window.tipBar ? tipBar() : ""}${body}</main><footer class="foot"><div class="wrap">${CROWN}<span><b>The Kings Game</b></span><span class="spacer"></span><span>Dados: kingsleague.pro e <a href="https://klscout.netlify.app/" target="_blank" rel="noopener">Kings League Scout</a></span></div></footer>` + loginModal();
   Object.entries(keepScroll).forEach(([id, top]) => { const x = document.getElementById(id); if (x) x.scrollTop = top; }); if (UI.page === "admin" && Math.abs(window.scrollY - winY) > 2) window.scrollTo(0, winY);
   if (aid) { const el = document.getElementById(aid); if (el) { if (keepVal != null) el.value = keepVal; el.focus(); try { if (ss != null && el.setSelectionRange) el.setSelectionRange(ss, ss); } catch (e) { } } }
   tickClocks(); renderChat(); try { profSync(); } catch (e) { }
@@ -2319,11 +2348,9 @@ document.addEventListener("click", e => {
   if (a === "create") return createOnline();
   if (a === "noinvite") { UI.noInvite = true; try { history.replaceState(null, "", location.pathname); } catch (e) { } return render(); }
   if (a === "join") return joinOnline();
-  if (a === "login") { UI.loginOpen = true; UI.lg = { mode: "in", msg: "" }; return render(true); }
-  if (a === "help") { UI.helpOpen = true; UI.helpTab = UI.helpTab || (LIVE && LIVE.status === "playing" && !UI.hideLive ? "partida" : S && S.phase === "draft" ? "draft" : "leilao"); return render(true); }
-  if (a === "helpclose") { UI.helpOpen = false; return render(true); }
-  if (a === "helptab") { UI.helpTab = b.dataset.v; return render(true); }
-  if (a === "loginclose") { UI.loginOpen = false; return render(true); }
+  if (a === "login") { UI.trazer = false; UI.loginOpen = true; UI.lg = { mode: "in", msg: "" }; return render(true); }
+  if (a === "help") return gdAbre("regras", "", LIVE && LIVE.status === "playing" && !UI.hideLive ? "partida" : S && S.phase === "draft" ? "draft" : "");
+  if (a === "loginclose") { UI.trazer = false; UI.loginOpen = false; return render(true); }
   if (a === "logingoogle") { const L = UI.lg = UI.lg || {}; L.msg = ""; window.klAuth.signIn().then(() => { UI.loginOpen = false; render(true); }).catch(e => { L.msg = authErr(e); L.ok = false; render(true); }); return; }
   if (a === "lgmode") { UI.lg = Object.assign(UI.lg || {}, { mode: b.dataset.v, msg: "" }); return render(true); }
   if (a === "lgreset") { const L = UI.lg = UI.lg || {}; const em = (($("#lg-email") || {}).value || "").trim(); L.email = em; if (!em) { L.msg = "Digite seu e-mail acima e toque de novo em Esqueci a senha."; L.ok = false; return render(true); } window.klAuth.reset(em).then(() => { L.msg = "Mandamos um link para trocar a senha no seu e-mail."; L.ok = true; render(true); }).catch(e => { L.msg = authErr(e); L.ok = false; render(true); }); return; }
@@ -2341,6 +2368,9 @@ document.addEventListener("click", e => {
   if (a === "addel") { savePhoto(b.dataset.key, null).then(() => { toast("Foto removida."); render(true); }).catch(() => toast("Não consegui remover (sem permissão ou sem internet).")); return; }
   if (a === "copyuid") { try { navigator.clipboard.writeText(ACC.user.uid); toast("ID copiado!"); } catch (e) { } return; }
   if (a === "profapply") { const mi = myMi(), P0 = getProf(); if (mi < 0) return; const patch = { t: "editme", mi, crest: mgrOf(PROF_MI).crest, kit: mgrOf(PROF_MI).kit }; if (P0.kit2) patch.kit2 = P0.kit2; if (S.phase === "lobby" && P0.team) patch.team = P0.team; UI.profHold = 0; act(patch); toast("Pronto: seu time desta sala está com o visual do perfil."); return; }
+  if (a === "juntar") return juntaContas();
+  if (a === "trazer") { UI.trazer = true; UI.lg = null; UI.loginOpen = true; return render(true); }
+  if (a === "semantiga") { store("kl_semantiga", "1"); return render(true); }
   if (a === "logout") { if (window.klAuth) window.klAuth.signOut(); UI.lprof = null; return; }
   if (a === "rejoin") { const c = b.dataset.code; return joinOnline(c, ($("#j-name") && $("#j-name").value) || store("kl_name") || "Presidente", ($("#j-team") && $("#j-team").value) || store("kl_team") || "Meu Time FC"); }
   if (a === "resumelocal") { const sv = savedLocal(); if (sv) loadLocal(sv); return; }
@@ -2351,7 +2381,6 @@ document.addEventListener("click", e => {
   if (a === "guideend") return guideEnd();
   if (a === "local") return startLocal();
   if (a === "lpadd") { const lp = $("#lp"); if (lp.children.length < 12) { const i = document.createElement("input"); i.className = "lp-name"; i.type = "text"; i.maxLength = 18; i.id = "lp" + lp.children.length; i.placeholder = "Jogador " + (lp.children.length + 1); lp.appendChild(i); i.focus(); } return; }
-  if (a === "newsok") { store("kl_news", NEWS_V); return render(true); }
   if (a === "leave") return UI.guide ? guideEnd() : leave();
   if (a === "copyinvite") { const url = location.origin + location.pathname + "?sala=" + S.code; try { navigator.clipboard.writeText(url).then(() => toast("Link copiado!"), () => prompt("Copie o link:", url)); } catch (e) { prompt("Copie o link:", url); } return; }
   if (a === "rejoin") { if (NET.joinInfo) { NET.lastJoin = Date.now(); sendIntent({ t: "join", name: NET.joinInfo.name, team: NET.joinInfo.team }); toast("Pedido reenviado."); render(); } return; }

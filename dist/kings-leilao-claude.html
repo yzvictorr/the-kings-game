@@ -384,7 +384,7 @@ input[type=color]{width:100%;height:40px;padding:2px;border-radius:10px;border:1
 .mbchip b{font-size:14px;color:var(--gold)}.mbchip span{max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mbchip.empty{border-style:dashed;opacity:.6}.mbpos{font-size:9.5px;color:var(--muted);letter-spacing:.06em}
 
-.acccard{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.acccard .btn{flex:none}.acccard .act{flex:1 1 230px}.acccard{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
 .chip.acc{display:inline-flex;align-items:center;gap:6px}.chip.acc img{width:20px;height:20px;border-radius:50%}
 .g-ico{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#fff;color:#4285f4;font-weight:900;font-size:12px;margin-right:4px}
 
@@ -1482,6 +1482,11 @@ html body .btn.shwa.shwa.shwa:hover{background:#3be07a!important}
 @media (max-width:760px){.top:has([data-a="leave"]) .chip~.chip,.top:has([data-a="exportsave"]) .chip{display:none}}
 @media (max-width:760px){.top:has([data-a="leave"]) :is([data-a="streamer"]:not(.on),[data-a="profile"],.tuto-open){display:none}.top:has([data-a="leave"]) .wrap{gap:6px}}
 @media (max-width:400px){.top:has([data-a="leave"]) [data-a="help"]{display:none}}
+#gd .hcards>div{background:none}#gd .hcards .muted{color:inherit}
+@media(max-width:400px){.top .cenbt{min-width:34px;padding:0 7px}.top:not(:has([data-a="leave"])) .btn.sm{min-width:34px!important;padding:0 6px!important}.top .wrap{gap:4px}}
+/* janela de login: link com cara de botão e modo claro */
+.modal.login a.btn{text-decoration:none;justify-content:center;text-align:center}
+html.light .modal.login{background:var(--panel);color:var(--ink);border-color:var(--edge)}html.light .modal.login>div{background:none!important;box-shadow:none!important;border-color:transparent!important}html.light .modal.login .tabs2{background:rgba(20,20,30,.07)!important}html.light .modal.login .tabs2 button.on{background:#fff}html.light .orline:before,html.light .orline:after{background:rgba(20,20,30,.2)}
 </style></head><body>
 <div id="app"></div><div id="live" class="live" role="dialog" aria-label="Partida ao vivo"></div><div id="viewer" class="viewer" role="dialog" aria-label="Lances"></div><div id="toast" class="toast" role="status"></div>
 <script>
@@ -3716,6 +3721,130 @@ function applyAction(S, act, actorMi, isHost, now) {
 
 if (false) module.exports = { penOdds, soTrack, soOdds, syncCard, poolP, staffPool, ligasOf, LIGA_NOMES, isBot, autoStars, titlesOf, hallTitle, nextSeason, setPov, freeAgents, isInj, chemistry, gameOver, resetToLobby, STAFF, startMarket, buildBracket, closeTrade, newGame, applyAction, auctionTick, marketTick, draftPicker, standings, topScorers, simMatchInstant, matchResult, newMatch, stepMatch, attachRosters, matchAction, autoTac, roundFixtures, advanceRound, isHumanFixture, setPlayers: (arr) => { PLAYERS = arr; PLAYER_BY_ID = {}; arr.forEach(p => PLAYER_BY_ID[p.id] = p); } };
 
+const NOVIDADES = [
+  {"d": "2026-12-30", "t": "Conta única e ranking da resenha", "i": ["Entre uma vez na <b>Central da Resenha</b> e chegue logado aqui.", "Cada campeonato com 2 pessoas ou mais vale ponto no <b>ranking</b> da turma.", "Escudo, uniformes e títulos vão com você. Quem já tinha conta aqui pode juntar as duas."]},
+  {"d": "2026-12-30", "t": "Como jogar do começo ao fim", "i": ["O <b>Como jogar</b> começa pela partida inteira, passo a passo, com um exemplo de carta secreta. As regras de cada modo continuam logo abaixo.", "Botão <b>Novidades</b> na página inicial."]},
+  {"d": "2026-12-25", "t": "Estúdio do clube", "i": ["Monte escudo, siglas, símbolos e uniformes do seu time.", "A aba Combinar mistura as peças dos escudos.", "Cena de tela cheia para o campeão da temporada."]},
+  {"d": "2026-12-24", "t": "Salas na nuvem e jogo mais real", "i": ["Quem criou a sala pode sair que o jogo continua. Quem sai vira bot até voltar.", "Overs, gols e pênaltis usam os números reais dos jogadores.", "O goleiro também pode fazer gol.", "Com o Coringa guardado, dá para roubar a carta que o rival acabou de usar."]}
+];
+/* textos do guia "Como jogar" (as regras de cada modo ficam em HELP, no app.js) */
+const GUIA = { k: "kings", nome: "The Kings Game", abas: () => [{ k: "kings",
+  obj: "Monte um time com jogadores da Kings League e ganhe o campeonato. São partidas de <b>40 minutos</b>, com carta secreta, pênalti do presidente e regras que mudam no meio do jogo.",
+  tp: "Como é uma partida, do começo ao fim",
+  passos: [
+    ["Monte o elenco", "No leilão, os jogadores aparecem um por vez e leva quem pagar mais. No draft, cada um escolhe na sua vez."],
+    ["Arrume o time", "Escolha a formação e o estilo. O botão Auto monta a melhor escalação para você."],
+    ["Tire a carta secreta", "Antes de cada jogo você tira uma carta às cegas. Só você sabe qual é."],
+    ["Jogue ao vivo", "A bola rola sozinha. Você usa a carta, troca o estilo e pede o pênalti do presidente na hora certa."],
+    ["Suba na tabela", "Os melhores vão para o mata-mata, e de lá sai o campeão."]],
+  ex: ["Usando a carta na hora certa", "Você tirou o <b>Gol Dobro</b> e está perdendo por 1 gol aos 30 minutos.", "A janela das cartas vai de 23' a 36', então ainda dá. Use agora, e um gol pode virar o jogo. Depois dos 36' a carta não serve mais."],
+  dicas: ["Primeira vez? Faça a <b>partida-treino</b> na página inicial. Ela para em cada regra nova e explica.", "No leilão, guarde dinheiro para um bom goleiro. Todo elenco precisa de um.", "O pênalti do presidente só vale uma vez por jogo e até os 36'. Não deixe passar."],
+  partes: HELP.map(h => [h[1], h[2], h[0]]) }] };
+
+/* ==== guia do jogo: como jogar e o que mudou (arquivo igual nos 9 jogos) ====
+   Os textos ficam em guia-texto.js (const GUIA) e novidades.json (const NOVIDADES, a mais nova primeiro).
+   A janela fica fora do #app: assim ela não fecha nem perde a rolagem quando a partida anda. */
+const gdLS = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { } } };
+const gdUlt = () => NOVIDADES[0] ? NOVIDADES[0].d + " " + NOVIDADES[0].t : "";
+// quem nunca abriu vê a marca só nas novidades das últimas três semanas
+function gdTemNova() { const n = NOVIDADES[0]; return !!n && gdLS.get("gd_nov") !== gdUlt() && Date.now() - new Date(n.d + "T12:00:00") < 21 * 864e5; }
+function gdDia(d) { const [, m, x] = d.split("-"); return +x + " de " + ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"][m - 1]; }
+function gdNovBt() { const n = gdTemNova(); return `<button type="button" class="cenbt gdn ${n ? "nova" : ""}" data-gd="novidades" aria-label="Novidades${n ? ": tem atualização" : ""}" title="O que mudou no jogo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5v5h3.5l1 5.5h3l-1-5.5L19 19V5L9.5 9.5zM20.500 9.5v5a2.5 2.5 0 0 0 0-5z"/></svg><span>Novidades</span></button>`; }
+const gdCamisa = n => `<svg class="gdc" viewBox="0 0 48 46" aria-hidden="true"><path d="M15 3L3 10l5 10 5-2.5V43h22V17.5L40 20l5-10L33 3c-3 5-15 5-18 0z"/><text x="24" y="33" text-anchor="middle">${n}</text></svg>`;
+function gdRegras(k) {
+  const L = GUIA.abas(), a = L.find(x => x.k === k) || L[0];
+  return `${L.length > 1 ? `<div class="gdk" role="group" aria-label="${GUIA.escolha || "Modos"}">${L.map(x => `<button type="button" data-gd="aba" data-k="${x.k}" aria-pressed="${x === a}">${x.n}</button>`).join("")}</div>` : ""}
+    <p class="gdo">${a.obj}</p>
+    <h3>${a.tp || "Como é a sua vez"}</h3><ol class="gdp">${a.passos.map(([t, x], i) => `<li>${gdCamisa(i + 1)}<div><b>${t}</b><p>${x}</p></div></li>`).join("")}</ol>
+    ${a.ex ? `<div class="gdx"><h3>${a.ex[0]}</h3>${a.ex.slice(1).map(l => Array.isArray(l) ? `<p class="gdf"><b>${l[0]}</b>${l[1]}</p>` : `<p>${l}</p>`).join("")}</div>` : ""}
+    ${a.dicas ? `<h3>Para começar bem</h3><ul class="gdd">${a.dicas.map(x => `<li>${x}</li>`).join("")}</ul>` : ""}
+    ${a.partes && a.partes.length ? `<h3>Regras completas</h3><div class="gdr hbody">${a.partes.map(([t, h, id]) => `<details ${id ? `data-p="${id}"` : ""}><summary>${t}</summary><div>${typeof h === "function" ? h() : h}</div></details>`).join("")}</div>` : ""}`;
+}
+function gdNovidades(nova) {
+  return `<ol class="gdn2">${NOVIDADES.map((n, i) => `<li><time datetime="${n.d}">${gdDia(n.d)}${!i && nova ? "<em>Novo</em>" : ""}</time><h3>${n.t}</h3><ul>${n.i.map(x => `<li>${x}</li>`).join("")}</ul></li>`).join("")}</ol>`;
+}
+function gdAbre(aba, k, parte) {
+  let d = document.getElementById("gd");
+  if (!d) { d = document.createElement("dialog"); d.id = "gd"; d.addEventListener("click", e => { e.stopPropagation(); if (e.target === d) return d.close(); const b = e.target.closest("[data-gd]"); if (b) gdToque(b); }); document.body.appendChild(d); }
+  const nov = aba === "novidades", nova = gdTemNova(); k = k || d.dataset.k || (GUIA.qual ? GUIA.qual() : "");
+  d.innerHTML = `<div class="gdt"><h2>${GUIA.nome}</h2><button type="button" class="gdfx" data-gd="fecha" aria-label="Fechar">✕</button><div class="gda"><button type="button" data-gd="regras" aria-pressed="${!nov}">Como jogar</button><button type="button" data-gd="novidades" aria-pressed="${nov}" class="${nova && !nov ? "nova" : ""}">Novidades</button></div></div><div class="gdb" tabindex="-1">${nov ? gdNovidades(nova) : gdRegras(k)}</div>`;
+  d.setAttribute("aria-label", (nov ? "Novidades: " : "Como jogar: ") + GUIA.nome); if (!d.open) d.showModal(); d.querySelector(".gdb").focus({ preventScroll: true });
+  if (nov) { gdLS.set("gd_nov", gdUlt()); document.querySelectorAll(".gdn.nova").forEach(b => b.classList.remove("nova")); }
+  const p = parte && d.querySelector(`details[data-p="${parte}"]`); if (p) { p.open = true; p.scrollIntoView({ block: "start" }); }
+}
+function gdToque(b) {
+  const a = b.dataset.gd, d = document.getElementById("gd"); if (a === "fecha") return d.close();
+  if (a === "aba") { d.dataset.k = b.dataset.k; gdAbre("regras", b.dataset.k); d.querySelector(`[data-gd=aba][data-k="${b.dataset.k}"]`).focus(); return; }
+  gdAbre(a);
+}
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest(".gdn"); if (b) { e.stopPropagation(); gdAbre("novidades"); } }, true);
+{ const st = document.createElement("style"); st.textContent = `
+#gd{--gb:var(--gd-bg,var(--panel,#171a22));--gi:var(--gd-ink,var(--ink,#f4f1ea));--ga:var(--gd-ac,var(--acc,#ffd23f));--gl:color-mix(in srgb,var(--gi) 18%,transparent);border:0;padding:0;margin:auto;width:min(720px,calc(100vw - 24px));max-width:none;height:min(860px,calc(100dvh - 32px));max-height:none;background:var(--gb);color:var(--gi);border-radius:14px;overflow:hidden;font:500 16px/1.5 var(--body,Archivo,system-ui,sans-serif);text-align:left}
+#gd[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}#gd::backdrop{background:rgba(8,9,14,.78)}
+#gd h2,#gd h3{margin:0;font-family:var(--display,var(--tit,inherit));font-weight:400;line-height:1.1;letter-spacing:0;color:var(--gi);text-transform:none;text-shadow:none}
+#gd p,#gd li,#gd b,#gd summary,#gd td{color:var(--gi)}#gd button{font:inherit;color:inherit;cursor:pointer}
+#gd :focus-visible{outline:3px solid var(--ga);outline-offset:2px}#gd .gdb:focus{outline:0}
+.gdt{display:grid;grid-template-columns:1fr 44px;align-items:center;gap:12px;padding:16px 20px 0;border-bottom:1px solid var(--gl)}#gd .gdt h2{font-size:26px}
+#gd .gdfx{width:44px;height:44px;border:0;border-radius:8px;background:color-mix(in srgb,var(--gi) 9%,transparent);font-size:18px}
+.gda{grid-column:1/-1;display:flex;gap:22px}#gd .gda button{position:relative;border:0;background:none;padding:8px 0 12px;font-weight:700;opacity:.7;border-bottom:4px solid transparent}#gd .gda [aria-pressed=true]{opacity:1;border-color:var(--ga)}
+#gd .gda .nova::after{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff4438;margin-left:7px;vertical-align:2px}
+.gdb{overflow:auto;overscroll-behavior:contain;padding:20px 20px 40px}.gdb>*+h3{margin-top:28px!important}#gd .gdb>h3{font-size:21px;margin-bottom:12px}
+.gdk{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}#gd .gdk button{min-height:42px;padding:6px 13px;border:2px solid var(--gl);border-radius:8px;background:none;font-weight:700;font-size:15px}#gd .gdk [aria-pressed=true]{background:var(--gi);color:var(--gb);border-color:var(--gi)}
+#gd .gdo{margin:0;font-size:19px;line-height:1.42;font-weight:600}
+.gdp{list-style:none;margin:0;padding:0;display:grid;gap:16px}.gdp>li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start}#gd .gdp b{font-size:17px;font-weight:800}#gd .gdp p{margin:2px 0 0}#gd .gdp p b{font-size:inherit}
+.gdc{width:44px;height:42px}.gdc path{fill:var(--ga);stroke:var(--gi);stroke-width:2;stroke-linejoin:round}#gd .gdc text{font:800 19px var(--body,Archivo,sans-serif);fill:#fff!important;stroke:#14161c;stroke-width:4px;paint-order:stroke}
+.gdx{margin-top:28px;padding:16px 18px;border-radius:10px;background:color-mix(in srgb,var(--ga) 13%,var(--gb));border:1px solid color-mix(in srgb,var(--ga) 42%,transparent)}#gd .gdx h3{font-size:19px;margin-bottom:8px}#gd .gdx p{margin:7px 0 0}
+#gd .gdf{display:grid;grid-template-columns:78px minmax(0,1fr);gap:10px}#gd .gdf b{font-weight:800}
+.gdd{margin:0;padding-left:20px;display:grid;gap:7px}
+.gdr{border-top:1px solid var(--gl)}.gdr details{border-bottom:1px solid var(--gl)}#gd .gdr summary{padding:13px 0;font-weight:700;cursor:pointer;list-style-position:outside;margin-left:20px}.gdr details>div{padding:0 0 16px 20px}#gd .gdr p{margin:0 0 9px;font-size:15.5px}
+.gdn2{list-style:none;margin:0;padding:0;display:grid;gap:26px}#gd .gdn2 h3{font-size:21px;margin:2px 0 8px}.gdn2 time{font-size:14px;font-weight:700;opacity:.8}.gdn2 em{font-style:normal;background:#d42a20;color:#fff;border-radius:4px;padding:2px 7px;margin-left:9px;font-size:13px}.gdn2 ul{margin:0;padding-left:20px;display:grid;gap:6px}
+button.cenbt{border:0;cursor:pointer}.gdn{position:relative}.gdn.nova::after{content:"";position:absolute;right:3px;top:3px;width:11px;height:11px;border-radius:50%;background:#ff4438;box-shadow:0 0 0 2px var(--gd-bg,#fff)}
+@media(max-width:560px){#gd{width:100vw;height:100dvh;border-radius:0}.gdt{padding:10px 16px 0}.gdb{padding:18px 16px 40px}#gd .gdo{font-size:18px}#gd .gdf{grid-template-columns:62px minmax(0,1fr)}}`; document.head.appendChild(st); }
+
+/* ==== conta da resenha no site (arquivo igual nos jogos com conta): o login é feito uma vez, na Central ====
+   O passe chega no endereço (#passe=...), vale uma vez e some na hora. GUIA.k diz qual jogo é este. */
+const CONTA = { srv: "https://reconstroi-fc-salas.victor-rodrigues38.workers.dev", central: "https://central-da-resenha.vercel.app", k: GUIA.k === "prancheta" ? "rfc_tok" : "rs_tok" };
+const ctLS = (k, v) => { try { if (v === undefined) return localStorage.getItem(k) || ""; if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return ""; } };
+const ctTok = () => ctLS(CONTA.k), ctEsc = s => String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+async function ctPede(rota, d) { const r = await fetch(CONTA.srv + "/conta/" + rota, { method: "POST", headers: { "content-type": "text/plain" }, body: JSON.stringify(d), signal: AbortSignal.timeout(6000) }); return r.json(); }
+{ const h = new URLSearchParams(location.hash.slice(1)), p = h.get("passe");
+  if (p) {
+    history.replaceState(null, "", location.pathname + location.search);
+    ctPede("troca", { p }).then(j => {
+      if (!j.ok) return; // passe vencido: segue sem conta, e o botão de entrar continua na tela
+      ctLS(CONTA.k, j.tok); ctLS("rs_eu", JSON.stringify({ n: j.name, p: j.pic }));
+      if (typeof loginDone === "function") return loginDone(j.tok, j.via, j.name, j.pic);
+      if (NET.ws && NET.ws.readyState === 1) srvSend({ t: "conta", tok: j.tok }); if (!UI.name && j.name) UI.name = j.name.slice(0, 14); render();
+    }).catch(() => { });
+  } }
+function ctEu() { try { return JSON.parse(ctLS("rs_eu")) || {}; } catch (e) { return {}; } }
+function ctFoto(e) { return /^(https:|data:image\/)/.test(e.p || "") ? `<img src="${ctEsc(e.p)}" alt="" referrerpolicy="no-referrer">` : `<i aria-hidden="true">${ctEsc((e.n || "?")[0].toUpperCase())}</i>`; }
+const ctEntra = sala => `${CONTA.central}/?entrar=${GUIA.k}${sala ? "." + sala : ""}`;
+// logado e ainda sem nome neste aparelho: começa com o nome da conta
+setTimeout(() => { try { if (GUIA.k !== "prancheta" && ctTok() && !UI.name && ctEu().n) { UI.name = ctEu().n.slice(0, 14); render(); } } catch (e) { } }, 0);
+// linha que vai junto do nome, na página inicial e no convite
+function contaLinha() {
+  const e = ctEu(), c = String(UI.invite || UI.convite || (typeof inviteCode === "function" && inviteCode()) || "").toUpperCase(), sala = /^[A-Z]{4}$/.test(c) ? c : "";
+  return ctTok() ? `<div class="rsct">${ctFoto(e)}<span><b>${ctEsc(e.n || "Conta ligada")}</b>Suas partidas contam no ranking</span><button type="button" data-ct="sai">Sair</button></div>`
+    : `<div class="rsct"><span><b>Conte no ranking</b>Um login vale para todos os jogos</span><a href="${ctEntra(sala)}">Entrar</a></div>`;
+}
+// faixa do fim da partida
+function contaPontos() {
+  const P = S && S.ctP; if (!P) return ""; const x = P.p && P.p[MYPID], ver = `<a href="${CONTA.central}/#placar" target="_blank" rel="noopener">Ver ranking</a>`;
+  if (x && x.r !== undefined) { const f = n => n + (n === 1 ? " rodada perfeita" : " rodadas perfeitas"); return `<div class="rsct rspt"><span><b>${x.novo ? "Recorde em grupo: " : ""}${f(x.r)}</b>${x.novo ? "Ficou guardado no ranking da resenha" : `O seu recorde em grupo é ${x.b}`}</span>${ver}</div>`; }
+  if (x) return `<div class="rsct rspt"><span><b>+${x} pontos</b>no ranking da resenha</span>${ver}</div>`;
+  if (!ctTok()) return `<div class="rsct rspt"><span><b>Esta não contou para você</b>Entre na conta e a próxima já vale ponto</span><a href="${ctEntra(S.code)}">Entrar</a></div>`;
+  return P.p ? `<div class="rsct rspt"><span><b>Esta não valeu ponto</b>Precisa ter vencedor, 2 pessoas e mais de 2 minutos</span>${ver}</div>` : `<div class="rsct rspt"><span><b>Somando os pontos</b>no ranking da resenha</span></div>`;
+}
+// da página inicial para a Central: leva o login junto
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest && ev.target.closest("[data-ct=sai],a.cenbt"); if (!b) return;
+  if (b.dataset.ct) { ev.stopPropagation(); ctLS(CONTA.k, null); ctLS("rs_eu", null); if (typeof contaSaiu === "function") contaSaiu(); return render(); }
+  if (!ctTok() || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.button) return;
+  ev.preventDefault(); let q = ""; try { const j = await ctPede("passe", { t: ctTok() }); if (j.ok) q = "/#passe=" + encodeURIComponent(j.p); else if (j.err === "login") ctLS(CONTA.k, null); } catch (e) { } location.href = CONTA.central + q;
+}, true);
+{ const st = document.createElement("style"); st.textContent = `.rsct{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;text-align:left;font:500 14px/1.3 var(--body,inherit);background:color-mix(in srgb,currentColor 8%,transparent)}.rsct img,.rsct i{width:38px;height:38px;border-radius:50%;object-fit:cover;flex:none;display:grid;place-items:center;font:800 17px/1 inherit;font-style:normal;background:color-mix(in srgb,currentColor 18%,transparent)}.rsct span{flex:1;min-width:0}.rsct b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis}.rsct a,.rsct button{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:2px solid currentColor;border-radius:8px;background:none;color:inherit;font:700 15px/1 inherit;text-decoration:none;cursor:pointer}.rsct button{border-color:transparent;text-decoration:underline;padding:0 6px}.rsct :focus-visible{outline:3px solid currentColor;outline-offset:2px}.rspt b{font-size:18px}`; document.head.appendChild(st); }
+
 /* logo completo do jogo (escudo + nome), usado na capa */
 const KLOGO = `<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="ikina" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2bd"/><stop offset=".46" stop-color="#f3c44a"/><stop offset=".5" stop-color="#c98a17"/><stop offset="1" stop-color="#ffd970"/></linearGradient><linearGradient id="ikinb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2d2718"/><stop offset="1" stop-color="#0f0d09"/></linearGradient></defs><rect x="4" y="4" width="112" height="112" rx="26" fill="url(#ikinb)"/><g transform="translate(60 63) scale(.47)"><path d="M-78 44L-92-34L-50 2L-34-52L0-6L34-52L50 2L92-34L78 44Z" fill="#0b0a08" stroke="#0b0a08" stroke-width="16" stroke-linejoin="round"/><g fill="#0b0a08"><circle cx="-92" cy="-38" r="15"/><circle cx="92" cy="-38" r="15"/><circle cx="-34" cy="-57" r="15"/><circle cx="34" cy="-57" r="15"/></g><path d="M-78 44L-92-34L-50 2L-34-52L0-6L34-52L50 2L92-34L78 44Z" fill="url(#ikina)"/><path d="M-78 44L-92-34L-66 16ZM-50 2L-34-52L-24 20ZM0-6L34-52L24 20ZM50 2L92-34L66 16Z" fill="#8a5a0c" opacity=".45"/><g fill="#ffe28a"><circle cx="-92" cy="-38" r="8"/><circle cx="92" cy="-38" r="8"/><circle cx="-34" cy="-57" r="8"/><circle cx="34" cy="-57" r="8"/></g><path d="M-80 34H80L77 58H-77Z" fill="url(#ikina)" stroke="#0b0a08" stroke-width="5" stroke-linejoin="round"/><path d="M0 37L10 46L0 55L-10 46Z" fill="#c4202b" stroke="#0b0a08" stroke-width="3"/><g fill="#0b0a08"><circle cx="-34" cy="46" r="4.5"/><circle cx="34" cy="46" r="4.5"/><circle cx="-58" cy="46" r="4.5"/><circle cx="58" cy="46" r="4.5"/></g></g><rect x="4" y="4" width="112" height="112" rx="26" fill="none" stroke="#e3ad36" stroke-width="6"/></svg>`;
 const MARCA = `<svg class="marca" role="img" aria-label="The Kings Game" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300"><defs><linearGradient id="mkina" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2bd"/><stop offset=".46" stop-color="#f3c44a"/><stop offset=".5" stop-color="#c98a17"/><stop offset="1" stop-color="#ffd970"/></linearGradient><linearGradient id="mkinb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2d2718"/><stop offset="1" stop-color="#0f0d09"/></linearGradient></defs><g transform="translate(300 84) scale(.88)"><g transform="rotate(-33 0 150)"><rect x="-41" y="-62" width="82" height="122" rx="8" fill="url(#mkinb)" stroke="#0b0a08" stroke-width="11"/><rect x="-41" y="-62" width="82" height="122" rx="8" fill="url(#mkinb)" stroke="#e3ad36" stroke-width="4"/><rect x="-33" y="-54" width="66" height="106" rx="4" fill="none" stroke="#e3ad36" stroke-width="1.5" opacity=".7"/><path d="M0-42L9-33L0-24L-9-33Z" fill="#e3ad36"/></g><g transform="rotate(33 0 150)"><rect x="-41" y="-62" width="82" height="122" rx="8" fill="url(#mkinb)" stroke="#0b0a08" stroke-width="11"/><rect x="-41" y="-62" width="82" height="122" rx="8" fill="url(#mkinb)" stroke="#e3ad36" stroke-width="4"/><rect x="-33" y="-54" width="66" height="106" rx="4" fill="none" stroke="#e3ad36" stroke-width="1.5" opacity=".7"/><path d="M0-42L9-33L0-24L-9-33Z" fill="#e3ad36"/></g><g transform="rotate(-17 0 150)"><rect x="-41" y="-62" width="82" height="122" rx="8" fill="url(#mkinb)" stroke="#0b0a08" stroke-width="11"/><rect x="-41" y="-62" width="82" height="122" rx="8" fill="url(#mkinb)" stroke="#e3ad36" stroke-width="4"/><rect x="-33" y="-54" width="66" height="106" rx="4" fill="none" stroke="#e3ad36" stroke-width="1.5" opacity=".7"/><path d="M0-42L9-33L0-24L-9-33Z" fill="#e3ad36"/></g><g transform="rotate(17 0 150)"><rect x="-41" y="-62" width="82" height="122" rx="8" fill="url(#mkinb)" stroke="#0b0a08" stroke-width="11"/><rect x="-41" y="-62" width="82" height="122" rx="8" fill="url(#mkinb)" stroke="#e3ad36" stroke-width="4"/><rect x="-33" y="-54" width="66" height="106" rx="4" fill="none" stroke="#e3ad36" stroke-width="1.5" opacity=".7"/><path d="M0-42L9-33L0-24L-9-33Z" fill="#e3ad36"/></g><g transform="translate(0 -4) scale(1.02)"><path d="M-78 44L-92-34L-50 2L-34-52L0-6L34-52L50 2L92-34L78 44Z" fill="#0b0a08" stroke="#0b0a08" stroke-width="16" stroke-linejoin="round"/><g fill="#0b0a08"><circle cx="-92" cy="-38" r="15"/><circle cx="92" cy="-38" r="15"/><circle cx="-34" cy="-57" r="15"/><circle cx="34" cy="-57" r="15"/></g><path d="M-78 44L-92-34L-50 2L-34-52L0-6L34-52L50 2L92-34L78 44Z" fill="url(#mkina)"/><path d="M-78 44L-92-34L-66 16ZM-50 2L-34-52L-24 20ZM0-6L34-52L24 20ZM50 2L92-34L66 16Z" fill="#8a5a0c" opacity=".45"/><g fill="#ffe28a"><circle cx="-92" cy="-38" r="8"/><circle cx="92" cy="-38" r="8"/><circle cx="-34" cy="-57" r="8"/><circle cx="34" cy="-57" r="8"/></g><path d="M-80 34H80L77 58H-77Z" fill="url(#mkina)" stroke="#0b0a08" stroke-width="5" stroke-linejoin="round"/><path d="M0 37L10 46L0 55L-10 46Z" fill="#c4202b" stroke="#0b0a08" stroke-width="3"/><g fill="#0b0a08"><circle cx="-34" cy="46" r="4.5"/><circle cx="34" cy="46" r="4.5"/><circle cx="-58" cy="46" r="4.5"/><circle cx="58" cy="46" r="4.5"/></g></g></g><path d="M273.7 166.0H269.5Q268.6 166.0 268.6 165.1V152.3H264.8Q263.8 152.3 263.8 151.4V148.2Q263.8 147.3 264.8 147.3H278.5Q279.4 147.3 279.4 148.2V151.4Q279.4 152.3 278.5 152.3H274.7V165.1Q274.7 166.0 273.7 166.0ZM296.9 166.0H292.9Q292 166.0 292 165.1V148.2Q292 147.3 292.9 147.3H296.9Q297.9 147.3 297.9 148.2V153.9H302.2V148.2Q302.2 147.3 303.1 147.3H307.2Q308.1 147.3 308.1 148.2V165.1Q308.1 166.0 307.2 166.0H303.1Q302.2 166.0 302.2 165.1V159.3H297.9V165.1Q297.9 166.0 296.9 166.0ZM334.7 166.0H322.6Q321.7 166.0 321.7 165.1V148.2Q321.7 147.3 322.6 147.3H334.7Q335.6 147.3 335.6 148.2V151.3Q335.6 152.2 334.7 152.2H327.5V154.2H332.6Q333.5 154.2 333.5 155.1V157.9Q333.5 158.8 332.6 158.8H327.5V161.1H334.7Q335.6 161.1 335.6 162V165.1Q335.6 166.0 334.7 166.0Z" fill="none" stroke="#0b0a08" stroke-width="12" stroke-linejoin="round"/><path d="M273.7 166.0H269.5Q268.6 166.0 268.6 165.1V152.3H264.8Q263.8 152.3 263.8 151.4V148.2Q263.8 147.3 264.8 147.3H278.5Q279.4 147.3 279.4 148.2V151.4Q279.4 152.3 278.5 152.3H274.7V165.1Q274.7 166.0 273.7 166.0ZM296.9 166.0H292.9Q292 166.0 292 165.1V148.2Q292 147.3 292.9 147.3H296.9Q297.9 147.3 297.9 148.2V153.9H302.2V148.2Q302.2 147.3 303.1 147.3H307.2Q308.1 147.3 308.1 148.2V165.1Q308.1 166.0 307.2 166.0H303.1Q302.2 166.0 302.2 165.1V159.3H297.9V165.1Q297.9 166.0 296.9 166.0ZM334.7 166.0H322.6Q321.7 166.0 321.7 165.1V148.2Q321.7 147.3 322.6 147.3H334.7Q335.6 147.3 335.6 148.2V151.3Q335.6 152.2 334.7 152.2H327.5V154.2H332.6Q333.5 154.2 333.5 155.1V157.9Q333.5 158.8 332.6 158.8H327.5V161.1H334.7Q335.6 161.1 335.6 162V165.1Q335.6 166.0 334.7 166.0Z" fill="#fff6da"/><path d="M172.4 240.0H159.4Q156.4 240.0 156.4 237V182.5Q156.4 179.5 159.4 179.5H172.4Q175.5 179.5 175.5 182.5V201.9H178.8L187.5 182.3Q188.6 179.5 191.7 179.5H204.6Q207.6 179.5 206.5 182.3L197.9 201.9Q202.6 202.1 205.4 205.2Q208.2 208.2 208.2 213.3V237Q208.2 240.0 205.2 240.0H192.3Q189.2 240.0 189.2 237V220.6Q189.2 217.7 186.5 217.7H175.5V237Q175.5 240.0 172.4 240.0ZM222.7 240.0Q219.7 240.0 219.7 237V227Q219.7 224 222.7 224H231.1V195.7H222.7Q219.7 195.7 219.7 192.7V182.5Q219.7 179.5 222.7 179.5H258.5Q261.5 179.5 261.5 182.5V192.7Q261.5 195.7 258.5 195.7H250.4V224H258.5Q261.5 224 261.5 227V237Q261.5 240.0 258.5 240.0ZM289.5 240.0H276.9Q273.9 240.0 273.9 237V182.5Q273.9 179.5 276.9 179.5H285.6Q288.7 179.5 290.6 181.8L306.9 200.4V182.5Q306.9 179.5 309.9 179.5H322.5Q325.5 179.5 325.5 182.5V237Q325.5 240.0 322.5 240.0H309.9Q306.9 240.0 306.9 237V226.6L292.5 209.3V237Q292.5 240.0 289.5 240.0ZM385.3 240.0H358.9Q348.3 240.0 343.2 235.8Q338.2 231.6 338.2 222.9V196.7Q338.2 187.9 343.2 183.7Q348.3 179.5 358.9 179.5H379.9Q382.9 179.5 382.9 182.5V192.7Q382.9 195.7 379.9 195.7H362.4Q357.3 195.7 357.3 199.9V220Q357.3 224.1 361.1 224.1H369.3V211Q369.3 208 372.3 208H385.3Q388.4 208 388.4 211V237Q388.4 240.0 385.3 240.0ZM428.7 240.0H402.1Q399.1 240.0 399.1 237V227.1Q399.1 224.1 402.1 224.1H424.7Q425.8 224.1 426.3 223.4Q426.9 222.7 426.9 221.7Q426.9 220.3 426.3 219.6Q425.8 218.9 424.7 218.8L412.1 217.1Q406.2 216.1 402.7 213.2Q399.1 210.2 399.1 203.1V194.3Q399.1 187.1 403.7 183.3Q408.3 179.5 416.5 179.5H440Q443 179.5 443 182.5V192.5Q443 195.6 440 195.6H420.4Q418.2 195.6 418.2 198.1Q418.2 200.5 420.4 200.8L432.9 202.5Q436.9 203 439.8 204.5Q442.8 206 444.4 208.8Q446 211.7 446 216.4V225.2Q446 232.4 441.4 236.2Q436.8 240.0 428.7 240.0Z" transform="translate(0 9)" fill="#6b430a" stroke="#6b430a" stroke-width="12" stroke-linejoin="round"/><path d="M172.4 240.0H159.4Q156.4 240.0 156.4 237V182.5Q156.4 179.5 159.4 179.5H172.4Q175.5 179.5 175.5 182.5V201.9H178.8L187.5 182.3Q188.6 179.5 191.7 179.5H204.6Q207.6 179.5 206.5 182.3L197.9 201.9Q202.6 202.1 205.4 205.2Q208.2 208.2 208.2 213.3V237Q208.2 240.0 205.2 240.0H192.3Q189.2 240.0 189.2 237V220.6Q189.2 217.7 186.5 217.7H175.5V237Q175.5 240.0 172.4 240.0ZM222.7 240.0Q219.7 240.0 219.7 237V227Q219.7 224 222.7 224H231.1V195.7H222.7Q219.7 195.7 219.7 192.7V182.5Q219.7 179.5 222.7 179.5H258.5Q261.5 179.5 261.5 182.5V192.7Q261.5 195.7 258.5 195.7H250.4V224H258.5Q261.5 224 261.5 227V237Q261.5 240.0 258.5 240.0ZM289.5 240.0H276.9Q273.9 240.0 273.9 237V182.5Q273.9 179.5 276.9 179.5H285.6Q288.7 179.5 290.6 181.8L306.9 200.4V182.5Q306.9 179.5 309.9 179.5H322.5Q325.5 179.5 325.5 182.5V237Q325.5 240.0 322.5 240.0H309.9Q306.9 240.0 306.9 237V226.6L292.5 209.3V237Q292.5 240.0 289.5 240.0ZM385.3 240.0H358.9Q348.3 240.0 343.2 235.8Q338.2 231.6 338.2 222.9V196.7Q338.2 187.9 343.2 183.7Q348.3 179.5 358.9 179.5H379.9Q382.9 179.5 382.9 182.5V192.7Q382.9 195.7 379.9 195.7H362.4Q357.3 195.7 357.3 199.9V220Q357.3 224.1 361.1 224.1H369.3V211Q369.3 208 372.3 208H385.3Q388.4 208 388.4 211V237Q388.4 240.0 385.3 240.0ZM428.7 240.0H402.1Q399.1 240.0 399.1 237V227.1Q399.1 224.1 402.1 224.1H424.7Q425.8 224.1 426.3 223.4Q426.9 222.7 426.9 221.7Q426.9 220.3 426.3 219.6Q425.8 218.9 424.7 218.8L412.1 217.1Q406.2 216.1 402.7 213.2Q399.1 210.2 399.1 203.1V194.3Q399.1 187.1 403.7 183.3Q408.3 179.5 416.5 179.5H440Q443 179.5 443 182.5V192.5Q443 195.6 440 195.6H420.4Q418.2 195.6 418.2 198.1Q418.2 200.5 420.4 200.8L432.9 202.5Q436.9 203 439.8 204.5Q442.8 206 444.4 208.8Q446 211.7 446 216.4V225.2Q446 232.4 441.4 236.2Q436.8 240.0 428.7 240.0Z" transform="translate(0 7)" fill="#6b430a" stroke="#6b430a" stroke-width="12" stroke-linejoin="round"/><path d="M172.4 240.0H159.4Q156.4 240.0 156.4 237V182.5Q156.4 179.5 159.4 179.5H172.4Q175.5 179.5 175.5 182.5V201.9H178.8L187.5 182.3Q188.6 179.5 191.7 179.5H204.6Q207.6 179.5 206.5 182.3L197.9 201.9Q202.6 202.1 205.4 205.2Q208.2 208.2 208.2 213.3V237Q208.2 240.0 205.2 240.0H192.3Q189.2 240.0 189.2 237V220.6Q189.2 217.7 186.5 217.7H175.5V237Q175.5 240.0 172.4 240.0ZM222.7 240.0Q219.7 240.0 219.7 237V227Q219.7 224 222.7 224H231.1V195.7H222.7Q219.7 195.7 219.7 192.7V182.5Q219.7 179.5 222.7 179.5H258.5Q261.5 179.5 261.5 182.5V192.7Q261.5 195.7 258.5 195.7H250.4V224H258.5Q261.5 224 261.5 227V237Q261.5 240.0 258.5 240.0ZM289.5 240.0H276.9Q273.9 240.0 273.9 237V182.5Q273.9 179.5 276.9 179.5H285.6Q288.7 179.5 290.6 181.8L306.9 200.4V182.5Q306.9 179.5 309.9 179.5H322.5Q325.5 179.5 325.5 182.5V237Q325.5 240.0 322.5 240.0H309.9Q306.9 240.0 306.9 237V226.6L292.5 209.3V237Q292.5 240.0 289.5 240.0ZM385.3 240.0H358.9Q348.3 240.0 343.2 235.8Q338.2 231.6 338.2 222.9V196.7Q338.2 187.9 343.2 183.7Q348.3 179.5 358.9 179.5H379.9Q382.9 179.5 382.9 182.5V192.7Q382.9 195.7 379.9 195.7H362.4Q357.3 195.7 357.3 199.9V220Q357.3 224.1 361.1 224.1H369.3V211Q369.3 208 372.3 208H385.3Q388.4 208 388.4 211V237Q388.4 240.0 385.3 240.0ZM428.7 240.0H402.1Q399.1 240.0 399.1 237V227.1Q399.1 224.1 402.1 224.1H424.7Q425.8 224.1 426.3 223.4Q426.9 222.7 426.9 221.7Q426.9 220.3 426.3 219.6Q425.8 218.9 424.7 218.8L412.1 217.1Q406.2 216.1 402.7 213.2Q399.1 210.2 399.1 203.1V194.3Q399.1 187.1 403.7 183.3Q408.3 179.5 416.5 179.5H440Q443 179.5 443 182.5V192.5Q443 195.6 440 195.6H420.4Q418.2 195.6 418.2 198.1Q418.2 200.5 420.4 200.8L432.9 202.5Q436.9 203 439.8 204.5Q442.8 206 444.4 208.8Q446 211.7 446 216.4V225.2Q446 232.4 441.4 236.2Q436.8 240.0 428.7 240.0Z" transform="translate(0 5)" fill="#6b430a" stroke="#6b430a" stroke-width="12" stroke-linejoin="round"/><path d="M172.4 240.0H159.4Q156.4 240.0 156.4 237V182.5Q156.4 179.5 159.4 179.5H172.4Q175.5 179.5 175.5 182.5V201.9H178.8L187.5 182.3Q188.6 179.5 191.7 179.5H204.6Q207.6 179.5 206.5 182.3L197.9 201.9Q202.6 202.1 205.4 205.2Q208.2 208.2 208.2 213.3V237Q208.2 240.0 205.2 240.0H192.3Q189.2 240.0 189.2 237V220.6Q189.2 217.7 186.5 217.7H175.5V237Q175.5 240.0 172.4 240.0ZM222.7 240.0Q219.7 240.0 219.7 237V227Q219.7 224 222.7 224H231.1V195.7H222.7Q219.7 195.7 219.7 192.7V182.5Q219.7 179.5 222.7 179.5H258.5Q261.5 179.5 261.5 182.5V192.7Q261.5 195.7 258.5 195.7H250.4V224H258.5Q261.5 224 261.5 227V237Q261.5 240.0 258.5 240.0ZM289.5 240.0H276.9Q273.9 240.0 273.9 237V182.5Q273.9 179.5 276.9 179.5H285.6Q288.7 179.5 290.6 181.8L306.9 200.4V182.5Q306.9 179.5 309.9 179.5H322.5Q325.5 179.5 325.5 182.5V237Q325.5 240.0 322.5 240.0H309.9Q306.9 240.0 306.9 237V226.6L292.5 209.3V237Q292.5 240.0 289.5 240.0ZM385.3 240.0H358.9Q348.3 240.0 343.2 235.8Q338.2 231.6 338.2 222.9V196.7Q338.2 187.9 343.2 183.7Q348.3 179.5 358.9 179.5H379.9Q382.9 179.5 382.9 182.5V192.7Q382.9 195.7 379.9 195.7H362.4Q357.3 195.7 357.3 199.9V220Q357.3 224.1 361.1 224.1H369.3V211Q369.3 208 372.3 208H385.3Q388.4 208 388.4 211V237Q388.4 240.0 385.3 240.0ZM428.7 240.0H402.1Q399.1 240.0 399.1 237V227.1Q399.1 224.1 402.1 224.1H424.7Q425.8 224.1 426.3 223.4Q426.9 222.7 426.9 221.7Q426.9 220.3 426.3 219.6Q425.8 218.9 424.7 218.8L412.1 217.1Q406.2 216.1 402.7 213.2Q399.1 210.2 399.1 203.1V194.3Q399.1 187.1 403.7 183.3Q408.3 179.5 416.5 179.5H440Q443 179.5 443 182.5V192.5Q443 195.6 440 195.6H420.4Q418.2 195.6 418.2 198.1Q418.2 200.5 420.4 200.8L432.9 202.5Q436.9 203 439.8 204.5Q442.8 206 444.4 208.8Q446 211.7 446 216.4V225.2Q446 232.4 441.4 236.2Q436.8 240.0 428.7 240.0Z" transform="translate(0 3)" fill="#6b430a" stroke="#6b430a" stroke-width="12" stroke-linejoin="round"/><path d="M172.4 240.0H159.4Q156.4 240.0 156.4 237V182.5Q156.4 179.5 159.4 179.5H172.4Q175.5 179.5 175.5 182.5V201.9H178.8L187.5 182.3Q188.6 179.5 191.7 179.5H204.6Q207.6 179.5 206.5 182.3L197.9 201.9Q202.6 202.1 205.4 205.2Q208.2 208.2 208.2 213.3V237Q208.2 240.0 205.2 240.0H192.3Q189.2 240.0 189.2 237V220.6Q189.2 217.7 186.5 217.7H175.5V237Q175.5 240.0 172.4 240.0ZM222.7 240.0Q219.7 240.0 219.7 237V227Q219.7 224 222.7 224H231.1V195.7H222.7Q219.7 195.7 219.7 192.7V182.5Q219.7 179.5 222.7 179.5H258.5Q261.5 179.5 261.5 182.5V192.7Q261.5 195.7 258.5 195.7H250.4V224H258.5Q261.5 224 261.5 227V237Q261.5 240.0 258.5 240.0ZM289.5 240.0H276.9Q273.9 240.0 273.9 237V182.5Q273.9 179.5 276.9 179.5H285.6Q288.7 179.5 290.6 181.8L306.9 200.4V182.5Q306.9 179.5 309.9 179.5H322.5Q325.5 179.5 325.5 182.5V237Q325.5 240.0 322.5 240.0H309.9Q306.9 240.0 306.9 237V226.6L292.5 209.3V237Q292.5 240.0 289.5 240.0ZM385.3 240.0H358.9Q348.3 240.0 343.2 235.8Q338.2 231.6 338.2 222.9V196.7Q338.2 187.9 343.2 183.7Q348.3 179.5 358.9 179.5H379.9Q382.9 179.5 382.9 182.5V192.7Q382.9 195.7 379.9 195.7H362.4Q357.3 195.7 357.3 199.9V220Q357.3 224.1 361.1 224.1H369.3V211Q369.3 208 372.3 208H385.3Q388.4 208 388.4 211V237Q388.4 240.0 385.3 240.0ZM428.7 240.0H402.1Q399.1 240.0 399.1 237V227.1Q399.1 224.1 402.1 224.1H424.7Q425.8 224.1 426.3 223.4Q426.9 222.7 426.9 221.7Q426.9 220.3 426.3 219.6Q425.8 218.9 424.7 218.8L412.1 217.1Q406.2 216.1 402.7 213.2Q399.1 210.2 399.1 203.1V194.3Q399.1 187.1 403.7 183.3Q408.3 179.5 416.5 179.5H440Q443 179.5 443 182.5V192.5Q443 195.6 440 195.6H420.4Q418.2 195.6 418.2 198.1Q418.2 200.5 420.4 200.8L432.9 202.5Q436.9 203 439.8 204.5Q442.8 206 444.4 208.8Q446 211.7 446 216.4V225.2Q446 232.4 441.4 236.2Q436.8 240.0 428.7 240.0Z" transform="translate(0 1)" fill="#6b430a" stroke="#6b430a" stroke-width="12" stroke-linejoin="round"/><path d="M172.4 240.0H159.4Q156.4 240.0 156.4 237V182.5Q156.4 179.5 159.4 179.5H172.4Q175.5 179.5 175.5 182.5V201.9H178.8L187.5 182.3Q188.6 179.5 191.7 179.5H204.6Q207.6 179.5 206.5 182.3L197.9 201.9Q202.6 202.1 205.4 205.2Q208.2 208.2 208.2 213.3V237Q208.2 240.0 205.2 240.0H192.3Q189.2 240.0 189.2 237V220.6Q189.2 217.7 186.5 217.7H175.5V237Q175.5 240.0 172.4 240.0ZM222.7 240.0Q219.7 240.0 219.7 237V227Q219.7 224 222.7 224H231.1V195.7H222.7Q219.7 195.7 219.7 192.7V182.5Q219.7 179.5 222.7 179.5H258.5Q261.5 179.5 261.5 182.5V192.7Q261.5 195.7 258.5 195.7H250.4V224H258.5Q261.5 224 261.5 227V237Q261.5 240.0 258.5 240.0ZM289.5 240.0H276.9Q273.9 240.0 273.9 237V182.5Q273.9 179.5 276.9 179.5H285.6Q288.7 179.5 290.6 181.8L306.9 200.4V182.5Q306.9 179.5 309.9 179.5H322.5Q325.5 179.5 325.5 182.5V237Q325.5 240.0 322.5 240.0H309.9Q306.9 240.0 306.9 237V226.6L292.5 209.3V237Q292.5 240.0 289.5 240.0ZM385.3 240.0H358.9Q348.3 240.0 343.2 235.8Q338.2 231.6 338.2 222.9V196.7Q338.2 187.9 343.2 183.7Q348.3 179.5 358.9 179.5H379.9Q382.9 179.5 382.9 182.5V192.7Q382.9 195.7 379.9 195.7H362.4Q357.3 195.7 357.3 199.9V220Q357.3 224.1 361.1 224.1H369.3V211Q369.3 208 372.3 208H385.3Q388.4 208 388.4 211V237Q388.4 240.0 385.3 240.0ZM428.7 240.0H402.1Q399.1 240.0 399.1 237V227.1Q399.1 224.1 402.1 224.1H424.7Q425.8 224.1 426.3 223.4Q426.9 222.7 426.9 221.7Q426.9 220.3 426.3 219.6Q425.8 218.9 424.7 218.8L412.1 217.1Q406.2 216.1 402.7 213.2Q399.1 210.2 399.1 203.1V194.3Q399.1 187.1 403.7 183.3Q408.3 179.5 416.5 179.5H440Q443 179.5 443 182.5V192.5Q443 195.6 440 195.6H420.4Q418.2 195.6 418.2 198.1Q418.2 200.5 420.4 200.8L432.9 202.5Q436.9 203 439.8 204.5Q442.8 206 444.4 208.8Q446 211.7 446 216.4V225.2Q446 232.4 441.4 236.2Q436.8 240.0 428.7 240.0Z" fill="#0b0a08" stroke="#0b0a08" stroke-width="13" stroke-linejoin="round"/><path d="M172.4 240.0H159.4Q156.4 240.0 156.4 237V182.5Q156.4 179.5 159.4 179.5H172.4Q175.5 179.5 175.5 182.5V201.9H178.8L187.5 182.3Q188.6 179.5 191.7 179.5H204.6Q207.6 179.5 206.5 182.3L197.9 201.9Q202.6 202.1 205.4 205.2Q208.2 208.2 208.2 213.3V237Q208.2 240.0 205.2 240.0H192.3Q189.2 240.0 189.2 237V220.6Q189.2 217.7 186.5 217.7H175.5V237Q175.5 240.0 172.4 240.0ZM222.7 240.0Q219.7 240.0 219.7 237V227Q219.7 224 222.7 224H231.1V195.7H222.7Q219.7 195.7 219.7 192.7V182.5Q219.7 179.5 222.7 179.5H258.5Q261.5 179.5 261.5 182.5V192.7Q261.5 195.7 258.5 195.7H250.4V224H258.5Q261.5 224 261.5 227V237Q261.5 240.0 258.5 240.0ZM289.5 240.0H276.9Q273.9 240.0 273.9 237V182.5Q273.9 179.5 276.9 179.5H285.6Q288.7 179.5 290.6 181.8L306.9 200.4V182.5Q306.9 179.5 309.9 179.5H322.5Q325.5 179.5 325.5 182.5V237Q325.5 240.0 322.5 240.0H309.9Q306.9 240.0 306.9 237V226.6L292.5 209.3V237Q292.5 240.0 289.5 240.0ZM385.3 240.0H358.9Q348.3 240.0 343.2 235.8Q338.2 231.6 338.2 222.9V196.7Q338.2 187.9 343.2 183.7Q348.3 179.5 358.9 179.5H379.9Q382.9 179.5 382.9 182.5V192.7Q382.9 195.7 379.9 195.7H362.4Q357.3 195.7 357.3 199.9V220Q357.3 224.1 361.1 224.1H369.3V211Q369.3 208 372.3 208H385.3Q388.4 208 388.4 211V237Q388.4 240.0 385.3 240.0ZM428.7 240.0H402.1Q399.1 240.0 399.1 237V227.1Q399.1 224.1 402.1 224.1H424.7Q425.8 224.1 426.3 223.4Q426.9 222.7 426.9 221.7Q426.9 220.3 426.3 219.6Q425.8 218.9 424.7 218.8L412.1 217.1Q406.2 216.1 402.7 213.2Q399.1 210.2 399.1 203.1V194.3Q399.1 187.1 403.7 183.3Q408.3 179.5 416.5 179.5H440Q443 179.5 443 182.5V192.5Q443 195.6 440 195.6H420.4Q418.2 195.6 418.2 198.1Q418.2 200.5 420.4 200.8L432.9 202.5Q436.9 203 439.8 204.5Q442.8 206 444.4 208.8Q446 211.7 446 216.4V225.2Q446 232.4 441.4 236.2Q436.8 240.0 428.7 240.0Z" fill="url(#mkina)"/><g transform="translate(300 279)"><path d="M-84-17H84L74 0L84 17H-84L-74 0Z" fill="#c4202b" stroke="#0b0a08" stroke-width="6" stroke-linejoin="round"/><path d="M-33.7 8.0H-40.7Q-43.4 8.0 -44.8 6.9Q-46.1 5.8 -46.1 3.5V-3.4Q-46.1 -5.6 -44.8 -6.7Q-43.4 -7.8 -40.7 -7.8H-35.2Q-34.4 -7.8 -34.4 -7V-4.4Q-34.4 -3.6 -35.2 -3.6H-39.7Q-41.1 -3.6 -41.1 -2.5V2.8Q-41.1 3.8 -40.1 3.8H-37.9V0.4Q-37.9 -0.4 -37.1 -0.4H-33.7Q-32.9 -0.4 -32.9 0.4V7.2Q-32.9 8.0 -33.7 8.0ZM-15.8 7.2Q-15.8 8.0 -16.6 8.0H-19.8Q-20.6 8.0 -20.6 7.2V1.4Q-20.6 0.7 -20.4 -0.1Q-20.2 -1 -19.7 -2.1L-17.8 -7.1Q-17.6 -7.8 -16.7 -7.8H-10.8Q-9.9 -7.8 -9.7 -7.1L-7.8 -2.1Q-7.3 -1 -7.1 -0.1Q-6.9 0.7 -6.9 1.4V7.2Q-6.9 8.0 -7.7 8.0H-11Q-11.9 8.0 -11.9 7.2V4.1H-15.8ZM-14.5 -3.2 -15.5 0.1H-12.1L-13.1 -3.2Q-13.3 -3.6 -13.5 -3.6H-14.1Q-14.4 -3.6 -14.5 -3.2ZM9.9 8.0H6.6Q5.8 8.0 5.8 7.2V-7Q5.8 -7.8 6.6 -7.8H10.1Q10.8 -7.8 11.1 -7.2L13.1 -3.6Q13.2 -3.4 13.3 -3.3Q13.4 -3.2 13.5 -3.2H13.7Q13.9 -3.2 13.9 -3.3Q14 -3.4 14.1 -3.6L16.1 -7.2Q16.4 -7.8 17.1 -7.8H20.7Q21.4 -7.8 21.4 -7V7.2Q21.4 8.0 20.7 8.0H17.3Q16.5 8.0 16.5 7.2V-0.5L15.2 1.9Q14.8 2.6 14 2.6H13.1Q12.3 2.6 12 1.9L10.7 -0.5V7.2Q10.7 8.0 9.9 8.0ZM45.5 8.0H35.3Q34.5 8.0 34.5 7.2V-7Q34.5 -7.8 35.3 -7.8H45.5Q46.3 -7.8 46.3 -7V-4.5Q46.3 -3.7 45.5 -3.7H39.4V-2H43.7Q44.5 -2 44.5 -1.2V1.2Q44.5 2 43.7 2H39.4V3.8H45.5Q46.3 3.8 46.3 4.6V7.2Q46.3 8.0 45.5 8.0Z" fill="#fff6da"/></g></svg>`;
@@ -3783,32 +3912,71 @@ const CROWN = `<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#f5c542" 
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
 let MYPID = store("kl_pid"); if (!MYPID) { MYPID = "u" + Math.random().toString(36).slice(2, 10); store("kl_pid", MYPID); }
 const ANON_PID = MYPID; // identidade deste aparelho sem login
-// ---- conta (login com Google, opcional) ----
-const ACC = { user: null, prof: null, saveT: null, last: "" };
+// ---- conta: a da resenha (Central) e a antiga do Kings (Google ou e-mail, no Firebase) ----
+// O perfil fica guardado em cada conta que estiver ligada. Quem junta a antiga com a da resenha passa a ter tudo só com o login da Central.
+// fd e rd: perfil que veio de cada uma. fok e rok: só salva numa conta depois de ter lido, para nunca gravar por cima do que não carregou.
+const ACC = { user: null, prof: null, saveT: null, last: "", lastR: "", fd: null, fok: false, rd: null, rok: false };
+const temConta = () => !!(ACC.user || ACC.rok), juntas = () => !!(ACC.user && ACC.rok && ACC.rd && ACC.rd.fb === ACC.user.uid);
+const quemSou = () => ACC.user ? "g" + ACC.user.uid : (ctTok() && store("kl_rpid")) || ANON_PID; // com login, você é o mesmo presidente em qualquer aparelho
 function accountInit() {
+  if (!S) MYPID = quemSou(); if (window.KL_SITE) resEntra();
   let n = 0; const t = setInterval(() => { if (window.klAuth) { clearInterval(t); window.klAuth.onChange(onUser); } else if (++n > 60) clearInterval(t); }, 250);
 }
 async function onUser(u) {
-  ACC.user = u;
+  ACC.user = u; ACC.fd = null; ACC.fok = false; ACC.last = "";
   if (PLAYERS_ORIG) applyOvr(); // o administrador vê os ajustes secretos; os outros, não
-  if (!S) MYPID = u ? "g" + u.uid : ANON_PID; // com login, você é o mesmo presidente em qualquer aparelho
+  if (!S) MYPID = quemSou();
   ACC.prof = null;
-  if (u) {
-    try { const db = await window.claude.use("db"); const d = db ? await db.doc("users/" + u.uid).get() : null; ACC.prof = d && d.exists ? d.data() : null; } catch (e) { }
-    const P0 = ACC.prof = Object.assign({ name: (u.name || "").split(" ")[0].slice(0, 18), team: "", crest: null, kit: null, kit2: null, rooms: [], titles: [], seasons: [] }, ACC.prof || {});
-    if (P0.name) store("kl_name", P0.name); if (P0.team) store("kl_team", P0.team);
-    try { const l = JSON.parse(store("kl_rooms") || "[]"); (P0.rooms || []).forEach(r => { if (!l.some(x => x.c === r.c)) l.push(r); }); l.sort((a, b) => b.at - a.at); store("kl_rooms", JSON.stringify(l.slice(0, 5))); } catch (e) { }
-    ACC.last = JSON.stringify(P0);
+  if (u) for (let k = 0; k < 3 && !ACC.fok && ACC.user === u; k++) {
+    try { const db = await window.claude.use("db"); if (!db) break; const d = await db.doc("users/" + u.uid).get(); if (ACC.user !== u) return; ACC.fd = d && d.exists ? d.data() || null : null; ACC.fok = !(d && d.exists && !ACC.fd) && !(d && !d.exists && d.metadata && d.metadata.fromCache); } catch (e) { }
+    if (!ACC.fok) await new Promise(r => setTimeout(r, 1500 * (k + 1)));
   }
-  render();
+  if (ACC.user !== u) return;
+  if (UI.trazer && podeJuntar()) return juntaContas();
+  montaProf(); render();
+}
+async function resEntra() {
+  const tok = ctTok(); if (!tok) return; let j = null;
+  for (let k = 0; k < 3 && !j; k++) { try { j = await ctPede("perfil", { t: tok, k: "kings" }); } catch (e) { await new Promise(r => setTimeout(r, 1500 * (k + 1))); } }
+  if (!j || ctTok() !== tok) return;
+  if (!j.ok) { if (j.err === "login") { ctLS(CONTA.k, null); contaSaiu(); render(); } return; }
+  ACC.rok = true; ACC.rd = j.d || null; montaProf(); render();
+}
+// o conta.js chama: login que acabou de chegar da Central e saída da conta
+async function loginDone(tok) { srvSend({ t: "conta", tok }); await resEntra(); render(true); }
+function contaSaiu() { ACC.rok = false; ACC.rd = null; ACC.lastR = ""; store("kl_rpid", ""); if (!ACC.user) { ACC.prof = null; UI.lprof = null; } if (!S) MYPID = quemSou(); }
+// junta perfis do mais antigo para o mais novo: o visual é o do último que tiver, e salas, títulos e temporadas somam
+function somaProf(L) {
+  const P0 = { name: "", team: "", crest: null, kit: null, kit2: null, rooms: [], titles: [], seasons: [] }, une = (k, id) => { const M = new Map(); L.forEach(x => (x[k] || []).forEach(y => { const v = M.get(y[id]); if (!v || (y.at || 0) >= (v.at || 0)) M.set(y[id], y); })); return [...M.values()].sort((a, b) => (a.at || 0) - (b.at || 0)); };
+  L.forEach(x => Object.keys(x).forEach(k => { if (x[k] != null && x[k] !== "" && !["rooms", "titles", "seasons", "at"].includes(k)) P0[k] = x[k]; }));
+  P0.titles = une("titles", "k"); P0.seasons = une("seasons", "k").slice(-60); P0.rooms = une("rooms", "c").reverse().slice(0, 5); return JSON.parse(JSON.stringify(P0));
+}
+function montaProf() {
+  if (!temConta()) { ACC.prof = null; return; }
+  const u = ACC.user, L = !u ? [ACC.rd || {}] : juntas() ? [ACC.fd || {}, ACC.rd].sort((a, b) => (a.at || 0) - (b.at || 0)) : [ACC.fd || {}];
+  if (!L.some(x => x.crest || x.kit || (x.titles || []).length)) L.unshift(localProf()); // conta nova: começa com o que já estava neste aparelho
+  usaProf(somaProf(L));
+}
+function usaProf(P0) {
+  const u = ACC.user; if (!P0.name) P0.name = String((u && u.name) || ctEu().n || "").split(" ")[0].slice(0, 18);
+  if (!u) { P0.pid = P0.pid || "r" + crypto.randomUUID().replace(/-/g, "").slice(0, 16); store("kl_rpid", P0.pid); }
+  ACC.prof = P0; if (!S) MYPID = quemSou();
+  if (P0.name) store("kl_name", P0.name); if (P0.team) store("kl_team", P0.team);
+  try { const l = JSON.parse(store("kl_rooms") || "[]"); P0.rooms.forEach(r => { if (!l.some(x => x.c === r.c)) l.push(r); }); l.sort((a, b) => b.at - a.at); store("kl_rooms", JSON.stringify(l.slice(0, 5))); } catch (e) { }
+  if (!u) profSave();
+}
+const podeJuntar = () => !!(ACC.user && ACC.fok && ACC.rok && !(ACC.rd && ACC.rd.fb));
+function juntaContas() {
+  if (!podeJuntar()) return; UI.trazer = false; const P0 = somaProf([ACC.rd || {}, ACC.fd || {}]); P0.fb = ACC.user.uid; P0.pid = "g" + ACC.user.uid;
+  ACC.rd = P0; store("kl_rpid", P0.pid); usaProf(P0); profSave(true); toast("Contas juntas! Agora basta entrar pela Central."); render(true);
 }
 const PROF_MI = -9; // editor do perfil usa este "time" fictício
 function localProf() { try { return Object.assign({ name: store("kl_name") || "", team: store("kl_team") || "", crest: null, kit: null, kit2: null, titles: [], seasons: [], looks: [] }, JSON.parse(store("kl_prof") || "{}")); } catch (e) { return { name: store("kl_name") || "", team: store("kl_team") || "" }; } }
-function getProf() { if (ACC.user) return ACC.prof || (ACC.prof = { name: "", team: "", titles: [], seasons: [], rooms: [] }); return UI.lprof || (UI.lprof = localProf()); }
+function getProf() { if (temConta()) return ACC.prof || (ACC.prof = { name: "", team: "", titles: [], seasons: [], rooms: [] }); return UI.lprof || (UI.lprof = localProf()); }
 function putProf(patch) {
   const P0 = getProf(); Object.assign(P0, patch);
   if (patch.name != null) store("kl_name", P0.name); if (patch.team != null) store("kl_team", P0.team);
-  if (ACC.user) profSave(); else { try { store("kl_prof", JSON.stringify(P0)); } catch (e) { } }
+  if (temConta()) profSave(); else { try { store("kl_prof", JSON.stringify(P0)); } catch (e) { } }
 }
 // visual salvo antes do estúdio do clube: completa o que faltava, sem mudar cores nem desenho
 function migraProf(P0) {
@@ -3817,9 +3985,16 @@ function migraProf(P0) {
 }
 function mgrOf(mi) { if (mi === PROF_MI) { const P0 = getProf(); if (!P0.crest || !P0.kit) { const p = {}; const q = randClub(P0.crest && P0.crest.c1 || null, P0.team || "Meu Time"); if (!P0.crest) { p.crest = q.crest; if (!P0.kit2) p.kit2 = q.kit2; } if (!P0.kit) p.kit = q.kit; putProf(p); } migraProf(P0); return P0; } return S.managers[mi]; }
 function profSave(now) {
-  if (!ACC.user || !ACC.prof) return;
+  if (!temConta() || !ACC.prof) return;
   clearTimeout(ACC.saveT);
-  ACC.saveT = setTimeout(async () => { try { const j = JSON.stringify(ACC.prof); if (j === ACC.last) return; const db = await window.claude.use("db"); if (db) { await db.doc("users/" + ACC.user.uid).set(Object.assign({}, ACC.prof, { at: Date.now() })); ACC.last = j; } } catch (e) { } }, now ? 0 : 2500);
+  ACC.saveT = setTimeout(async () => {
+    const P0 = ACC.prof, u = ACC.user, tok = ctTok(); if (!P0) return; const j = JSON.stringify(P0);
+    if (u && ACC.fok && j !== ACC.last) try { const db = await window.claude.use("db"); if (db) { await db.doc("users/" + u.uid).set(Object.assign({}, P0, { at: Date.now() })); ACC.last = j; } } catch (e) { }
+    if (ACC.rok && tok && (!u || juntas()) && ACC.user === u && j !== ACC.lastR) try {
+      const r = await ctPede("perfil", { t: tok, k: "kings", d: P0 }); if (!r.ok || ctTok() !== tok) return;
+      ACC.lastR = j; ACC.rd = r.d; if (ACC.prof === P0) { P0.titles = r.d.titles; P0.seasons = r.d.seasons; } // títulos que outro aparelho guardou
+    } catch (e) { }
+  }, now ? 0 : 2500);
 }
 // acompanha a sala: aplica o escudo/uniformes do perfil ao entrar e guarda o que você muda, títulos e temporadas
 function profSync() {
@@ -3827,7 +4002,7 @@ function profSync() {
   if (NET.mode === "local") { // offline: o jogador 1 é você; o que mudar nele vai pro perfil
     const m = S.managers && S.managers[0], P0 = getProf(); if (!m || m.cpu) return; let ch = false;
     ["team", "crest", "kit", "kit2"].forEach(k => { if (m[k] == null) return; const v = JSON.parse(JSON.stringify(m[k])); if (JSON.stringify(P0[k]) !== JSON.stringify(v)) { P0[k] = v; ch = true; } });
-    if (ch) { if (P0.team) store("kl_team", P0.team); if (ACC.user) profSave(); else { try { store("kl_prof", JSON.stringify(P0)); } catch (e) { } } }
+    if (ch) { if (P0.team) store("kl_team", P0.team); if (temConta()) profSave(); else { try { store("kl_prof", JSON.stringify(P0)); } catch (e) { } } }
     return;
   }
   const mi = myMi(); if (mi < 0) return; const m = S.managers[mi], P0 = getProf();
@@ -3842,14 +4017,14 @@ function profSync() {
   P0.rooms = P0.rooms || []; if (!P0.rooms.length || P0.rooms[0].c !== S.code) { P0.rooms = [{ c: S.code, at: Date.now(), t: m.team }].concat(P0.rooms.filter(r => r.c !== S.code)).slice(0, 5); ch = true; }
   ((S.hall && S.hall.titles) || []).forEach(t => { if (t.pid !== MYPID) return; const key = S.code + "-" + t.at; P0.titles = P0.titles || []; if (!P0.titles.some(x => x.k === key)) { P0.titles.push({ k: key, comp: t.comp, team: t.team, season: t.season || null, code: S.code, at: t.at }); ch = true; } });
   if (S.phase === "done" && S.season) { const key = S.code + "-" + (S.games || 0) + "-" + (S.career ? S.career.year : 0) + "-" + S.season.fmt; P0.seasons = P0.seasons || []; if (!P0.seasons.some(x => x.k === key)) { P0.seasons.push({ k: key, team: m.team, comp: S.season.fmt === "cup" ? "Kings Cup" : "Split", champ: S.season.champion === mi, at: Date.now() }); if (P0.seasons.length > 60) P0.seasons.shift(); ch = true; } }
-  if (ch) { if (ACC.user) profSave(); else { try { store("kl_prof", JSON.stringify(P0)); } catch (e) { } } }
+  if (ch) { if (temConta()) profSave(); else { try { store("kl_prof", JSON.stringify(P0)); } catch (e) { } } }
 }
 function accountChip() {
   const P0 = getProf(), me = S && S.managers ? S.managers[myMi()] : null;
   const pbtn = `<button class="btn sm ghost" data-a="profile" title="Seu escudo, uniformes, nome e conta">${ACC.user && ACC.user.photo ? `<img class="avatar" src="${esc(ACC.user.photo)}" alt="" referrerpolicy="no-referrer">` : `<span class="mcrest">${crestSVG(mgrOf(PROF_MI).crest, 16)}</span>`} Perfil</button>`;
   const hb = `<button class="btn sm ghost" data-a="help" title="Regras de cada modo">📖 <span class="hlbl">Como jogar</span></button>`;
   const adm = isAdmin() ? `<button class="btn sm ghost" data-a="adminpage" title="Tela do administrador: overall, fotos, aviso e padrões">⚙️ Adm</button>` : "";
-  if (!window.klAuth || ACC.user || S) return hb + adm + pbtn;
+  if (!window.klAuth || temConta() || ctTok() || S) return hb + adm + pbtn;
   return hb + pbtn + `<button class="btn sm" data-a="login">Entrar</button>`;
 }
 const AUTH_ERR = { "auth/invalid-email": "E-mail inválido.", "auth/missing-password": "Digite a senha.", "auth/weak-password": "A senha precisa de pelo menos 6 caracteres.", "auth/email-already-in-use": "Já existe uma conta com esse e-mail. Use Entrar.", "auth/invalid-credential": "E-mail ou senha incorretos.", "auth/wrong-password": "E-mail ou senha incorretos.", "auth/user-not-found": "Não achei conta com esse e-mail. Use Criar conta.", "auth/too-many-requests": "Muitas tentativas. Espere um pouco e tente de novo.", "auth/popup-closed-by-user": "A janela do Google foi fechada antes de terminar.", "auth/cancelled-popup-request": "A janela do Google foi fechada antes de terminar.", "auth/unauthorized-domain": "Este endereço do site ainda não está liberado para login.", "auth/network-request-failed": "Sem conexão. Confira a internet.", "auth/operation-not-allowed": "Esse tipo de login ainda não está ativado no Firebase.", "auth/web-storage-unsupported": "Seu navegador está bloqueando o login (modo privado ou navegador de app). Tente pelo Safari/Chrome normal ou use e-mail e senha." };
@@ -3874,22 +4049,14 @@ const HELP = [
     <ul><li><b>Atacante:</b> ◀ ▶ driblar, chutar num canto ou <b>cavadinha</b>. Chute de longe é fácil de pegar; drible na hora que o goleiro chega deixa ele no chão; cavadinha vence o goleiro que saiu, mas não o que ficou na linha.</li><li><b>Goleiro:</b> <b>sair do gol</b> fecha o ângulo e pode roubar a bola, mas abre o drible e a cavadinha; <b>fechar</b> um lado cobre aquele canto.</li><li>Se o tempo acabar sem chute, a chance foi perdida. Teclado: ← → driblar, A / D chutar, W cavadinha · goleiro: ↑ sair, ← → fechar.</li></ul>`],
   ["taticas", "Táticas", () => `<ul><li><b>Formação:</b> toque num dos desenhos. Os jogadores vão para a vaga que combina mais com eles; o botão <b>Auto</b> monta a melhor escalação.</li><li><b>Posições:</b> toque ou arraste um jogador até outro (no campo ou no banco) para trocar. Verde = posição dele, amarelo = secundária, vermelho = fora de posição.</li><li>As barras de <b>Ataque, Meio e Defesa</b> mostram a força com aquela escalação e aquele estilo.</li><li><b>Estilos:</b> ${Object.values(STYLES).map(x => x.n).join(", ")}. Contra-ataque castiga Posse e Pressão alta; Bola longa passa por cima da Pressão alta; Pressão alta rouba de quem tem Posse; Retranca defende muito e ataca pouco.</li><li><b>Química:</b> duplas do mesmo clube da vida real rendem um pouco mais.</li></ul>`]
 ];
-function helpModal() {
-  if (!UI.helpOpen) return "";
-  const cur = HELP.find(h => h[0] === UI.helpTab) || HELP[0];
-  return `<div class="modal-bg" data-a="helpclose"></div><div class="modal helpm" role="dialog" aria-modal="true" aria-label="Como jogar">
-    <button class="btn sm ghost mclose" data-a="helpclose" aria-label="Fechar">✕</button>
-    <div class="login-hd">${CROWN}<div><h2>Como jogar</h2><span class="muted">Escolha um modo para ver as regras.</span></div></div>
-    <div class="htabs">${HELP.map(h => `<button class="${h === cur ? "on" : ""}" data-a="helptab" data-v="${h[0]}">${h[1]}</button>`).join("")}</div>
-    <div class="hbody">${typeof cur[2] === "function" ? cur[2]() : cur[2]}</div></div>`;
-}
 function loginModal() {
   if (!UI.loginOpen || !window.klAuth || ACC.user) return "";
   const L = UI.lg = UI.lg || { mode: "in", msg: "", busy: false };
   const iOS = /iPhone|iPad|iPod/i.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   return `<div class="modal-bg" data-a="loginclose"></div><div class="modal login" role="dialog" aria-modal="true" aria-label="Entrar">
     <button class="btn sm ghost mclose" data-a="loginclose" aria-label="Fechar">✕</button>
-    <div class="login-hd">${CROWN}<div><h2>The Kings Game</h2><span class="muted">Entre para guardar seu escudo, uniformes, salas e títulos em qualquer aparelho.</span></div></div>
+    <div class="login-hd">${CROWN}<div><h2>The Kings Game</h2><span class="muted">${ctTok() ? "Entre com a sua conta antiga do Kings uma vez. Escudo, uniformes, salas e títulos vêm para a conta da resenha." : "Entre para guardar seu escudo, uniformes, salas e títulos em qualquer aparelho."}</span></div></div>
+    ${ctTok() ? "" : `<a class="btn gold big" href="${ctEntra(inviteCode())}">Entrar com a conta da resenha</a><p class="muted" style="font-size:13px;margin:0">Um login só para todos os jogos, e suas partidas contam no ranking.</p><div class="orline"><span>ou com a conta antiga do Kings</span></div>`}
     ${inAppBrowser() ? `<div class="unhbox">Você abriu pelo navegador de um app (Instagram, WhatsApp...). O Google não deixa entrar por aqui: abra o link no Safari ou no Chrome, ou use e-mail e senha.</div>` : ""}
     <button class="btn gbtn big" data-a="logingoogle" ${L.busy ? "disabled" : ""}><span class="g-ico">G</span> Continuar com Google</button>
     <div class="orline"><span>ou com e-mail</span></div>
@@ -3916,11 +4083,12 @@ async function emailSubmit() {
 function viewProfile() {
   const P0 = getProf(), mp = mgrOf(PROF_MI), me = S && S.managers ? myMi() : -1;
   const t = (P0.titles || []), se = (P0.seasons || []);
-  const acc = !window.klAuth ? `<p class="muted" style="margin:0">Neste modo o perfil fica salvo só neste aparelho.</p>`
+  const acc = ACC.rok && !ACC.user ? `<p class="muted" style="margin:0">Escudo, uniformes, salas e títulos ficam salvos na sua conta da resenha.</p>`
+    : !window.klAuth ? `<p class="muted" style="margin:0">Neste modo o perfil fica salvo só neste aparelho.</p>`
     : ACC.user ? `<div class="muted" style="font-size:12px">ID da conta: <code>${esc(ACC.user.uid)}</code> <button class="btn sm ghost" data-a="copyuid">Copiar</button></div><div class="row" style="gap:10px">${ACC.user.photo ? `<img class="avatar lg" src="${esc(ACC.user.photo)}" alt="" referrerpolicy="no-referrer">` : ""}<div style="flex:1"><b>${esc(ACC.user.name || P0.name || "Conta")}</b><div class="muted" style="font-size:13px">${esc(ACC.user.email || "")} · tudo salvo na sua conta</div></div>${S ? "" : `<button class="btn sm ghost" data-a="logout">Sair da conta</button>`}</div>`
     : `<div class="row" style="gap:10px"><div style="flex:1"><b>Você está sem conta</b><div class="muted" style="font-size:13px">O perfil fica salvo só neste navegador. Entre para levar para qualquer aparelho.</div></div><button class="btn gold" data-a="login">Entrar ou criar conta</button></div>`;
   return `<div class="sec-title"><h2>Meu perfil</h2><button class="btn sm ghost" data-a="profileclose">← Voltar ${S ? "para o jogo" : ""}</button></div>
-  <div class="card" style="display:grid;gap:12px">${acc}
+  ${cartaoJuntar()}<div class="card" style="display:grid;gap:12px">${window.KL_SITE && !(S && ctTok()) ? contaLinha() : ""}${acc}
     <div class="grid2" style="gap:10px">
       <label class="f" for="pf-name">Nome de presidente<input id="pf-name" type="text" maxlength="18" value="${esc(P0.name || "")}"></label>
       <label class="f" for="pf-team">Nome do time<input id="pf-team" type="text" maxlength="24" value="${esc(P0.team || "")}"></label>
@@ -3931,7 +4099,14 @@ function viewProfile() {
   </div>
   ${crestEditor(PROF_MI)}`;
 }
+// oferece juntar a conta antiga do Kings com a da resenha. Nunca junta sozinho: num celular emprestado, a conta aberta pode ser de outra pessoa
+function cartaoJuntar() {
+  if (podeJuntar()) { const F = ACC.fd || {}, n = (F.titles || []).length; return `<div class="card acccard"><div class="act"><b>Juntar com a conta do Kings de ${esc(ACC.user.name || F.name || ACC.user.email || "quem está neste aparelho")}?</b><div class="muted" style="font-size:13px">O escudo, os uniformes, as salas e ${n ? `${n} título${n === 1 ? "" : "s"}` : "os títulos"} dela passam para a conta da resenha de ${esc(ctEu().n || "agora")}. Depois disso, um login só basta.</div></div><button class="btn gold" data-a="juntar">Juntar</button>${S ? "" : `<button class="btn ghost" data-a="logout">Não é minha</button>`}</div>`; }
+  if (ACC.rok && !ACC.user && !(ACC.rd && ACC.rd.fb) && window.klAuth && !S && !store("kl_semantiga")) return `<div class="card acccard"><div class="act"><b>Já tinha conta aqui no Kings?</b><div class="muted" style="font-size:13px">Entre com ela uma vez para trazer escudo, uniformes, salas e títulos.</div></div><button class="btn gold" data-a="trazer">Trazer minha conta</button><button class="btn ghost" data-a="semantiga">Nunca tive</button></div>`;
+  return "";
+}
 function profileCard() {
+  if (window.KL_SITE && (ctTok() || ACC.user)) return `<div class="card acccard">${contaLinha()}</div>`;
   if (!window.klAuth || ACC.user) return "";
   return `<div class="card acccard"><div style="flex:1"><b>Entre para guardar seu perfil</b><div class="muted" style="font-size:13px">Escudo, uniformes, nome do time, salas e títulos salvos na sua conta, em qualquer aparelho. Sem conta também dá pra jogar normalmente.</div></div><button class="btn gold" data-a="login">Entrar ou criar conta</button></div>`;
 }
@@ -4277,7 +4452,7 @@ function srvConnect(code, hello, onS) {
   NET.ws = ws;
   ws.onopen = () => {
     NET.wsOk = true; NET.wsTry = 0; NET.wsLost = 0;
-    ws.send(JSON.stringify(Object.assign({ t: "hello", pid: MYPID, vis: !document.hidden }, hello || {})));
+    ws.send(JSON.stringify(Object.assign({ t: "hello", pid: MYPID, tok: ctTok() || undefined, vis: !document.hidden }, hello || {})));
     if (NET.queue.length) srvSend({ t: "in", q: NET.queue }); // reenvia o que pode ter ficado no caminho (o servidor ignora repetidos)
     render();
   };
@@ -4411,7 +4586,7 @@ function awayCheck() {
   if (ch) { commit(); writeLive(); }
 }
 function heartbeat() {
-  if (NET.srv) { srvSend({ t: "hb", vis: !document.hidden }); return; }
+  if (NET.srv) { const v = !document.hidden; if (NET.visWs !== NET.ws || NET.visUlt !== v) { NET.visWs = NET.ws; NET.visUlt = v; srvSend({ t: "vis", vis: v }); } srvSend({ t: "hb" }); return; } // o "hb" puro é respondido pelo Cloudflare sem acordar a sala
   try { NET.db.doc(`games/${NET.code}/in/${MYPID}`).set({ pid: MYPID, q: NET.queue || [], hb: Date.now(), host: NET.mode === "host", vis: !document.hidden }).catch(() => { }); } catch (e) { }
   if (NET.mode === "client" && S && S.hostPid && S.hostPid !== MYPID && (Date.now() - Math.max(NET.lastSync || 0, NET.liveNowAt || 0) > 7000 || NET.hostGone)) hostWatch();
 }
@@ -5457,23 +5632,6 @@ const RULES = [
   ["Match ball", "Após o 36', quem chegar ao placar do líder +1 vence: 5x5, 4x4, 3x3, 1x1 e 2x2. Empate: shootouts (5 + alternadas).", "#ff4d61"]
 ];
 // ---- novidades da última atualização (aparece na tela inicial até a pessoa fechar; volta quando sair outra) ----
-const NEWS_V = "2026-12-24";
-const NEWS = [
-  ["🛡️", "Estúdio do clube", "Escudos com mascote, nome no anel, na vertical ou na faixa e siglas entrelaçadas. Camisas com gola, patrocínio, nome nas costas, calção e meião. Fica no seu perfil."],
-  ["☁️", "Salas na nuvem", "A sala roda no servidor: ninguém precisa ficar com o site aberto. Quem criou a sala pode sair, trocar de tela ou bloquear o celular que o jogo continua, e quem sai vira bot até voltar."],
-  ["📊", "Overs com dados reais", "Ataque e defesa de cada jogador seguem o perfil dele no Kings League Scout, e 55 jogadores subiram um pouco de over."],
-  ["⏱️", "Gols na hora certa", "Os gols saem nos momentos em que saem na Kings de verdade: mais no escalonado e no dado, 1º tempo do 7x7 mais travado e quem está perdendo pressiona no fim."],
-  ["🧤", "Goleiro também faz gol", "Principalmente no dado e de longe. E os artilheiros da vida real têm mais chance de marcar."],
-  ["🎯", "Pênalti com o aproveitamento de cada um", "Batedores e goleiros usam os números reais de pênalti e shootout."],
-  ["🃏", "Coringa rouba depois", "Quando o rival ativa uma carta e você tem o Coringa guardado, aparece um aviso para roubar a carta dele ou guardar o seu Coringa."],
-  ["🪪", "Ficha completa nas cartas", "Nacionalidade, altura, pé e os jogos, gols, assistências e MVPs de cada um na liga dele."],
-  ["🔗", "Endereço novo", "O site agora é thekingsgame.vercel.app."],
-];
-function newsBox() {
-  if (store("kl_news") === NEWS_V) return "";
-  return `<div class="card news"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><h3 style="margin:0">🆕 Novidades da última atualização</h3><button class="btn sm ghost" data-a="newsok">Entendi</button></div>
-    <div class="newsl">${NEWS.map(n => `<div><span class="ni">${n[0]}</span><div><b>${esc(n[1])}</b><span class="muted">${esc(n[2])}</span></div></div>`).join("")}</div></div>`;
-}
 // o jogo de 40 minutos numa linha: cada trecho tem a sua regra
 const KLINE = [[0, 5, "1x1 a 7x7", "Entra um de cada lado por minuto.", "#4cc9f0"], [5, 17, "Cartas liberadas", "Use a carta secreta ou cobre o pênalti do presidente, você mesmo.", "#8b5cff"], [17, 20, "Gol dobro", "Todo gol vale 2.", "#ff8c42"], [20, 23, "Dado", "Sai 1x1, 2x2 ou 3x3.", "#2fd47e"], [23, 36, "7x7 de novo", "Última janela para carta e pênalti.", "#8b5cff"], [36, 40, "Match ball", "Quem fizer o próximo gol do líder vence.", "#ff4d61"]];
 function viewHome() {
@@ -5484,6 +5642,7 @@ function viewHome() {
     <input id="j-code" type="hidden" value="${esc(inviteCode())}">
     <label class="f" for="j-name">Seu nome (presidente)<input id="j-name" type="text" maxlength="18" value="${nm}" enterkeyhint="next"></label>
     <label class="f" for="j-team">Nome do seu time<input id="j-team" type="text" maxlength="24" value="${tm}" enterkeyhint="go"></label>
+    ${window.KL_SITE ? contaLinha() : ""}
     <button class="btn gold" data-a="join" ${UI.busy ? "disabled" : ""}>Entrar na sala</button>
     ${UI.homeErr ? `<p style="color:#ff7a7a;margin:0">${esc(UI.homeErr)}</p>` : ""}
     <button class="btn sm" data-a="noinvite">Ver o jogo ou criar outra sala</button></div></section>`;
@@ -5495,7 +5654,7 @@ function viewHome() {
     <div class="row kgb"><a class="btn gold big" href="#jogar">Criar ou entrar numa sala</a><button class="btn big" data-a="guided">${first ? "Nunca jogou? Partida-treino guiada" : "Partida-treino guiada"}</button></div></section>
   <section class="hm kln"><h2>40 minutos, uma regra nova a cada virada</h2><ol>${KLINE.map(([a, b, t, d, c]) => `<li style="--w:${Math.max(b - a, 5)};--c:${c}"><b class="num">${a}'</b><h3>${t}</h3><p>${d}</p></li>`).join("")}<i class="bola" aria-hidden="true"></i></ol></section>
   ${resumeBox()}
-  <div id="jogar"></div>
+  ${window.KL_SITE ? cartaoJuntar() : ""}<div id="jogar"></div>
   <div class="grid3">
     <div class="card" style="display:grid;gap:10px;align-content:start">
       <h2 style="font-size:24px">Criar sala</h2>
@@ -5522,7 +5681,6 @@ function viewHome() {
   </div>
   <p class="err" role="status">${esc(UI.homeErr)}</p>
   ${profileCard()}
-  ${newsBox()}
   ${howOvr()}`;
 }
 function resumeBox() {
@@ -6152,7 +6310,7 @@ function viewSeason() {
   const stageName = { league: se.fmt === "cup" ? "Fase de grupos" : "Fase de liga", playin: "Play-in", quarters: "Quartas de final", semis: "Semifinais", final: "Final", done: "Encerrado" }[se.stage];
   const next = roundFixtures(S).filter(f => !f.res);
   const tabs = [["time", "Meu time"], ["tabela", "Classificação"], ["jogos", "Jogos"], ["elencos", "Elencos"], ["artilharia", "Estatísticas"]].concat(S.settings.career ? [["carreira", "Carreira"]] : []);
-  return `${gameOver(S) ? voteCard() + hallView() : ""}${champ ? evoView() : ""}${S.history && S.history.length ? yearView() : ""}${champ ? `<div class="champ" style="margin-top:20px">${trofeu3d({ html: crestSVG(tcrest(champ), 90), c: champ.color || "#f5c542" })}<div><div class="muted">CAMPEÃO ${se.fmt === "cup" ? "DA KINGS CUP" : "DO SPLIT"}</div><h2>${esc(champ.team)}</h2><div>Presidente ${esc(champ.name)}</div></div>${CROWN.replace("<svg", '<svg style="width:70px;height:70px;margin-left:auto"')}</div>${shareTop()}${awardsView()}` : ""}
+  return `${gameOver(S) ? voteCard() + hallView() : ""}${champ ? evoView() : ""}${S.history && S.history.length ? yearView() : ""}${champ ? `<div class="champ" style="margin-top:20px">${trofeu3d({ html: crestSVG(tcrest(champ), 90), c: champ.color || "#f5c542" })}<div><div class="muted">CAMPEÃO ${se.fmt === "cup" ? "DA KINGS CUP" : "DO SPLIT"}</div><h2>${esc(champ.team)}</h2><div>Presidente ${esc(champ.name)}</div></div>${CROWN.replace("<svg", '<svg style="width:70px;height:70px;margin-left:auto"')}</div>${contaPontos()}${shareTop()}${awardsView()}` : ""}
   <div class="sec-title"><h2>${se.fmt === "cup" ? "Kings Cup" : "Split"}</h2>${S.career ? `<span class="pill you">Carreira · temporada ${S.career.year}</span>` : ""}<span class="phase">${stageName}</span>${se.koInfo ? `<span class="muted" style="font-size:13px">${esc(se.koInfo)}</span>` : ""}</div>
   ${se.fmt === "cup" ? `<div class="row" style="margin-bottom:10px;gap:8px"><span class="pill">Desafios: Grupo A <b class="num">${se.desafio[0]}</b> x <b class="num">${se.desafio[1]}</b> Grupo B</span>${Object.keys(se.dwin).length ? `<span class="muted" style="font-size:13px">Carta extra (vale para 1 jogo do mata-mata): ${Object.keys(se.dwin).map(i => { const left = se.dwin[i] - ((se.dfix && se.dfix[i]) || []).length; return esc(S.managers[+i].team) + (left > 0 ? "" : " (já usou)"); }).join(", ")}</span>` : ""}</div>` : ""}
   ${!champ ? `<div class="card" style="display:grid;gap:10px">
@@ -6532,7 +6690,7 @@ function render(force) {
   if (S && NET.mode === "client" && myMi() < 0 && S.phase !== "lobby") { const bots = S.managers.map((m, i) => [m, i]).filter(([m]) => m.cpu); body = `<div class="card unhbox" style="margin-bottom:12px;display:grid;gap:10px"><div><b>Você entrou com o campeonato em andamento.</b> ${bots.length ? "Escolha um time de bot para assumir: você fica com o elenco, o dinheiro e a posição dele na tabela." : "Não há times de bot para assumir agora; você pode assistir."}</div>${bots.length ? `<div class="row" style="gap:8px">${bots.map(([m, i]) => `<button class="btn sm" data-a="takebot" data-mi="${i}">${crestSVG(tcrest(m), 16)} Assumir o ${esc(m.team)}</button>`).join("")}</div>` : ""}<div class="muted" style="font-size:12.5px">Já é presidente de um time desta sala e voltou por outro aparelho? Entre com o mesmo nome de presidente: assim que o aparelho antigo ficar uns 30 segundos fora, você reassume o seu time sozinho.</div></div>` + body; }
   if (!UI.page) body = adminNotice() + body;
   const keepScroll = {}; document.querySelectorAll("#app .scroll[id]").forEach(x => { keepScroll[x.id] = x.scrollTop; }); const winY = window.scrollY;
-  $("#app").innerHTML = header() + `<main class="wrap">${window.tipBar ? tipBar() : ""}${body}</main><footer class="foot"><div class="wrap">${CROWN}<span><b>The Kings Game</b></span><span class="spacer"></span><span>Dados: kingsleague.pro e <a href="https://klscout.netlify.app/" target="_blank" rel="noopener">Kings League Scout</a></span></div></footer>` + loginModal() + helpModal();
+  $("#app").innerHTML = header() + `<main class="wrap">${window.tipBar ? tipBar() : ""}${body}</main><footer class="foot"><div class="wrap">${CROWN}<span><b>The Kings Game</b></span><span class="spacer"></span><span>Dados: kingsleague.pro e <a href="https://klscout.netlify.app/" target="_blank" rel="noopener">Kings League Scout</a></span></div></footer>` + loginModal();
   Object.entries(keepScroll).forEach(([id, top]) => { const x = document.getElementById(id); if (x) x.scrollTop = top; }); if (UI.page === "admin" && Math.abs(window.scrollY - winY) > 2) window.scrollTo(0, winY);
   if (aid) { const el = document.getElementById(aid); if (el) { if (keepVal != null) el.value = keepVal; el.focus(); try { if (ss != null && el.setSelectionRange) el.setSelectionRange(ss, ss); } catch (e) { } } }
   tickClocks(); renderChat(); try { profSync(); } catch (e) { }
@@ -6579,11 +6737,9 @@ document.addEventListener("click", e => {
   if (a === "create") return createOnline();
   if (a === "noinvite") { UI.noInvite = true; try { history.replaceState(null, "", location.pathname); } catch (e) { } return render(); }
   if (a === "join") return joinOnline();
-  if (a === "login") { UI.loginOpen = true; UI.lg = { mode: "in", msg: "" }; return render(true); }
-  if (a === "help") { UI.helpOpen = true; UI.helpTab = UI.helpTab || (LIVE && LIVE.status === "playing" && !UI.hideLive ? "partida" : S && S.phase === "draft" ? "draft" : "leilao"); return render(true); }
-  if (a === "helpclose") { UI.helpOpen = false; return render(true); }
-  if (a === "helptab") { UI.helpTab = b.dataset.v; return render(true); }
-  if (a === "loginclose") { UI.loginOpen = false; return render(true); }
+  if (a === "login") { UI.trazer = false; UI.loginOpen = true; UI.lg = { mode: "in", msg: "" }; return render(true); }
+  if (a === "help") return gdAbre("regras", "", LIVE && LIVE.status === "playing" && !UI.hideLive ? "partida" : S && S.phase === "draft" ? "draft" : "");
+  if (a === "loginclose") { UI.trazer = false; UI.loginOpen = false; return render(true); }
   if (a === "logingoogle") { const L = UI.lg = UI.lg || {}; L.msg = ""; window.klAuth.signIn().then(() => { UI.loginOpen = false; render(true); }).catch(e => { L.msg = authErr(e); L.ok = false; render(true); }); return; }
   if (a === "lgmode") { UI.lg = Object.assign(UI.lg || {}, { mode: b.dataset.v, msg: "" }); return render(true); }
   if (a === "lgreset") { const L = UI.lg = UI.lg || {}; const em = (($("#lg-email") || {}).value || "").trim(); L.email = em; if (!em) { L.msg = "Digite seu e-mail acima e toque de novo em Esqueci a senha."; L.ok = false; return render(true); } window.klAuth.reset(em).then(() => { L.msg = "Mandamos um link para trocar a senha no seu e-mail."; L.ok = true; render(true); }).catch(e => { L.msg = authErr(e); L.ok = false; render(true); }); return; }
@@ -6601,6 +6757,9 @@ document.addEventListener("click", e => {
   if (a === "addel") { savePhoto(b.dataset.key, null).then(() => { toast("Foto removida."); render(true); }).catch(() => toast("Não consegui remover (sem permissão ou sem internet).")); return; }
   if (a === "copyuid") { try { navigator.clipboard.writeText(ACC.user.uid); toast("ID copiado!"); } catch (e) { } return; }
   if (a === "profapply") { const mi = myMi(), P0 = getProf(); if (mi < 0) return; const patch = { t: "editme", mi, crest: mgrOf(PROF_MI).crest, kit: mgrOf(PROF_MI).kit }; if (P0.kit2) patch.kit2 = P0.kit2; if (S.phase === "lobby" && P0.team) patch.team = P0.team; UI.profHold = 0; act(patch); toast("Pronto: seu time desta sala está com o visual do perfil."); return; }
+  if (a === "juntar") return juntaContas();
+  if (a === "trazer") { UI.trazer = true; UI.lg = null; UI.loginOpen = true; return render(true); }
+  if (a === "semantiga") { store("kl_semantiga", "1"); return render(true); }
   if (a === "logout") { if (window.klAuth) window.klAuth.signOut(); UI.lprof = null; return; }
   if (a === "rejoin") { const c = b.dataset.code; return joinOnline(c, ($("#j-name") && $("#j-name").value) || store("kl_name") || "Presidente", ($("#j-team") && $("#j-team").value) || store("kl_team") || "Meu Time FC"); }
   if (a === "resumelocal") { const sv = savedLocal(); if (sv) loadLocal(sv); return; }
@@ -6611,7 +6770,6 @@ document.addEventListener("click", e => {
   if (a === "guideend") return guideEnd();
   if (a === "local") return startLocal();
   if (a === "lpadd") { const lp = $("#lp"); if (lp.children.length < 12) { const i = document.createElement("input"); i.className = "lp-name"; i.type = "text"; i.maxLength = 18; i.id = "lp" + lp.children.length; i.placeholder = "Jogador " + (lp.children.length + 1); lp.appendChild(i); i.focus(); } return; }
-  if (a === "newsok") { store("kl_news", NEWS_V); return render(true); }
   if (a === "leave") return UI.guide ? guideEnd() : leave();
   if (a === "copyinvite") { const url = location.origin + location.pathname + "?sala=" + S.code; try { navigator.clipboard.writeText(url).then(() => toast("Link copiado!"), () => prompt("Copie o link:", url)); } catch (e) { prompt("Copie o link:", url); } return; }
   if (a === "rejoin") { if (NET.joinInfo) { NET.lastJoin = Date.now(); sendIntent({ t: "join", name: NET.joinInfo.name, team: NET.joinInfo.team }); toast("Pedido reenviado."); render(); } return; }
@@ -8134,9 +8292,9 @@ function momTitulo(x) {
 }
 /* ==== /MOMENTOS GRANDES ==== */
 
-/* ==== volta para a Central da Resenha (arquivo igual nos 8 jogos). Só aparece fora de sala, para ninguém sair da partida sem querer ==== */
+/* ==== volta para a Central da Resenha e novidades (arquivo igual nos 9 jogos). Só aparece fora de sala, para ninguém sair da partida sem querer ==== */
 function centralBt() {
-  return S ? "" : `<a class="cenbt" href="https://central-da-resenha.vercel.app" title="Central da Resenha: todos os jogos" aria-label="Ver todos os jogos na Central da Resenha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4.5l7-1 .5 7.5-7 .5zM13.5 3.5l7 1-.5 7-7-.5zM4 14l6.5-.5.5 7-7 .5zM13.5 13.5l7 .5-.5 6.5-7-.5z"/></svg><span>Todos os jogos</span></a>`;
+  return S ? "" : `<a class="cenbt" href="https://central-da-resenha.vercel.app" title="Central da Resenha: todos os jogos" aria-label="Ver todos os jogos na Central da Resenha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4.5l7-1 .5 7.5-7 .5zM13.5 3.5l7 1-.5 7-7-.5zM4 14l6.5-.5.5 7-7 .5zM13.5 13.5l7 .5-.5 6.5-7-.5z"/></svg><span>Todos os jogos</span></a>` + gdNovBt();
 }
 { const st = document.createElement("style"); st.textContent = `.cenbt{display:inline-flex;align-items:center;gap:8px;flex:none;min-width:40px;height:40px;padding:0 12px;border-radius:8px;color:inherit;text-decoration:none;font:700 14px/1 var(--body,Archivo,sans-serif);background:color-mix(in srgb,currentColor 10%,transparent);white-space:nowrap}.cenbt svg{width:20px;height:20px;fill:currentColor;flex:none}.cenbt:hover{background:color-mix(in srgb,currentColor 20%,transparent)}.cenbt:focus-visible{outline:3px solid var(--acc2,#ffd23f);outline-offset:2px}@media(max-width:820px){.cenbt{padding:0 10px}.cenbt span{display:none}}`; document.head.appendChild(st); }
 

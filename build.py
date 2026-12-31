@@ -24,6 +24,10 @@ let PLAYER_BY_ID = {{}}; PLAYERS.forEach(p => PLAYER_BY_ID[p.id] = p);
 const FOTOS_BASE = {json.dumps(fotos['base'])}, FOTOS_SIL = {json.dumps(fotos['sil'])}, FOTOS_PADRAO = {json.dumps(fotos['f'], ensure_ascii=False)};
 const TEAM_CORES = {json.dumps(ligas['cores'], ensure_ascii=False)}, LIGAS_INFO = {json.dumps(ligas['ligas'], ensure_ascii=False)};
 {LIGAS_JS}{eng}
+const NOVIDADES = {src('novidades.json').strip()};
+{src('guia-texto.js')}
+{src('guia.js')}
+{src('conta.js')}
 {app}
 {src('live.js')}
 {src('momento.js')}
@@ -47,5 +51,6 @@ open(os.path.join(D, 'server', 'worker.js'), 'w', encoding='utf-8').write(
     '// GERADO pelo build.py a partir de src/ (players.json + engine.js + server.js). Não edite aqui.\n'
     f'let PLAYERS = {json.dumps(players, ensure_ascii=False)};\n'
     'let PLAYER_BY_ID = {}; PLAYERS.forEach(p => PLAYER_BY_ID[p.id] = p);\n'
-    + LIGAS_JS + eng + '\n' + src('server.js'))
+    + LIGAS_JS + eng + '\n' + src('placar.js') + '\n' + src('conta-sala.js') + '\n' + src('server.js'))
+open(os.path.join(D, 'docs', 'novidades.json'), 'w', encoding='utf-8').write(src('novidades.json'))  # a Central da Resenha lê este arquivo
 print('ok: dist/kings-leilao-claude.html, docs/index.html e server/worker.js')

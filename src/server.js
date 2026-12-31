@@ -54,6 +54,7 @@ function mkDiff(prev, obj, skip) {
   return { d, del, next, n };
 }
 
+const HB = '{"t":"hb"}', PARADA_MS = 180000; // depois de 3 min sem ninguém mexer e sem cronômetro, a sala dorme
 export class Room {
   constructor(state, env) {
     this.state = state; this.env = env;
@@ -63,6 +64,7 @@ export class Room {
     this.dirty = false; this.urgent = false; this.ldirty = false; this.lurgent = false;
     this.lastS = 0; this.lastL = 0; this.lastSave = 0; this.saveDirty = false; this.lastAuc = 0; this.awayChk = 0;
     this.evSent = {}; this.levSeen = {}; this.loop = null; this.since = Date.now();
+    this.tentou = 0; this.recolhe();
     state.blockConcurrencyWhile(async () => {
       await Promise.race([srvLoadCfg(), new Promise(r => setTimeout(r, 3000))]);
       try {
@@ -74,15 +76,12 @@ export class Room {
     });
   }
 
+  get S() { return this.R.S; } // o conta-sala.js é igual nos outros jogos, onde o estado fica em sala.S
+
   async fetch(req) {
     if (req.headers.get("Upgrade") !== "websocket") return new Response("The Kings Game: sala " + (this.R.S ? this.R.S.code : "vazia"), { headers: { "content-type": "text/plain; charset=utf-8" } });
     const pair = new WebSocketPair(), [client, ws] = Object.values(pair);
-    ws.accept();
-    ws.pid = null;
-    this.socks.add(ws);
-    ws.addEventListener("message", ev => { try { this.onMsg(ws, JSON.parse(ev.data)); } catch (e) { } });
-    const gone = () => { if (!this.socks.has(ws)) return; this.socks.delete(ws); if (ws.pid) { this.closedAt[ws.pid] = Date.now(); } this.awayChk = 0; };
-    ws.addEventListener("close", gone); ws.addEventListener("error", gone);
+    this.state.acceptWebSocket(ws); ws.pid = null; this.socks.add(ws); this.mexeu = Date.now();
     this.startLoop();
     return new Response(null, { status: 101, webSocket: client });
   }
@@ -99,7 +98,7 @@ export class Room {
 
   online(pid, t) {
     if (!pid) return false;
-    for (const ws of this.socks) if (ws.pid === pid && t - (this.last[pid] || 0) < SILENT_MS) return true;
+    for (const ws of this.socks) if (ws.pid === pid && t - this.visto(ws) < SILENT_MS) return true;
     if (this.bye[pid]) return false;
     const c = this.closedAt[pid]; return !!c && t - c < AWAY_GRACE && t - (this.last[pid] || 0) < SILENT_MS;
   }
@@ -121,13 +120,14 @@ export class Room {
         this.commit(true); this.save(true);
       }
       if (!R.S) return this.send(ws, { t: "nf" });
-      this.welcome(ws); this.awayChk = 0;
+      this.welcome(ws); this.awayChk = 0; contaLiga(this, pid, m.tok);
       return;
     }
     const pid = ws.pid; if (!pid || !R.S) return;
     this.last[pid] = t;
-    if (m.vis != null) { const v = !!m.vis; if (this.vis[pid] !== v) { this.vis[pid] = v; } }
+    if (m.vis != null) { const v = !!m.vis; if (this.vis[pid] !== v) { this.vis[pid] = v; this.marca(ws); } }
     if (m.t === "hb") return;
+    if (m.t === "conta") { contaLiga(this, pid, m.tok); return; }
     if (m.t === "bye") { this.bye[pid] = true; this.awayChk = 0; return; }
     if (m.t === "ev") { this.sendEv(ws, String(m.fid)); return; }
     if (m.t === "full") { this.sendLive(ws, true); return; }
@@ -144,7 +144,7 @@ export class Room {
     const R = this.R, t = Date.now();
     if (this.dirty || !this.prevS) this.sendS(t); // manda antes a mudança pendente para todos ficarem na mesma base
     if (this.ldirty) { this.ldirty = false; this.lastL = t; this.sendLive(null, false); }
-    this.send(ws, { t: "S", S: R.S }); ws.ok = true;
+    this.send(ws, { t: "S", S: R.S }); ws.ok = true; this.marca(ws);
     this.sendLive(ws, true);
   }
   sendS(t) {
@@ -190,6 +190,44 @@ export class Room {
   writeLive(urgent) { this.ldirty = true; this.saveDirty = true; if (urgent) this.lurgent = true; }
 
   // ---- relógio do jogo ----
+  // ---- sala parada dorme: a conexão continua aberta, mas o Cloudflare tira a sala da memória e para de cobrar.
+  // Quem responde ao "estou aqui" (hb) é o próprio Cloudflare; a primeira ação de alguém acorda tudo onde estava.
+  recolhe() { // conexões que já existiam antes da soneca
+    try { this.state.setWebSocketAutoResponse(new WebSocketRequestResponsePair(HB, HB)); } catch (e) { }
+    this.state.getWebSockets().forEach(ws => this.adota(ws));
+    this.mexeu = this.socks.size ? 0 : Date.now(); if (this.socks.size) this.since = 0;
+  }
+  adota(ws) { if (this.socks.has(ws)) return; const a = ws.deserializeAttachment() || {}; ws.pid = a.pid || null; ws.ok = !!a.ok; if (ws.pid && a.vis != null) this.vis[ws.pid] = !!a.vis; this.socks.add(ws); }
+  marca(ws) { try { ws.serializeAttachment({ pid: ws.pid, ok: ws.ok ? 1 : 0, vis: this.vis[ws.pid] }); } catch (e) { } }
+  visto(ws) { const a = this.state.getWebSocketAutoResponseTimestamp(ws); return Math.max(this.last[ws.pid] || 0, a ? +a : 0); }
+  webSocketMessage(ws, j) {
+    this.adota(ws); let m; try { m = JSON.parse(j); } catch (e) { return; }
+    if (m && m.t !== "hb") this.mexeu = Date.now();
+    this.startLoop(); try { this.onMsg(ws, m); } catch (e) { }
+  }
+  webSocketClose(ws) { this.adota(ws); this.foi(ws); try { ws.close(1000); } catch (e) { } }
+  webSocketError(ws) { this.adota(ws); this.foi(ws); }
+  foi(ws) {
+    if (!this.socks.has(ws)) return; if (ws.pid) { this.last[ws.pid] = this.visto(ws); this.closedAt[ws.pid] = Date.now(); }
+    this.socks.delete(ws); this.awayChk = 0; this.mexeu = Date.now(); this.startLoop();
+  }
+  parada(t) { // nada correndo: sem partida rolando e sem cronômetro para vencer (testa numa cópia)
+    const S = this.R.S, L = this.R.LIVES, on = Object.values(L).filter(M => M.status === "playing");
+    if (on.some(M => !M.paused)) return false;
+    if (S.phase === "season") { const se = S.season; return !!se && (se.stage === "done" || (on.length > 0 && roundFixtures(S).every(f => f.res || L[f.id]))); }
+    if (!MARKET_PH.includes(S.phase)) return true;
+    try { const c = clone(S); return !marketTick(c, t + 600000) && !marketTick(c, t + 1200000); } catch (e) { return false; }
+  }
+  async dormir(t) {
+    this.tentou = t; if (!this.parada(t)) return;
+    clearInterval(this.loop); this.loop = null; const st = this.state.storage, nova = !!this.mexeu; this.mexeu = 0;
+    try {
+      await this.save(nova); if (nova) await st.put("sono", t);
+      const z = nova ? t : (await st.get("sono")) || t;
+      if (this.loop) return; if (this.saveDirty) return this.startLoop();
+      await st.setAlarm(Date.now() + (t - z < 600000 ? 60000 : 300000)); // de vez em quando confere se alguém caiu
+    } catch (e) { this.startLoop(); }
+  }
   startLoop() {
     if (this.loop) return;
     this.loop = setInterval(() => this.tick(), 100);
@@ -202,14 +240,16 @@ export class Room {
       return;
     }
     if (!S) return;
+    try { contaFim(this); } catch (e) { }
     try {
       useRoom(R);
-      if (MARKET_PH.includes(S.phase) && t - this.lastAuc > 450) { this.lastAuc = t; if (marketTick(S, t)) this.commit(); }
+      if (MARKET_PH.includes(S.phase) && t - this.lastAuc > 450) { this.lastAuc = t; if (marketTick(S, t)) { this.mexeu = t; this.commit(); } }
       if (S.phase === "season") this.roundTick(t);
-      Object.values(R.LIVES).forEach(M => { if (M.status === "playing") this.liveLoop(M, t); });
+      Object.values(R.LIVES).forEach(M => { if (M.status === "playing") { if (!M.paused) this.mexeu = t; this.liveLoop(M, t); } });
       if (t - this.awayChk > 2000) { this.awayChk = t; this.awayCheck(t); }
     } catch (e) { }
     this.flush(t);
+    if (!this.dirty && !this.ldirty && t - this.mexeu > PARADA_MS && t - this.tentou > 30000) this.dormir(t);
   }
 
   flush(t) {
@@ -301,7 +341,7 @@ export class Room {
       if (!rs.doneAt) { rs.doneAt = t; ch = true; }
       else if (t - rs.doneAt > 9000) { R.LIVES = {}; this.evSent = {}; this.writeLive(true); advanceRound(S); ch = true; }
     }
-    if (ch) this.commit(true);
+    if (ch) { this.mexeu = t; this.commit(true); }
   }
   finishFixture(f, M) {
     f.res = matchResult(M);
