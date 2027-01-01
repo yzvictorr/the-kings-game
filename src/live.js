@@ -632,15 +632,15 @@ function penUI(M, n) {
   if (n.f === "shot") {
     const H = penHist(M, p, "gk"), sk = penSkill(M, p);
     const read = H.length ? `<div class="kread"><b>Leitura do goleiro</b> ${H.slice(-5).map(x => `<span class="rd ${x.res}">${x.wait ? "esperou" : "pulou " + DV[x.dive]}</span>`).join("")}</div>` : `<div class="kread"><b>Leitura do goleiro</b> <span class="muted">ainda não pegou pênalti nesta partida</span></div>`;
-    if (st.step === 0) body = `${read}<p class="kstep"><b>1.</b> Escolha o canto</p><div class="kgoal">${[0, 1, 2, 3, 4, 5].map(z => `<button class="kz ${st.zone === z ? "on" : ""}" data-a="kpz" data-v="${z}">${ZN[z]}</button>`).join("")}<i class="kgk"></i></div>
+    if (st.step === 0) body = `${read}<p class="kstep"><b>1.</b> Escolha o canto</p><div class="kgoal">${[0, 1, 2, 3, 4, 5].map(z => `<button class="kz ${st.zone === z && !SEG.on() ? "on" : ""}" data-a="kpz" data-v="${z}">${ZN[z]}</button>`).join("")}<i class="kgk"></i></div>
       <p class="muted kfine">Cantos de cima: o goleiro quase não alcança, mas com força demais a bola vai por cima.</p>`;
     else body = `${read}<p class="kstep"><b>2.</b> Pare a barra de força <span class="muted">(toque em qualquer lugar ou espaço)</span></p>
       <div class="kpow" id="kpow" data-a="kpstop"><i class="zw" style="left:0;width:40%"></i><i class="zg" style="left:62%;width:26%"></i><i class="zr" style="left:94%;width:6%"></i><b id="kpowc" style="left:0%"></b><span style="left:20%">fraca</span><span style="left:75%">no ponto</span><span style="left:97%">fora</span></div>
-      <div class="row" style="justify-content:space-between"><span class="muted kfine">Canto: <b>${ZN[st.zone]}</b> · pontaria do batedor ${sk} (quanto maior, mais devagar a barra)</span><button class="btn sm ghost" data-a="kpback">Trocar canto</button></div>`;
+      <div class="row" style="justify-content:space-between"><span class="muted kfine">Canto: <b>${SEG.on() ? "••••" : ZN[st.zone]}</b> · pontaria do batedor ${sk} (quanto maior, mais devagar a barra)</span><button class="btn sm ghost" data-a="kpback">Trocar canto</button></div>`;
   } else {
     const H = penHist(M, p, "shooter");
     const read = H.length ? `<div class="kread"><b>Histórico do batedor</b> ${H.slice(-5).map(x => `<span class="rd ${x.res}">${ZN[x.zone]} ${x.pow > 88 ? "forte" : x.pow < 40 ? "fraca" : ""}</span>`).join("")}</div>` : `<div class="kread"><b>Histórico do batedor</b> <span class="muted">primeira cobrança dele no jogo</span></div>`;
-    body = `${read}<p class="kstep"><b>1.</b> Para que lado?</p><div class="kgoal dive">${[0, 1, 2].map(d => `<button class="kd ${st.dive === d ? "on" : ""}" data-a="kdv" data-v="${d}">${["Esquerda", "Meio", "Direita"][d]}</button>`).join("")}</div>
+    body = `${read}<p class="kstep"><b>1.</b> Para que lado?</p><div class="kgoal dive">${[0, 1, 2].map(d => `<button class="kd ${st.dive === d && !SEG.on() ? "on" : ""}" data-a="kdv" data-v="${d}">${["Esquerda", "Meio", "Direita"][d]}</button>`).join("")}</div>
       <p class="kstep"><b>2.</b> Quando pular?</p><div class="row kwait"><button class="btn big gold" data-a="kdgo" data-v="0" ${st.dive == null ? "disabled" : ""}>Pular antes<small>adivinha o canto: pega até os altos, mas se errar o lado não tem volta</small></button><button class="btn big" data-a="kdgo" data-v="1" ${st.dive == null ? "disabled" : ""}>Esperar a batida<small>lê o chute: pega os fracos e o do meio, mas não chega nos cantos fortes</small></button></div>`;
   }
   mod.innerHTML = `<div class="kpen">${head}${body}<div class="kfoot">Tempo <span id="pcount" class="num"></span> · se acabar, o jogo escolhe por você.</div></div>`;

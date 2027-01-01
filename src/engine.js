@@ -318,13 +318,19 @@ function staffTick(S, now) {
   if (allOut && now - lot.last > 1300) return staffClose(S, now);
   return false;
 }
+// lance no fim do tempo não devolve o relógio inteiro: volta para 5 segundos e, depois de 5 lances assim, só para 3
+function esticaLote(lot, now) {
+  const volta = (lot.fim || 0) < 5 ? 5000 : 3000;
+  if (lot.deadline - now >= volta) return;
+  lot.deadline = now + volta; lot.fim = (lot.fim || 0) + 1;
+}
 function staffBid(S, mi, amount, now) {
   const a = S.staffA; if (!a || !a.lot) return false;
   const lot = a.lot, m = S.managers[mi], x = STAFF_BY_ID[lot.sid];
   amount = Math.floor(amount); if (!Number.isFinite(amount) || !m) return false;
   if (!staffNeed(S, m, x) || lot.passed.includes(mi) || lot.bidder === mi || amount <= lot.bid || amount < 1 || amount > staffMax(S, m)) return false;
   lot.bid = amount; lot.bidder = mi; lot.last = now;
-  lot.deadline = Math.max(lot.deadline, now + S.settings.timer * 1000);
+  esticaLote(lot, now);
   return true;
 }
 function staffPass(S, mi) { const a = S.staffA; if (!a || !a.lot || a.lot.bidder === mi || a.lot.passed.includes(mi)) return false; a.lot.passed.push(mi); a.lot.last = Date.now(); return true; }
@@ -412,7 +418,7 @@ function placeBid(S, mi, amount, now) {
   if (lot.passed.includes(mi)) return false; // passou: está fora deste jogador
   if (lot.bidder === mi || amount <= lot.bid || amount < 1 || amount > maxBid(S, m) || !canBidOn(S, m, pl)) return false;
   lot.bid = amount; lot.bidder = mi; lot.last = now;
-  lot.deadline = Math.max(lot.deadline, now + S.settings.timer * 1000);
+  esticaLote(lot, now);
   return true;
 }
 function passLot(S, mi) {
@@ -1128,6 +1134,20 @@ function keepTac(S, mi, prev) {
   t.autoSub = prev.autoSub !== false; t.gkMode = prev.gkMode || "auto"; t.pk = prev.pk != null && ros.has(prev.pk) ? prev.pk : null;
   return validTac(S, mi, t) ? t : autoTac(S, mi, prev.form, t.style);
 }
+// escalação durante o leilão ou o draft: respeita o que a pessoa já arrumou e só põe quem chegou em vaga que combina; o resto fica vazio
+function tacParcial(S, mi) {
+  const m = S.managers[mi], ros = new Set(m.roster), c = m.coach && STAFF_BY_ID[m.coach];
+  const prev = m.tac || (!m.cpu && m.lastTac) || { form: c ? c.form : "2-3-1", style: c ? c.style : "equilibrado" };
+  const form = FORMS[prev.form] ? prev.form : "2-3-1", style = STYLES[prev.style] ? prev.style : "equilibrado", vagas = FORMS[form], us = new Set();
+  const usa = id => { if (id == null || !ros.has(id) || us.has(id)) return null; us.add(id); return id; };
+  const ps = m.roster.map(P).filter(Boolean).sort((a, b) => b.o - a.o);
+  let gk = usa(prev.gk); const slots = vagas.map((x, i) => usa((prev.slots || [])[i]));
+  if (gk == null) { const g = ps.find(p => p.p === "GOL" && !us.has(p.id)); if (g) gk = usa(g.id); }
+  [0, 2, 5].forEach(lim => vagas.forEach((sl, i) => { if (slots[i] != null) return; const q = ps.find(p => !us.has(p.id) && p.p !== "GOL" && fitPen(p, sl) <= lim); if (q) slots[i] = usa(q.id); }));
+  const order = (prev.order || []).filter(id => slots.includes(id)); slots.forEach(id => { if (id != null && !order.includes(id)) order.push(id); });
+  return { form, style, gk, slots, order, autoSub: prev.autoSub !== false, gkMode: prev.gkMode || "auto", pk: prev.pk != null && ros.has(prev.pk) ? prev.pk : null };
+}
+const FASES_MONTANDO = ["auction", "draft", "wc", "lottery"];
 function benchOf(S, mi, tac) { const used = new Set([tac.gk].concat(tac.slots)); return S.managers[mi].roster.filter(id => !used.has(id)); }
 
 /* ================= CAMPEONATO ================= */
@@ -2208,8 +2228,8 @@ function applyAction(S, act, actorMi, isHost, now) {
   if (t === "wcclose" && isHost) { if (S.phase === "wc" && !S.auction) { resolveWC(S, now); return true; } return false; }
   if (t === "dpick") return S.phase === "draft" && actorMi >= 0 && draftPick(S, actorMi, act.pid, now);
   if (t === "tac") {
-    if (actorMi < 0 || S.phase !== "season") return false;
-    if (!validTac(S, actorMi, act.tac)) return false;
+    if (actorMi < 0 || (S.phase !== "season" && !FASES_MONTANDO.includes(S.phase))) return false;
+    if (!act.tac || !Array.isArray(act.tac.slots) || act.tac.slots.length !== 6 || !Array.isArray(act.tac.order) || !validTac(S, actorMi, act.tac)) return false;
     S.managers[actorMi].tac = act.tac; return true;
   }
   if (t === "strat") {
@@ -2222,4 +2242,4 @@ function applyAction(S, act, actorMi, isHost, now) {
   return false;
 }
 
-if (typeof module !== "undefined") module.exports = { penOdds, soTrack, soOdds, syncCard, poolP, staffPool, ligasOf, LIGA_NOMES, isBot, autoStars, titlesOf, hallTitle, nextSeason, setPov, freeAgents, isInj, chemistry, gameOver, resetToLobby, STAFF, startMarket, buildBracket, closeTrade, newGame, applyAction, auctionTick, marketTick, draftPicker, standings, topScorers, simMatchInstant, matchResult, newMatch, stepMatch, attachRosters, matchAction, autoTac, roundFixtures, advanceRound, isHumanFixture, setPlayers: (arr) => { PLAYERS = arr; PLAYER_BY_ID = {}; arr.forEach(p => PLAYER_BY_ID[p.id] = p); } };
+if (typeof module !== "undefined") module.exports = { tacParcial, penOdds, soTrack, soOdds, syncCard, poolP, staffPool, ligasOf, LIGA_NOMES, isBot, autoStars, titlesOf, hallTitle, nextSeason, setPov, freeAgents, isInj, chemistry, gameOver, resetToLobby, STAFF, startMarket, buildBracket, closeTrade, newGame, applyAction, auctionTick, marketTick, draftPicker, standings, topScorers, simMatchInstant, matchResult, newMatch, stepMatch, attachRosters, matchAction, autoTac, roundFixtures, advanceRound, isHumanFixture, setPlayers: (arr) => { PLAYERS = arr; PLAYER_BY_ID = {}; arr.forEach(p => PLAYER_BY_ID[p.id] = p); } };

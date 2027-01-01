@@ -6,7 +6,6 @@ Jogo de leilão e draft com jogadores da **Kings League**: Brasil, Espanha, Méx
 
 🧱 **Todos os jogos da turma:** https://central-da-resenha.vercel.app (o botão no topo da página inicial leva até lá)
 
-
 ## Partida ao vivo (regras da Kings)
 
 - **Caixa de cartas:** antes do apito, cada técnico tira uma carta secreta da caixa às cegas (baralho de 10: Gol Dobro x2, Shootout x2, Star Player x2, Suspensão, Pênalti, Pênalti Reverso e Coringa). Só quem tirou vê a carta; o rival vê o verso até ela ser usada. Janelas: 5' a 17' e 23' a 36'.
@@ -46,5 +45,32 @@ No fim da partida, o botão **Mandar o resultado no WhatsApp** gera uma imagem c
 ## Modo claro e escuro
 Modo claro e modo escuro: o botão fica no topo, também no celular e durante a partida. A escolha fica guardada no aparelho.
 
+## Como jogar e novidades 📖
+O botão de regras abre o guia do jogo: a partida passo a passo, um exemplo, dicas e as regras completas. O megafone no topo da página inicial mostra o que mudou em cada atualização, com um ponto vermelho enquanto houver novidade não vista.
+- `src/guia-texto.js`: os textos do guia deste jogo.
+- `src/novidades.json`: a lista de atualizações, da mais nova para a mais antiga. **Toda publicação ganha uma entrada aqui**: `d` é a data, `t` o título e `i` os itens. O `build.py` copia para `docs/novidades.json`, que a Central da Resenha lê.
+- `src/guia.js`: a janela, igual nos 9 jogos. Mudou num, copie para os outros.
+
+## Conta e ranking da resenha 🏅
+O login (Discord ou Google) é feito uma vez na Central e vale aqui. Quando a partida acaba, o servidor da sala manda o resultado para o servidor de contas, que fica no Prancheta, e a tela mostra os pontos. Sem conta dá para jogar igual, só não pontua.
+- Cada campeonato que termina vale uma partida (Split, Kings Cup ou temporada da carreira). Bot não pontua.
+- **Perfil**: escudo, uniformes, salas e títulos ficam salvos na conta da resenha (`/conta/perfil`). A conta antiga (Google ou e-mail, no Firebase) continua funcionando e nada foi apagado dela.
+- **Juntar as contas**: quem está nas duas vê um cartão para juntar, no começo e no perfil. O visual da conta antiga vale, e títulos, temporadas e salas somam. Nunca junta sozinho, porque num celular emprestado a conta aberta pode ser de outra pessoa.
+- O administrador continua entrando pela conta antiga, que é a que o Firebase conhece.
+- `src/placar.js`: diz quem ganhou neste jogo. `src/conta-sala.js` (servidor) e `src/conta.js` (site) são iguais nos jogos com conta: mudou num, copie para os outros.
+- A ligação com o Prancheta é interna do Cloudflare (`services`, no `wrangler.jsonc`), sem endereço na internet. **O servidor do Prancheta precisa ser publicado antes**, senão a publicação deste falha.
+- As regras dos pontos estão no README do Prancheta. Teste: `node tests/test_contas.js`, lá.
+
 ## Logo
 A coroa dourada na frente das cartas pretas, nas cores do jogo. O desenho fica em `src/app.js` (`MARCA` e `KLOGO`) e os ícones em `src/icons/` e `docs/`.
+
+## Leilão, camarotes e modo streamer 🎭
+- **Relógio:** um lance não devolve o tempo inteiro. Com menos de 5 segundos, volta para 5; depois de 5 lances assim, volta para 3 (`esticaLote`, em `src/engine.js`). Vale para jogadores e para técnicos e presidentes.
+- **Tática no leilão:** formação, estilo e posições mudam a qualquer momento, com as vagas abertas aparecendo no campo.
+- **Cortina:** fecha na venda e abre com a carta do próximo jogador chegando. O vermelho do teatro aparece só no leilão.
+- **Sala de espera:** um camarote por time, com o uniforme (`src/espera.js`).
+  Não há uma segunda lista de nomes: o escudo, a coroa e o botão de tirar ficam junto de cada camarote.
+- **Fotos dos presidentes:** `src/recortes.py` mede a cabeça de cada pessoa e grava `src/recortes.json`, para todas saírem do mesmo tamanho, como nas fotos dos jogadores. No Brasil, quem aparece em grupo é separado do vizinho por um contorno. Lá fora, a liga não diz quem é quem nas duplas, então a foto mostra o grupo (`src/fotos_presidentes.json`).
+- **Modo streamer:** além do código da sala, cobre a carta secreta, as propostas do draft e o canto do pênalti. Tocar na tampa mostra por 3 segundos. A lista fica em `src/segredos-lista.js` e o resto em `src/segredo.js`, igual nos jogos que usam.
+- O visual novo fica em `src/pele.css` e `src/pele.js`, por cima do estilo de base. O outro modo de luz mantém o visual antigo.
+- Teste: `node tests/test_leilao.js`.

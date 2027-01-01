@@ -1,0 +1,51 @@
+[
+ {
+  "d": "2027-01-01",
+  "t": "Leilão com cortina e tática na hora",
+  "i": [
+   "No leilão, a cortina fecha quando o jogador é vendido e abre com o próximo chegando.",
+   "Lance no fim <b>não volta mais para 10 segundos</b>: volta para 5 e, depois de 5 lances assim, para 3.",
+   "Troque <b>formação, estilo e posições</b> enquanto o leilão acontece.",
+   "Na sala de espera, cada time tem o seu camarote.",
+   "<b>Modo streamer</b> cobre tudo o que dá vantagem a quem assiste: carta secreta, propostas e canto do pênalti.",
+   "Fotos dos presidentes e técnicos refeitas, com o <b>mesmo enquadramento dos jogadores</b>.",
+   "Sala de espera mais curta: a lista de nomes repetida saiu e tudo fica junto do camarote."
+  ]
+ },
+ {
+  "d": "2026-12-30",
+  "t": "Conta única e ranking da resenha",
+  "i": [
+   "Entre uma vez na <b>Central da Resenha</b> e chegue logado aqui.",
+   "Cada campeonato com 2 pessoas ou mais vale ponto no <b>ranking</b> da turma.",
+   "Escudo, uniformes e títulos vão com você. Quem já tinha conta aqui pode juntar as duas."
+  ]
+ },
+ {
+  "d": "2026-12-30",
+  "t": "Como jogar do começo ao fim",
+  "i": [
+   "O <b>Como jogar</b> começa pela partida inteira, passo a passo, com um exemplo de carta secreta. As regras de cada modo continuam logo abaixo.",
+   "Botão <b>Novidades</b> na página inicial."
+  ]
+ },
+ {
+  "d": "2026-12-25",
+  "t": "Estúdio do clube",
+  "i": [
+   "Monte escudo, siglas, símbolos e uniformes do seu time.",
+   "A aba Combinar mistura as peças dos escudos.",
+   "Cena de tela cheia para o campeão da temporada."
+  ]
+ },
+ {
+  "d": "2026-12-24",
+  "t": "Salas na nuvem e jogo mais real",
+  "i": [
+   "Quem criou a sala pode sair que o jogo continua. Quem sai vira bot até voltar.",
+   "Overs, gols e pênaltis usam os números reais dos jogadores.",
+   "O goleiro também pode fazer gol.",
+   "Com o Coringa guardado, dá para roubar a carta que o rival acabou de usar."
+  ]
+ }
+]

@@ -74,6 +74,8 @@ export class Room {
     });
   }
 
+  get S() { return this.R.S; } // o conta-sala.js é igual nos outros jogos, onde o estado fica em sala.S
+
   async fetch(req) {
     if (req.headers.get("Upgrade") !== "websocket") return new Response("The Kings Game: sala " + (this.R.S ? this.R.S.code : "vazia"), { headers: { "content-type": "text/plain; charset=utf-8" } });
     const pair = new WebSocketPair(), [client, ws] = Object.values(pair);
@@ -121,13 +123,14 @@ export class Room {
         this.commit(true); this.save(true);
       }
       if (!R.S) return this.send(ws, { t: "nf" });
-      this.welcome(ws); this.awayChk = 0;
+      this.welcome(ws); this.awayChk = 0; contaLiga(this, pid, m.tok);
       return;
     }
     const pid = ws.pid; if (!pid || !R.S) return;
     this.last[pid] = t;
     if (m.vis != null) { const v = !!m.vis; if (this.vis[pid] !== v) { this.vis[pid] = v; } }
     if (m.t === "hb") return;
+    if (m.t === "conta") { contaLiga(this, pid, m.tok); return; }
     if (m.t === "bye") { this.bye[pid] = true; this.awayChk = 0; return; }
     if (m.t === "ev") { this.sendEv(ws, String(m.fid)); return; }
     if (m.t === "full") { this.sendLive(ws, true); return; }
@@ -202,6 +205,7 @@ export class Room {
       return;
     }
     if (!S) return;
+    try { contaFim(this); } catch (e) { }
     try {
       useRoom(R);
       if (MARKET_PH.includes(S.phase) && t - this.lastAuc > 450) { this.lastAuc = t; if (marketTick(S, t)) this.commit(); }

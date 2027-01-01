@@ -1,0 +1,99 @@
+/* Kings: teatro do leilão. Cortina, madeira escura, latão e holofote */
+html.nova:not(.light){--bg:#14100c;--surface:#1d100b;--surface2:#2c1a11;--line:#5c3b22;--ink:#fbf1dc;--muted:#c9ac86;--gold:#f0bd4a;--gold-ink:#241303;
+ --veludo:repeating-linear-gradient(90deg,#4a0b15 0,#7a1422 22px,#8d1a2a 34px,#6b101d 48px,#4a0b15 70px)}
+html.nova:not(.light) body{background:radial-gradient(ellipse 70% 44% at 50% -6%,#f0bd4a2b,#0000 70%),repeating-linear-gradient(90deg,#1b140e 0 118px,#120d08 118px 120px,#1e1610 120px 238px,#120d08 238px 240px) fixed!important}
+html.nova:not(.light) body:has(.palco){background:linear-gradient(#12050800,#120508e6 78%),var(--veludo) fixed!important}
+html.nova:not(.light) body::before{display:none}
+html.nova .top{background:#17110b!important;border-bottom:3px solid #c9962f!important;backdrop-filter:none;box-shadow:0 6px 18px #0009}
+html.nova .top::before{display:none!important}
+html.nova main.wrap{position:relative}
+html.nova .chip{background:#2c1a11;border-color:#6d4728}
+html.nova .card,html.nova .mgr,html.nova .award,html.nova .rec,html.nova .totyc{background:linear-gradient(#24140d,#1a0d08)!important;border:1px solid #6d4728!important;border-radius:6px!important;box-shadow:inset 0 0 0 1px #0006,0 8px 20px #0007!important}
+html.nova .card::before,html.nova .card::after,html.nova .mgr::after{display:none!important}
+html.nova .mgr{border-top:4px solid var(--c)!important}
+html.nova .sec-title{border:0!important;margin-top:30px}
+html.nova .sec-title::before,html.nova .sec-title h2::before{display:none!important}
+html.nova .sec-title h2{background:linear-gradient(#f7dc95,#c38a2c);color:#2a1504!important;-webkit-text-fill-color:#2a1504;padding:7px 16px 6px;border-radius:3px;box-shadow:0 3px 0 #7c5214,0 8px 14px #0007;font-size:24px}
+html.nova .sec-title .muted{color:#f0d9b5}
+html.nova .btn{background:#3a2316;border-color:#7a5230;border-radius:6px}
+html.nova .btn:hover{background:#4b2f1e}
+html.nova .btn.gold{background:linear-gradient(#ffdc86,#d99a2b)!important;border-color:#8b5c13!important;box-shadow:0 3px 0 #7c5214;color:#241303!important}
+html.nova .btn.ghost{background:#2c1a11}
+html.nova input,html.nova select{background:#120906!important;border-color:#6d4728!important;color:#fbf1dc}
+html.nova .tipbar{background:#f7ecd2!important;color:#3a2112!important;border:0!important;border-radius:4px;box-shadow:0 6px 14px #0006}
+html.nova .tipbar b{color:#8d1a2a!important}html.nova .tipbar p{color:#3a2112!important}html.nova .tipbar .off{color:#6b4a30!important}
+html.nova .tipbar::before,html.nova .tipbar::after{display:none}
+/* palco */
+html.nova .palco{padding:0!important;overflow:hidden;position:relative;border:3px solid #c9962f!important;background:none!important}
+html.nova .palco .stage{position:relative;display:grid;grid-template-columns:1fr 300px 1fr;gap:0 26px;padding:58px 26px 0;min-height:560px;background:radial-gradient(ellipse 46% 13% at 50% 76%,#ffe9a8b0,#ffe9a800 70%),linear-gradient(#0000 72%,#c9962f 72%,#c9962f calc(72% + 3px),#3a2113 calc(72% + 3px),#22110a),var(--veludo);align-items:start}
+html.nova .palco .stage::before{content:"";position:absolute;inset:0 0 auto;height:46px;z-index:3;background:radial-gradient(ellipse 66px 42px at 50% 0,#a51d2f 92%,#e8b64a 93%,#e8b64a 99%,#0000) 50% 0/120px 46px repeat-x;filter:drop-shadow(0 4px 5px #0008)}
+html.nova .palco .stage::after{content:"";position:absolute;left:50%;top:0;width:620px;height:76%;transform:translateX(-50%);background:linear-gradient(#fff3c9a0,#fff3c91c);clip-path:polygon(43% 0,57% 0,88% 100%,12% 100%);pointer-events:none;z-index:1}
+html.nova .palco .pcard{grid-column:2;grid-row:1/4;width:100%!important;z-index:2;margin:6px 0 0!important;box-shadow:0 20px 40px #000b!important;transform:none!important}
+html.nova .palco .bidbox{display:contents}
+html.nova .palco .bidbox>.row:first-child{grid-column:1;grid-row:1;z-index:2;margin-top:16px}
+html.nova .palco .bidbox>.row:first-child .phase{background:#1a0a07;border:2px solid #c9962f;color:#f7dc95;font-size:16px;padding:6px 14px;border-radius:3px}
+html.nova .palco .bidnow{grid-column:1;grid-row:2;z-index:2;display:grid!important;grid-template-columns:auto 1fr;gap:4px 14px;background:#0f0704!important;border:3px solid #c9962f!important;border-radius:6px!important;padding:18px!important;box-shadow:0 12px 24px #0009!important;margin:14px 0;align-items:center}
+html.nova .palco .bidnow .amt{font-size:74px!important;line-height:.9;color:#ffd363!important}
+html.nova .palco .bidnow .who{grid-column:1/3;font-size:18px}
+html.nova .palco .bidnow .spacer{display:none}
+html.nova .palco .bidnow .clock{position:absolute;right:26px;top:74px}
+html.nova .palco .relogio{grid-column:3;grid-row:1/3;z-index:2;justify-self:center;margin-top:16px;width:158px;height:158px;border-radius:50%;background:radial-gradient(#fdf6e2 62%,#c9962f 63%,#8b5c13);display:grid;place-items:center;color:#5a0f1a;box-shadow:0 12px 24px #0009}
+html.nova .palco .relogio .clock{position:static!important;font-size:80px!important;color:#7a1422!important;line-height:1;text-shadow:none!important}
+html.nova .palco .bidbox>.bar{grid-column:1;grid-row:3;z-index:2;align-self:start;margin:0;height:12px;background:#0f0704;border:1px solid #c9962f}
+html.nova .palco .paddle{grid-column:3;grid-row:3;z-index:2;background:#1a0d08f2!important;border:2px solid #c9962f!important;border-radius:6px!important;padding:14px!important;margin:14px 0 0!important}
+html.nova .palco .bidbtns{display:grid!important;grid-template-columns:1fr 1fr;gap:10px}
+html.nova .palco .bidbtns .btn{min-height:46px;margin:0}
+html.nova .palco .bidbox>.muted{grid-column:1;grid-row:3;z-index:2;margin-top:22px}
+/* plateia de costas */
+html.nova .plateia{position:relative;z-index:4;display:flex;justify-content:space-evenly;align-items:flex-end;gap:4px;height:150px;margin-top:-34px;background:linear-gradient(#0000 40%,#140705 78%);overflow:hidden;padding:0 10px}
+html.nova .plateia .gp{position:relative;flex:1;max-width:128px;height:138px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+html.nova .plateia svg.co{width:100%;height:92px;display:block}
+html.nova .plateia .pla{position:absolute;right:0;top:34px;width:50px;height:50px;border-radius:50%;background:#f7ecd2;border:3px solid #7c5214;display:grid;place-items:center;transform:rotate(7deg)}
+html.nova .plateia .pla::after{content:"";position:absolute;top:47px;width:7px;height:54px;background:#a87633;border-radius:3px;z-index:-1}
+html.nova .plateia .pla svg,html.nova .plateia .pla img{width:30px;height:30px}
+html.nova .plateia .on .pla{top:0;width:62px;height:62px;background:#ffd363;box-shadow:0 0 26px #ffd363a0;font:800 27px/1 "Big Shoulders Display",sans-serif;color:#2a1504}
+html.nova .plateia .on .pla::after{top:58px;height:60px}
+html.nova .plateia b{position:absolute;bottom:5px;font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff;text-shadow:0 1px 3px #000,0 0 3px #000}
+/* partida ao vivo: caixa de teatro */
+html.nova .live{background:radial-gradient(ellipse 70% 40% at 50% 0,#f0bd4a22,#0000 70%),#14100c!important}
+html.nova .live .board{background:#0f0704!important;border:3px solid #c9962f!important;border-radius:6px!important}
+html.nova .live .lpanel,html.nova .live .ev{border-radius:5px!important}
+html.nova .live .pitchwrap{border:3px solid #c9962f;border-radius:6px;overflow:hidden}
+html.nova .tabs button{border-radius:5px!important;border-color:#6d4728;background:#2c1a11}
+html.nova .tabs button.on{background:linear-gradient(#f7dc95,#c38a2c)!important;color:#2a1504!important}
+html.nova .champ{background:radial-gradient(ellipse 60% 90% at 30% 20%,#ffe9a84d,#0000 70%),linear-gradient(#2c2013,#17110b)!important;border:3px solid #c9962f!important;border-radius:6px!important;box-shadow:0 16px 34px #0009}
+html.nova .tbl th{background:#3a2113!important;color:#f7dc95!important}
+html.nova .foot{background:#120d08;border-top:3px solid #c9962f}
+/* início */
+html.nova .hero{position:relative}
+@media(max-width:820px){
+ html.nova .palco .stage{grid-template-columns:1fr 92px;padding:52px 12px 0;gap:0 10px;min-height:0;background:linear-gradient(#0000,#22110a),var(--veludo)}
+ html.nova .palco .stage::after{width:360px;height:420px}
+ html.nova .palco .pcard{grid-column:1/3;grid-row:1;max-width:250px;justify-self:center}
+ html.nova .palco .bidbox>.row:first-child{grid-column:1/3;grid-row:2;justify-self:center}
+ html.nova .palco .bidnow{grid-column:1;grid-row:3;padding:12px!important;margin:10px 0}
+ html.nova .palco .bidnow .amt{font-size:54px!important}html.nova .palco .bidnow .who{font-size:14px}html.nova .palco .bidnow .lcrest svg{width:44px;height:44px}
+ html.nova .palco .relogio{grid-column:2;grid-row:3;width:88px;height:88px;margin:0;align-self:center}html.nova .palco .relogio .clock{font-size:42px!important}
+ html.nova .palco .bidbox>.bar{grid-column:1/3;grid-row:4}html.nova .palco .paddle{grid-column:1/3;grid-row:5}
+ html.nova .palco .bidbox>.muted{grid-column:1/3;grid-row:6;margin:8px 0 0}
+ html.nova .plateia{margin-top:0;height:128px;overflow-x:auto;justify-content:flex-start}html.nova .plateia .gp{flex:0 0 74px;height:122px}html.nova .plateia .pla{width:40px;height:40px}html.nova .plateia .pla svg{width:24px;height:24px}html.nova .plateia .on .pla{width:50px;height:50px;font-size:21px}html.nova .plateia svg.co{height:76px}
+}
+html.nova .palco .bidbtns .btn:not(.gold){background:#4a2a16!important;color:#ffe9b8!important;border-color:#b98a45!important}
+/* cortina do lote */
+.stage{position:relative}
+.cortina{position:absolute;inset:0;z-index:5;overflow:hidden;pointer-events:none}
+.cortina i{position:absolute;top:0;bottom:0;width:51%;background:repeating-linear-gradient(90deg,#4a0b15 0,#7a1422 22px,#8d1a2a 34px,#6b101d 48px,#4a0b15 70px);box-shadow:0 0 30px #000;border-bottom:10px solid #c9962f}
+.cortina i:first-child{left:0;transform-origin:0 0}.cortina i:last-child{right:0;transform-origin:100% 0}
+.cortina.fecha i:first-child{animation:cortE .65s var(--ja,0ms) cubic-bezier(.5,0,.3,1) backwards}.cortina.fecha i:last-child{animation:cortD .65s var(--ja,0ms) cubic-bezier(.5,0,.3,1) backwards}
+.cortina.abre i:first-child{animation:cortE .8s calc(var(--ja,0ms) + 120ms) cubic-bezier(.6,0,.3,1) reverse both}.cortina.abre i:last-child{animation:cortD .8s calc(var(--ja,0ms) + 120ms) cubic-bezier(.6,0,.3,1) reverse both}
+@keyframes cortE{from{transform:translateX(-102%)}to{transform:none}}@keyframes cortD{from{transform:translateX(102%)}to{transform:none}}
+.stage:has(.cortina.abre) .pcard{animation:chega 1.15s calc(var(--ja2,0ms) + 320ms) cubic-bezier(.2,.8,.3,1) both!important}
+@keyframes chega{from{scale:.22;translate:0 -46px;opacity:0;filter:brightness(.4)}35%{opacity:1}to{scale:1;translate:0 0;opacity:1;filter:none}}
+.stage.vazio{display:grid!important;place-items:center;min-height:300px}.stage.vazio .vendido{position:relative;z-index:6;display:grid;gap:10px;justify-items:center;text-align:center;grid-column:1/-1;grid-row:1/-1;align-self:center;background:#0f0704e0;border:3px solid #c9962f;border-radius:6px;padding:26px 34px;color:#fbf1dc;--ink:#fbf1dc;--muted:#c9ac86}
+html.nova .palco .stage.vazio{grid-template-columns:1fr;padding:0;align-items:center}html.nova .palco .stage.vazio::after{display:none}
+html.nova .mbtac .lupitch{max-width:430px}html.nova .mbtac{align-content:start}
+.mboards:has(.mbtac){grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),460px))}
+@media(max-width:820px){html.nova .palco .stage.vazio{min-height:420px}}
+@media(prefers-reduced-motion:reduce){.cortina i,.stage .pcard{animation:none!important}.cortina.abre{display:none}}
+@media(min-width:900px){.mboards:has(.mbtac:only-child){grid-template-columns:1fr}.mbtac:only-child .lubox{grid-template-columns:minmax(0,1fr) 430px;gap:12px 26px;align-items:start}.mbtac:only-child .lubox>*{grid-column:1}.mbtac:only-child .lupitch{grid-column:2;grid-row:1/9}.mbtac:only-child>label.f{max-width:360px}}
+@media(max-width:700px){.card.stage:has(.dclockcard){grid-template-columns:104px minmax(0,1fr)!important;gap:12px}.stage .dclockcard{width:104px!important;min-width:0;padding:10px 6px!important}.stage .dclockcard>svg{width:76px;height:auto}.stage .dclockcard .nm{font-size:17px!important}.stage:has(.dclockcard) .bidbox{min-width:0}.stage:has(.dclockcard) .btn{white-space:normal}.stage:has(.dclockcard) h2{font-size:28px!important}}
