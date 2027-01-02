@@ -911,9 +911,13 @@ function suspense(ms) {
 })();
 
 /* ---- "vez de fulano": no celular, quando não é a sua vez, mostra ao vivo o que o outro está fazendo ---- */
+/* escreve só quando o texto muda: reescrever o mesmo número faz o celular recalcular a tela à toa */
+const poeTx = (e, v) => { v = String(v); if (e.textContent !== v) e.textContent = v; };
+/* largura guardada: ler a largura a toda hora obriga o celular a refazer as contas da tela */
+const LARG = { w: window.innerWidth }; window.addEventListener("resize", () => { LARG.w = window.innerWidth; });
 function vezLoop() {
   let el = document.getElementById("vezbar"), v = null;
-  try { if (typeof vezTxt === "function" && typeof S !== "undefined" && S && window.innerWidth < 900) v = vezTxt(); } catch (e) { v = null; }
+  try { if (typeof vezTxt === "function" && typeof S !== "undefined" && S && LARG.w < 900) v = vezTxt(); } catch (e) { v = null; }
   if (!v) { if (el) el.classList.remove("on"); return; }
   if (!el) { el = document.createElement("div"); el.id = "vezbar"; document.body.appendChild(el); }
   const k = v.who + "|" + v.txt + "|" + (v.av || "");
@@ -921,7 +925,7 @@ function vezLoop() {
     el.dataset.k = k; el.style.setProperty("--c", v.c || "var(--acc)");
     el.innerHTML = `${v.av ? `<i class="vz-av">${v.av}</i>` : ""}<span class="vz-t"><small>agora</small><span><b>${esc(v.who)}</b> ${esc(v.txt)}<em class="vz-dots"><i></i><i></i><i></i></em></span></span>${v.dl ? `<b class="vz-dl num" data-vzdl="${v.dl}"></b>` : ""}`;
   }
-  const d = el.querySelector("[data-vzdl]"); if (d) { const s = Math.max(0, Math.ceil((+d.dataset.vzdl - (typeof now === "function" ? now() : Date.now())) / 1000)); d.textContent = s ? s + "s" : ""; }
+  const d = el.querySelector("[data-vzdl]"); if (d) { const s = Math.max(0, Math.ceil((+d.dataset.vzdl - (typeof now === "function" ? now() : Date.now())) / 1000)); poeTx(d, s ? s + "s" : ""); }
   el.classList.add("on");
 }
 setInterval(vezLoop, 300);
@@ -1015,11 +1019,11 @@ function timelineHTML(tl, o) {
 
 // ajusta a altura da tela cheia ao espaço real entre o topo e as abas
 function fitFS() {
-  const el = document.querySelector(".fsm"); if (!el || window.innerWidth >= 900) return;
+  const el = document.querySelector(".fsm"); if (!el || LARG.w >= 900) return;
   const nav = document.querySelector(".bnav"), nh = nav ? nav.getBoundingClientRect().height : 0, top = el.getBoundingClientRect().top + window.scrollY;
   const h = Math.max(440, Math.round(window.innerHeight - top - nh - 6)); if (el.style.height !== h + "px") el.style.height = h + "px";
 }
-setInterval(fitFS, 400); window.addEventListener("resize", fitFS);
+setInterval(fitFS, 1000); window.addEventListener("resize", fitFS);
 
 /* ---- fim de jogo: revanche com um toque + imagem do resultado para compartilhar ---- */
 /* prêmios de fim de jogo: além do campeão, quem marcou a partida */

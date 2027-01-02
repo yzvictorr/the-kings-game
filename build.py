@@ -5,6 +5,7 @@ Uso: python3 build.py
 """
 import json, os
 D = os.path.dirname(os.path.abspath(__file__))
+from temhas import troca
 src = lambda f: open(os.path.join(D, 'src', f), encoding='utf-8').read()
 def veste(h):  # visual novo (src/pele.css e src/pele.js) por cima do estilo de base
     cedo = '<script>{const h=document.documentElement;h.classList.toggle("nova",!h.classList.contains("light"))}</script>'
@@ -56,8 +57,8 @@ window.claude = { use: async n => { const db = await window.__klFb; return n ===
 <script type="module" src="kl-firebase.js"></script>
 '''
 os.makedirs(os.path.join(D, 'dist'), exist_ok=True)
-open(os.path.join(D, 'dist', 'kings-leilao-claude.html'), 'w', encoding='utf-8').write(veste(head + body))
-open(os.path.join(D, 'docs', 'index.html'), 'w', encoding='utf-8').write(veste(head + site_boot + body))
+open(os.path.join(D, 'dist', 'kings-leilao-claude.html'), 'w', encoding='utf-8').write(troca(veste(head + body)))
+open(os.path.join(D, 'docs', 'index.html'), 'w', encoding='utf-8').write(troca(veste(head + site_boot + body)))
 # servidor das salas (Cloudflare Workers + Durable Objects): mesmo engine do jogo, rodando na nuvem
 os.makedirs(os.path.join(D, 'server'), exist_ok=True)
 open(os.path.join(D, 'server', 'worker.js'), 'w', encoding='utf-8').write(

@@ -6,6 +6,7 @@ Jogo de leilão e draft com jogadores da **Kings League**: Brasil, Espanha, Méx
 
 🧱 **Todos os jogos da turma:** https://central-da-resenha.vercel.app (o botão no topo da página inicial leva até lá)
 
+
 ## Partida ao vivo (regras da Kings)
 
 - **Caixa de cartas:** antes do apito, cada técnico tira uma carta secreta da caixa às cegas (baralho de 10: Gol Dobro x2, Shootout x2, Star Player x2, Suspensão, Pênalti, Pênalti Reverso e Coringa). Só quem tirou vê a carta; o rival vê o verso até ela ser usada. Janelas: 5' a 17' e 23' a 36'.
@@ -74,3 +75,8 @@ A coroa dourada na frente das cartas pretas, nas cores do jogo. O desenho fica e
 - **Modo streamer:** além do código da sala, cobre a carta secreta, as propostas do draft e o canto do pênalti. Tocar na tampa mostra por 3 segundos. A lista fica em `src/segredos-lista.js` e o resto em `src/segredo.js`, igual nos jogos que usam.
 - O visual novo fica em `src/pele.css` e `src/pele.js`, por cima do estilo de base. O outro modo de luz mantém o visual antigo.
 - Teste: `node tests/test_leilao.js`.
+
+## Leveza no celular 📱
+- `temhas.py` troca, na hora do build, cada regra `:has()` do CSS por uma classe posta por um script pequeno. Com `:has()`, até o relógio andando fazia o celular recalcular a página inteira.
+- A largura da tela fica guardada em `LARG` e só muda no `resize`. Não leia `innerWidth` dentro de timer.
+- Brilhos e barras que se repetem animam com `translate` e `scale`, nunca com `left` ou `width`.
